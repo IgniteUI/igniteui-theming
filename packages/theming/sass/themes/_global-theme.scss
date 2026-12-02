@@ -12,8 +12,10 @@
 /// @group themes
 ////
 
-/// Includes the global custom properties of a theme: the palette, the elevations, the spacing and
-/// the `--ig-theme` and `--ig-theme-variant` markers.
+/// Includes the global custom properties of a theme: the palette, the elevations, the spacing,
+/// the size steps and the `--ig-theme` and `--ig-theme-variant` markers.
+/// The size steps, `--ig-size-small`, `--ig-size-medium` and `--ig-size-large`, are declared as well as
+/// registered, so they have their values where a registration has no effect, such as a shadow root.
 /// Values that aren't passed come from the schema: the markers from its `_meta`, and the elevations
 /// from its design system.
 ///
@@ -90,6 +92,10 @@
         @if $roundness {
             --ig-radius-factor: #{$roundness};
         }
+
+        --ig-size-small: 1;
+        --ig-size-medium: 2;
+        --ig-size-large: 3;
     }
 
     @if not list.index($exclude, palette) {

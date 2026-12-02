@@ -1217,6 +1217,15 @@ $schema: (
             @include it('keeps the schema sb-size without one') {
                 @include assert-equal(map.get(scrollbar-theme(), 'sb-size'), rem(16px));
             }
+
+            @include it('applies a passed sb-width') {
+                @include assert-equal(map.get(scrollbar-theme($sb-width: thin), 'sb-width'), thin);
+                @include assert-equal(map.get(scrollbar-theme($sb-width: var(--my-width)), 'sb-width'), var(--my-width));
+            }
+
+            @include it('has no sb-width without one') {
+                @include assert-equal(map.get(scrollbar-theme(), 'sb-width'), null);
+            }
         }
 
         @include describe('Spacing') {

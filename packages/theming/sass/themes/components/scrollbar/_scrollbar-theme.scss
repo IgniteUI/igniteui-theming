@@ -1,9 +1,15 @@
+@use 'sass:list';
 @use 'sass:map';
+@use 'sass:meta';
+@use 'sass:string';
 @use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/' as *;
 @use '../../../utils/map' as *;
 @use '../../../elevations/' as *;
+
+// Flag used to print the $sb-size deprecation warning only once per compilation.
+$_sb-size-warned: false;
 
 ////
 /// @package theming
@@ -18,7 +24,7 @@
 /// Configure thumb, track, and corner elements separately.
 ///
 /// @param {Color} $schema [$light-material-schema] - The schema used as basis for styling the component.
-/// @param {String | Number} $sb-size [null] - The size of the scrollbar.
+/// @param {String | Number} $sb-size [null] - Deprecated. The size of the scrollbar. `scrollbar-width` takes no length, so nothing applies it. Use `$sb-width`.
 /// @param {String | Number} $sb-thumb-min-height [null] - The min-height of the thumb.
 /// @param {Color} $sb-thumb-bg-color [null] - The background color of the thumb.
 /// @param {Color} $sb-thumb-bg-color-hover [null] - The :hover background color of the thumb.
@@ -32,11 +38,14 @@
 /// @param {Color} $sb-corner-bg [null] - The background color of the corner.
 /// @param {Color} $sb-corner-border-color [null] - The border color of the corner.
 /// @param {String | Number} $sb-corner-border-size [null] - The border size of the corner.
+/// @param {String} $sb-width [null] - The `scrollbar-width` of the scrollbar: `auto`, `thin` or `none`.
 /// @requires $light-material-schema
 /// @example scss - Change the background and track colors
 ///   $my-scrollbar-theme: scrollbar-theme($sb-thumb-bg-color: black, $sb-track-bg-color: gray);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-scrollbar-theme);
+/// @example scss - Use thin scrollbars
+///   $my-scrollbar-theme: scrollbar-theme($sb-width: thin);
 @function scrollbar-theme(
     $schema: $light-material-schema,
     $sb-size: null,
@@ -55,8 +64,19 @@
 
     $sb-corner-bg: null,
     $sb-corner-border-color: null,
-    $sb-corner-border-size: null
+    $sb-corner-border-size: null,
+    $sb-width: null
 ) {
+    @if $sb-size and not $_sb-size-warned {
+        $_sb-size-warned: true !global;
+
+        @warn '$sb-size is deprecated. scrollbar-width takes no length, so nothing applies it. Use $sb-width.';
+    }
+
+    @if $sb-width and not _is-scrollbar-width($sb-width) {
+        @error 'scrollbar-theme() expects $sb-width to be auto, thin or none, got #{meta.inspect($sb-width)}.';
+    }
+
     $selector: '.ig-scrollbar';
     $scrollbar-schema: ();
 
@@ -97,6 +117,19 @@
             sb-corner-bg: $sb-corner-bg,
             sb-corner-border-color: $sb-corner-border-color,
             sb-corner-border-size: $sb-corner-border-size,
+            sb-width: $sb-width,
         )
     );
+}
+
+/// Returns whether a value is a `scrollbar-width` keyword or a `var()`.
+/// @access private
+/// @param {*} $value - The value.
+/// @return {Boolean}
+@function _is-scrollbar-width($value) {
+    @if list.index((auto, thin, none), $value) {
+        @return true;
+    }
+
+    @return meta.type-of($value) == 'string' and string.index($value, 'var(') == 1;
 }
