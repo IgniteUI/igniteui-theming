@@ -234,7 +234,7 @@ $_css-vars-warned: false;
             @include theme-markers(map.get($theme, '_meta', 'theme'), map.get($theme, '_meta', 'variant'));
         }
     } @else {
-        $parent: if(sass(is-root()): ':root'; else: '&');
+        $parent: global-scope();
 
         #{$parent} {
             @include _tokens-global($theme, $ignored);
@@ -405,8 +405,9 @@ $_css-vars-warned: false;
 /// Registers the spacing property once per compilation, at the root of the document.
 /// @group themes
 /// @access private
-@mixin spacing() {
-    $scope: if(sass(is-root()): ':root'; else: '&');
+/// @param {Boolean} $register [true] - Registers the spacing property. Pass `false` where a registration has no effect, such as a shadow root.
+@mixin spacing($register: true) {
+    $scope: global-scope();
 
     #{$scope} {
         --ig-spacing-inline-small: var(--ig-spacing-inline, var(--ig-spacing-small));
@@ -417,11 +418,13 @@ $_css-vars-warned: false;
         --ig-spacing-block-large: var(--ig-spacing-block, var(--ig-spacing-large));
     }
 
-    @include once('igniteui-theming.spacing') {
-        @property --ig-spacing {
-            syntax: '<number> | <integer>';
-            initial-value: 1;
-            inherits: true;
+    @if $register {
+        @include once('igniteui-theming.spacing') {
+            @property --ig-spacing {
+                syntax: '<number> | <integer>';
+                initial-value: 1;
+                inherits: true;
+            }
         }
     }
 }

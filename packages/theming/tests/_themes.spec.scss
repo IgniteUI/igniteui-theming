@@ -8,6 +8,7 @@
 @use 'sass-true' as *;
 @use 'themes/schemas' as schemas;
 @use 'themes/config' as config;
+@use 'themes/charts/theme' as charts;
 @use '../index' as *;
 
 // The fallback a token carries: the raw value under the ig prefix, the --ig- variable otherwise.
@@ -1208,6 +1209,25 @@ $schema: (
             }
         }
 
+        @include describe('Scrollbar') {
+            @include it('applies a passed sb-size') {
+                @include assert-equal(map.get(scrollbar-theme($sb-size: 4px), 'sb-size'), 4px);
+            }
+
+            @include it('keeps the schema sb-size without one') {
+                @include assert-equal(map.get(scrollbar-theme(), 'sb-size'), rem(16px));
+            }
+
+            @include it('applies a passed sb-width') {
+                @include assert-equal(map.get(scrollbar-theme($sb-width: thin), 'sb-width'), thin);
+                @include assert-equal(map.get(scrollbar-theme($sb-width: var(--my-width)), 'sb-width'), var(--my-width));
+            }
+
+            @include it('has no sb-width without one') {
+                @include assert-equal(map.get(scrollbar-theme(), 'sb-width'), null);
+            }
+        }
+
         @include describe('Spacing') {
             @include it('should use customizable spacing when declaring padding/margin') {
                 $value: 14px;
@@ -1366,6 +1386,27 @@ $schema: (
                     }
                 }
             }
+        }
+    }
+
+    @include describe('chart themes') {
+        @include it('should put the chart brushes on the configured root selector') {
+            @include configure-root-selector(':scope, :host');
+
+            @include assert() {
+                @include output($selector: false) {
+                    @include charts.chart-themes($schema: schemas.$light-material-schema);
+                }
+
+                @include contains($selector: false) {
+                    :scope,
+                    :host {
+                        --chart-brushes: var(--ig-chart-brushes, #{chart-brushes()});
+                    }
+                }
+            }
+
+            @include configure-root-selector(':root, :scope, :host');
         }
     }
 }
