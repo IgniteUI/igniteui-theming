@@ -1,6 +1,8 @@
 @use 'sass:list';
 @use 'sass:map';
 @use 'sass:meta';
+@use 'sass:selector';
+@use 'sass:string';
 @use '../color' as color;
 @use '../elevations' as elevations;
 @use '../elevations/presets' as elevation-presets;
@@ -25,7 +27,8 @@
 /// included in several scopes, such as `:root` and `.dark`.
 ///
 /// It also styles the `.ig-scrollbar` class with the scrollbar schema of `$schema`. Inside a selector, the class
-/// gets the scrollbar of that theme on the selector's element and inside it.
+/// gets the scrollbar of that theme on the selector's element and inside it. Inside `:host`, the element is
+/// matched with `:host(.ig-scrollbar)`.
 ///
 /// The content block is emitted in the theme's scope, after the theme's own declarations.
 /// @access public
@@ -128,14 +131,42 @@
 /// @access private
 /// @param {Map} $schema - The schema.
 @mixin _scrollbar-class($schema) {
-    $selector: if(sass(is-root()): '.ig-scrollbar'; else: '& .ig-scrollbar, &.ig-scrollbar');
+    $selector: '.ig-scrollbar';
 
-    #{$selector} {
+    @if not is-root() {
+        $selector: ();
+
+        @each $complex in & {
+            $selector: list.append($selector, selector.nest($complex, '.ig-scrollbar'), $separator: comma);
+            $selector: list.append($selector, _with-scrollbar-class($complex), $separator: comma);
+        }
+    }
+
+    @at-root #{$selector} {
         @include css-vars-from-theme(scrollbar-theme($schema));
 
         scrollbar-width: var(--sb-width, auto);
         scrollbar-color: var(--sb-thumb-bg-color) var(--sb-track-bg-color);
     }
+}
+
+/// Adds the `.ig-scrollbar` class to the last compound of a complex selector.
+/// A shadow host only matches a class in `:host()`, so `:host` becomes `:host(.ig-scrollbar)`.
+/// @access private
+/// @param {List} $complex - A complex selector.
+/// @returns {String} The selector with the class.
+@function _with-scrollbar-class($complex) {
+    $last: '#{list.nth($complex, -1)}';
+
+    @if list.length($complex) == 1 and $last == ':host' {
+        @return ':host(.ig-scrollbar)';
+    }
+
+    @if list.length($complex) == 1 and string.index($last, ':host(') == 1 and string.slice($last, -1) == ')' {
+        @return '#{string.slice($last, 1, -2)}.ig-scrollbar)';
+    }
+
+    @return selector.append($complex, '.ig-scrollbar');
 }
 
 /// Returns the elevations of a schema's design system.

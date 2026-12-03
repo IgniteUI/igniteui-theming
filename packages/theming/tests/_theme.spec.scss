@@ -414,6 +414,33 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
             }
         }
 
+        @include it('should style the .ig-scrollbar class on a shadow host with :host()') {
+            @include assert() {
+                @include output($selector: false) {
+                    :host,
+                    :host(.dark) {
+                        @include t.theme(
+                            $palette: t.$dark-indigo-palette,
+                            $schema: t.$dark-indigo-schema,
+                            $exclude: (core, palette, elevations, markers)
+                        );
+                    }
+                }
+
+                @include contains($selector: false) {
+                    :host .ig-scrollbar,
+                    :host(.ig-scrollbar),
+                    :host(.dark) .ig-scrollbar,
+                    :host(.dark.ig-scrollbar) {
+                        @include t.css-vars-from-theme(t.scrollbar-theme(t.$dark-indigo-schema));
+
+                        scrollbar-width: var(--sb-width, auto);
+                        scrollbar-color: var(--sb-thumb-bg-color) var(--sb-track-bg-color);
+                    }
+                }
+            }
+        }
+
         @include it('should leave the output of a component theme next to it unchanged') {
             $schema: t.$light-material-schema;
             $component: (
