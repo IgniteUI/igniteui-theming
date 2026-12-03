@@ -1,0 +1,296 @@
+@use 'sass:map';
+@use '../../config';
+@use '../../functions' as *;
+@use '../../schemas/' as *;
+@use '../../../utils/map' as *;
+@use '../../../color/functions' as *;
+
+////
+/// @package theming
+/// @group themes
+/// @access public
+/// @author <a href="https://github.com/adrianptrv" target="_blank">Adrian Petrov</a>
+////
+
+/// Copy to Clipboard Theme
+///
+/// PRIMARY TOKENS:
+/// - `$background` — The background color of the copy button. Primary in the Material theme.
+/// - `$foreground` — The icon color of the copy button. Primary in the Fluent, Bootstrap and Indigo themes.
+///
+/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Color} $foreground [null] - Icon color. Auto-derived from background (Material).
+/// @param {Color} $background [null] - Background color.
+/// @param {Color} $border-color [null] - Border color. Auto-derived from foreground. Only used in the Fluent, Bootstrap and Indigo themes.
+/// @param {Color} $hover-background [null] - Background color on hover. Auto-derived from background (Material) or foreground.
+/// @param {Color} $hover-foreground [null] - Icon color on hover. Auto-derived from hover-background (Material, Bootstrap) or foreground.
+/// @param {Color} $focus-background [null] - Background color on focus. Auto-derived from background (Material) or foreground (Bootstrap).
+/// @param {Color} $focus-foreground [null] - Icon color on focus. Auto-derived from focus-background (Material, Bootstrap) or foreground.
+/// @param {Color} $focus-border-color [null] - Inner border color on focus (Fluent) or focus ring color (Indigo). Auto-derived from foreground. Only used in the Fluent and Indigo themes.
+/// @param {Color} $focus-hover-background [null] - Background color on focus and hover. Auto-derived from focus-background, or hover-background (Fluent).
+/// @param {Color} $focus-hover-foreground [null] - Icon color on focus and hover. Auto-derived from focus-hover-background (Material, Bootstrap), foreground (Fluent) or hover-foreground (Indigo).
+/// @param {Color} $active-background [null] - Background color when pressed. Auto-derived from background (Material) or foreground.
+/// @param {Color} $active-foreground [null] - Icon color when pressed. Auto-derived from active-background (Material, Bootstrap), foreground (Fluent) or hover-foreground (Indigo).
+/// @param {Color} $focus-active-background [null] - Background color on focus when pressed. Auto-derived from active-background.
+/// @param {Color} $focus-active-foreground [null] - Icon color on focus when pressed. Auto-derived from active-foreground.
+/// @param {Color} $shadow-color [null] - Focus ring color. Auto-derived from focus-background. Only used in the Bootstrap theme.
+/// @param {Color} $success-background [null] - Background color after a successful copy.
+/// @param {Color} $success-foreground [null] - Icon color after a successful copy.
+/// @param {Color} $success-border-color [null] - Border color after a successful copy. Only used in the Fluent, Bootstrap and Indigo themes.
+/// @param {Color} $error-background [null] - Background color after a failed copy.
+/// @param {Color} $error-foreground [null] - Icon color after a failed copy.
+/// @param {Color} $error-border-color [null] - Border color after a failed copy. Only used in the Fluent, Bootstrap and Indigo themes.
+/// @param {List} $border-radius [null] - Border radius.
+/// @param {Number} $size [null] - Width and height.
+///
+/// @requires $light-material-schema
+///
+/// @example scss - Change the icon color of the copy button:
+///   $my-copy-to-clipboard-theme: copy-to-clipboard-theme(
+///       $foreground: orange
+///   );
+///   // Pass the theme to the tokens() mixin
+///   @include tokens($my-copy-to-clipboard-theme);
+@function copy-to-clipboard-theme(
+    $schema: $light-material-schema,
+
+    $foreground: null,
+    $background: null,
+    $border-color: null,
+    $hover-background: null,
+    $hover-foreground: null,
+    $focus-background: null,
+    $focus-foreground: null,
+    $focus-border-color: null,
+    $focus-hover-background: null,
+    $focus-hover-foreground: null,
+    $active-background: null,
+    $active-foreground: null,
+    $focus-active-background: null,
+    $focus-active-foreground: null,
+    $shadow-color: null,
+    $success-background: null,
+    $success-foreground: null,
+    $success-border-color: null,
+    $error-background: null,
+    $error-foreground: null,
+    $error-border-color: null,
+    $border-radius: null,
+    $size: null
+) {
+    $selector: #{config.element-prefix() + '-' + 'copy-to-clipboard'};
+    $copy-to-clipboard-schema: ();
+
+    @if map.has-key($schema, 'copy-to-clipboard') {
+        $copy-to-clipboard-schema: map.get($schema, 'copy-to-clipboard');
+    } @else {
+        $copy-to-clipboard-schema: $schema;
+    }
+
+    $theme: digest-schema($copy-to-clipboard-schema);
+    $variant: map.get($theme, '_meta', 'theme');
+
+    // Material derives like the contained icon button (from the background),
+    // Fluent, Bootstrap and Indigo like the outlined icon button (from the icon color).
+    @if $variant == 'material' {
+        @if not($hover-foreground) and $foreground {
+            $hover-foreground: var(--foreground);
+        }
+
+        @if not($focus-foreground) and $foreground {
+            $focus-foreground: var(--foreground);
+        }
+
+        @if not($focus-hover-foreground) and $foreground {
+            $focus-hover-foreground: var(--foreground);
+        }
+
+        @if not($active-foreground) and $foreground {
+            $active-foreground: var(--foreground);
+        }
+
+        @if not($foreground) and $background {
+            $foreground: adaptive-contrast(var(--background));
+        }
+
+        @if not($hover-background) and $background {
+            $hover-background: dynamic-shade(var(--background));
+        }
+
+        @if not($focus-background) and $background {
+            $focus-background: dynamic-shade(var(--background), $offset: 10);
+        }
+
+        @if not($focus-hover-background) and $focus-background {
+            $focus-hover-background: dynamic-shade(var(--focus-background));
+        }
+
+        @if not($active-background) and $background {
+            $active-background: dynamic-shade(var(--background), $offset: 10);
+        }
+    }
+
+    @if not($hover-foreground) and $hover-background {
+        $hover-foreground: adaptive-contrast(var(--hover-background));
+    }
+
+    @if not($focus-foreground) and $focus-background {
+        $focus-foreground: adaptive-contrast(var(--focus-background));
+    }
+
+    @if not($focus-hover-foreground) and $focus-hover-background {
+        $focus-hover-foreground: adaptive-contrast(var(--focus-hover-background));
+    }
+
+    @if not($active-foreground) and $active-background {
+        $active-foreground: adaptive-contrast(var(--active-background));
+    }
+
+    @if $variant == 'fluent' {
+        @if not($hover-foreground) and $foreground {
+            $hover-foreground: var(--foreground);
+        }
+
+        @if not($focus-foreground) and $foreground {
+            $focus-foreground: var(--foreground);
+        }
+
+        @if not($focus-hover-foreground) and $foreground {
+            $focus-hover-foreground: var(--foreground);
+        }
+
+        @if not($active-foreground) and $foreground {
+            $active-foreground: var(--foreground);
+        }
+
+        @if not($hover-background) and $foreground {
+            $hover-background: hsl(from var(--foreground) h s l / 0.08);
+        }
+
+        @if not($active-background) and $foreground {
+            $active-background: hsl(from var(--foreground) h s l / 0.24);
+        }
+
+        @if not($focus-hover-background) and $hover-background {
+            $focus-hover-background: var(--hover-background);
+        }
+
+        @if not($focus-border-color) and $foreground {
+            $focus-border-color: var(--foreground);
+        }
+
+        @if not($border-color) and $foreground {
+            $border-color: hsl(from var(--foreground) h s l / 0.7);
+        }
+    }
+
+    @if $variant == 'indigo' {
+        @if not($border-color) and $foreground {
+            $border-color: hsl(from var(--foreground) h s l / 0.8);
+        }
+
+        @if not($hover-foreground) and $foreground {
+            $hover-foreground: dynamic-shade(var(--foreground));
+        }
+
+        @if not($hover-background) and $foreground {
+            $hover-background: hsl(from var(--foreground) h s l / 0.1);
+        }
+
+        @if not($focus-foreground) and $foreground {
+            $focus-foreground: var(--foreground);
+        }
+
+        @if not($focus-border-color) and $foreground {
+            $focus-border-color: hsl(from var(--foreground) h s l / 0.2);
+        }
+
+        @if not($focus-hover-foreground) and $hover-foreground {
+            $focus-hover-foreground: var(--hover-foreground);
+        }
+
+        @if not($active-foreground) and $hover-foreground {
+            $active-foreground: var(--hover-foreground);
+        }
+    }
+
+    @if $variant == 'bootstrap' {
+        @if not($border-color) and $foreground {
+            $border-color: var(--foreground);
+        }
+
+        @if not($hover-background) and $foreground {
+            $hover-background: var(--foreground);
+        }
+
+        @if not($hover-foreground) and $hover-background {
+            $hover-foreground: adaptive-contrast(var(--hover-background));
+        }
+
+        @if not($focus-background) and $foreground {
+            $focus-background: var(--foreground);
+        }
+
+        @if not($focus-foreground) and $focus-background {
+            $focus-foreground: adaptive-contrast(var(--focus-background));
+        }
+
+        @if not($focus-hover-background) and $focus-background {
+            $focus-hover-background: dynamic-shade(var(--focus-background));
+        }
+
+        @if not($focus-hover-foreground) and $focus-hover-background {
+            $focus-hover-foreground: adaptive-contrast(var(--focus-hover-background));
+        }
+
+        @if not($active-background) and $foreground {
+            $active-background: dynamic-shade(var(--foreground), $offset: 10);
+        }
+
+        @if not($active-foreground) and $active-background {
+            $active-foreground: adaptive-contrast(var(--active-background));
+        }
+
+        @if not($shadow-color) and $focus-background {
+            $shadow-color: hsl(from var(--focus-background) h s l / 0.5);
+        }
+    }
+
+    @if not($focus-active-background) and $active-background {
+        $focus-active-background: var(--active-background);
+    }
+
+    @if not($focus-active-foreground) and $active-foreground {
+        $focus-active-foreground: var(--active-foreground);
+    }
+
+    @return extend(
+        $theme,
+        (
+            selector: $selector,
+            foreground: $foreground,
+            background: $background,
+            border-color: $border-color,
+            hover-background: $hover-background,
+            hover-foreground: $hover-foreground,
+            focus-background: $focus-background,
+            focus-foreground: $focus-foreground,
+            focus-border-color: $focus-border-color,
+            focus-hover-background: $focus-hover-background,
+            focus-hover-foreground: $focus-hover-foreground,
+            active-background: $active-background,
+            active-foreground: $active-foreground,
+            focus-active-background: $focus-active-background,
+            focus-active-foreground: $focus-active-foreground,
+            shadow-color: $shadow-color,
+            success-background: $success-background,
+            success-foreground: $success-foreground,
+            success-border-color: $success-border-color,
+            error-background: $error-background,
+            error-foreground: $error-foreground,
+            error-border-color: $error-border-color,
+            border-radius: $border-radius,
+            size: $size,
+        )
+    );
+}
