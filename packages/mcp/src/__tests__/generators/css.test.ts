@@ -410,20 +410,25 @@ describe("generateComponentThemeCss", () => {
     expect(result.description).toContain("dark");
   });
 
-  it("should default to material light when not specified", async () => {
+  it("defaults to the platform's design system, light, when not specified", async () => {
     const { generateComponentThemeCss } = await import(
       "../../generators/css.js"
     );
 
-    const result = await generateComponentThemeCss({
+    const webcomponents = await generateComponentThemeCss({
       component: "avatar",
       platform: "webcomponents",
       tokens: { background: "#ff5722" },
     });
+    const angular = await generateComponentThemeCss({
+      component: "avatar",
+      platform: "angular",
+      tokens: { background: "#ff5722" },
+    });
 
-    // Should default to material light
-    expect(result.description).toContain("material");
-    expect(result.description).toContain("light");
+    expect(webcomponents.description).toContain("bootstrap design system");
+    expect(webcomponents.description).toContain("light");
+    expect(angular.description).toContain("material design system");
   });
 });
 

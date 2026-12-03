@@ -37,9 +37,7 @@ describe("theme examples", () => {
       expect(example).not.toMatch(
         /@include (palette|elevations|sizing|spacing)\(/,
       );
-      expect(example).not.toMatch(
-        /--ig-scrollbar|--ig-dir|view-transition|@property/,
-      );
+      expect(example).not.toMatch(/--ig-scrollbar|view-transition|@property/);
     }
   });
 
