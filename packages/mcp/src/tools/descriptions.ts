@@ -521,7 +521,7 @@ export const TOOL_DESCRIPTIONS = {
 
   For Web Components, React, Blazor and standalone use, typography() and theme() come from the
   igniteui-theming theme entry point. theme() also declares the spacing, the theme markers and
-  the size and progress properties.
+  the size and progress properties, and styles the .ig-scrollbar class with the schema's scrollbar.
 </workflow>
 
 <important_notes>
