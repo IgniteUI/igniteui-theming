@@ -126,6 +126,8 @@ When the visible element is another Ignite UI component inside the shadow root (
 - Write the tokens on the inner element (`[part~='button'] { @include css-vars-from-theme(...) }`) instead of
   `:host`. Selectors from the outer shadow tree beat the inner `:host` rules, so tokens with the same names as the
   inner component's (`background`, `foreground`, `size`, `border-radius`, `default-size`) replace its values there.
+  So add `size`, `border-radius` and `default-size` only if the component needs values that differ from the inner
+  component's; otherwise leave them out and the inner component keeps its own.
 - Style the states through the inner component's parts: `::part(base)`, `::part(base):hover`,
   `::part(base):active`, `::part(focused)`, `::part(icon)`. Check the inner component's template for its part names.
 - If the component has states that must win over the interaction states (a status, a selection), write one selector

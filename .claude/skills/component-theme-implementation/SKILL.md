@@ -65,6 +65,9 @@ Standing rules:
   that follows the fill). Colors with their own meaning stay independent: success, error, warning and info colors,
   disabled colors, and anything the design gives a separate palette color. Don't add a derivation only because two
   tokens have the same value in a schema.
+- **Only tokens the styles use.** Don't add size, radius or `default-size` tokens unless the WC styles need values
+  of their own. A component that renders another igc component keeps that component's size and radius when they
+  match the handoff.
 - **Sass `if()` is deprecated in the repo.** Use `@if` blocks.
 - **No changelog entry** for a new component theme. `CHANGELOG.md` entries are for changes to existing components.
 

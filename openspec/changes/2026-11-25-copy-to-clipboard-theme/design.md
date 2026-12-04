@@ -13,6 +13,7 @@
 |---|---|---|
 | 1 | 2026-11-26 | Design agreed |
 | 2 | 2026-12-03 | Implemented. Each section now describes what shipped; "Changed during implementation" lists what differs from revision 1 and why |
+| 3 | 2026-12-04 | Review on #692: the status tokens default to the idle tokens; `border-radius`, `size` and `default-size` removed |
 
 > [!NOTE]
 > **How to read this note.** Each section describes the theme as it is now. When something changed from the agreed
@@ -22,7 +23,7 @@
 ## Summary
 
 `igc-copy-to-clipboard` has its own theme, `copy-to-clipboard-theme()`, so it doesn't depend on the icon-button
-themes. The theme has 23 tokens. The copy button looks like a contained icon button in Material and like an outlined
+themes. The theme has 21 tokens. The copy button looks like a contained icon button in Material and like an outlined
 one in Fluent, Bootstrap and Indigo, so each design system uses that icon button type's token names and derivations:
 the primary token is `background` in Material and `foreground` in the others. Schemas cover the four design systems
 in light and dark with the Figma values. Web Components applies the theme to the inner `igc-icon-button`, and a
@@ -57,15 +58,14 @@ text button), an Angular implementation.
 | `focus-active-background` | button background | :focus-visible:active | `active-background` |
 | `focus-active-foreground` | icon color | :focus-visible:active | `active-foreground` |
 | `shadow-color` | focus ring | :focus-visible; Bootstrap | `focus-background` |
-| `success-background`, `error-background` | button background | :state(ig-success), :state(ig-error) | not derived |
-| `success-foreground`, `error-foreground` | icon color | :state(ig-success), :state(ig-error) | not derived |
-| `success-border-color`, `error-border-color` | button border | :state(ig-success), :state(ig-error); Fluent, Bootstrap, Indigo | not derived |
-| `border-radius` | button corners | all | - |
-| `size` | button width and height (`sizable()`) | all | - |
+| `success-background`, `error-background` | button background | :state(ig-success), :state(ig-error) | `background` |
+| `success-foreground`, `error-foreground` | icon color | :state(ig-success), :state(ig-error) | `foreground` |
+| `success-border-color`, `error-border-color` | button border | :state(ig-success), :state(ig-error); Fluent, Bootstrap, Indigo | `border-color` |
 
 The names are the icon button's (`active-*` for pressed, `shadow-color` for the Bootstrap ring, `focus-border-color`
 for the Fluent inner border and the Indigo ring), so users who know the icon button recognize them. `focus-active-*`
 and the status tokens are new: the handoff gives "Focused & Pressed" its own value, and the icon button has no status.
+The theme has no size or radius tokens: the inner icon button keeps its own, which match the handoff.
 
 ### Renamed or removed tokens
 
@@ -78,7 +78,8 @@ None. This is a new component.
 | 25 tokens, with `hover-border-color` and `active-border-color` | 23 tokens; the border is one `border-color`, as on the outlined icon button | design review: match the icon button, whose state borders are `border-color` |
 | `foreground` is the only primary token | `background` in Material, `foreground` in the others | Material looks like the contained icon button, whose primary token is `background` |
 | `shadow-color` is the ring in Bootstrap and Indigo; Indigo `focus-border-color` is the border on focus | `shadow-color` in Bootstrap only; Indigo's ring is `focus-border-color` | the outlined icon button names. One name for both rings (`shadow-color`) was considered and dropped to keep the icon button names |
-| Status tokens derive from the idle tokens | not derived; each schema sets them | a new `foreground` must not recolor the success and error looks |
+| Status tokens derive from the idle tokens | each schema sets them; when not set, they fall back to the idle tokens | revision 2 left them underived, so a custom theme went back to the schema greys after a copy. Review on #692: the status keeps the idle look |
+| `border-radius`, `size` and `default-size` | removed (21 tokens) | review on #692. They reached the inner icon button only because they share its token names (`--size`, `--border-radius` written on `[part~='button']`); its own values have the same sizes and look the same at the default radius, and they match the handoff |
 
 ## 2. Derived values
 
@@ -91,7 +92,7 @@ for Material and `outlined-icon-button-theme` for the others, with the same expr
 | Fluent (outlined) | state foregrounds = `var(--foreground)`; `hover-background` `.08` and `active-background` `.24` of `foreground`; `focus-hover-background` = `var(--hover-background)`; `focus-border-color` = `var(--foreground)`; `border-color` `.7` of `foreground` |
 | Bootstrap (outlined) | `border-color`, `hover-background`, `focus-background` = `var(--foreground)`; `focus-hover-background` = `dynamic-shade(var(--focus-background))`; `active-background` = `dynamic-shade(var(--foreground), $offset: 10)`; each state foreground = `adaptive-contrast` of its background; `shadow-color` `.5` of `focus-background` |
 | Indigo (outlined) | `border-color` `.8` and `hover-background` `.1` of `foreground`; `hover-foreground` = `dynamic-shade(var(--foreground))`; `focus-foreground` = `var(--foreground)`; `focus-border-color` `.2` of `foreground`; `focus-hover-foreground` and `active-foreground` = `var(--hover-foreground)` |
-| All | `focus-active-*` = `var(--active-*)`. Status tokens are not derived |
+| All | `focus-active-*` = `var(--active-*)`. After the design-system blocks, `success-` and `error-background` fall back to `var(--background)`, `-foreground` to `var(--foreground)`, `-border-color` to `var(--border-color)` |
 
 > [!NOTE]
 > (`--ig-copy-to-clipboard-foreground`) doesn't update the derived tokens; the derivations run in Sass.
@@ -103,15 +104,14 @@ for Material and `outlined-icon-button-theme` for the others, with the same expr
 | New derivations from `foreground` in every design system; Material backgrounds as alphas of `foreground`; Bootstrap active `dynamic-shade` factor `0.2`; Indigo ring `.15` / `.2` | each design system copies the icon button type it looks like (table above) | design review: follow the existing icon button themes instead of new derivations |
 | Light and dark alphas picked by the schema's `variant` | one alpha per token; different dark values live in the dark schemas | no other theme function reads the variant |
 | Fluent `hover-`, `active-border-color` from `border-color`; Indigo `focus-border-color` from `border-color` | no state border tokens; `focus-border-color` from `foreground` | match the outlined icon button |
-| `success-*`, `error-*` from the idle tokens | not derived | see section 1 |
+| `success-*`, `error-*` from the idle tokens | fall back to the idle tokens (revision 3; not derived in revision 2) | see section 1 |
 
 ## 3. Values from Figma
 
 ### 3.1. Schemas
 
 > [!NOTE]
-> The size lists are written with `sizable()` in
-> the order small, medium, large. Every token has a palette value (no `var()` links), and a design system has only the
+> Every token has a palette value (no `var()` links), and a design system has only the
 > border tokens it draws.
 
 #### `$light-copy-to-clipboard` (shared)
@@ -131,9 +131,6 @@ for Material and `outlined-icon-button-theme` for the others, with the same expr
 | `focus-background`, `active-background` | `color: ('gray', 900, .16)` | `color: ('gray', 900, .40)` |
 | `focus-hover-background` | `color: ('gray', 900, .20)` | `color: ('gray', 900, .44)` |
 | `focus-active-background` | `color: ('gray', 900, .24)` | `color: ('gray', 900, .50)` |
-| `border-radius` | `border-radius(rem(18px), rem(0), rem(18px))` | |
-| `size` | `sizable(rem(24px), rem(30px), rem(36px))` | |
-| `default-size` | `3` (large) | |
 
 No border tokens and no focus ring: focus is the background.
 
@@ -153,9 +150,6 @@ Every dark color is the same as light, so `$dark-bootstrap-copy-to-clipboard` on
 | `active-background`, `focus-active-background` | `color: ('primary', 800)` |
 | `active-foreground`, `focus-active-foreground` | `contrast-color: ('primary', 800)` |
 | `shadow-color` | `color: ('primary', 600, .5)` (Figma `#0060ED`, not a variable) |
-| `border-radius` | `border-radius(rem(4px), rem(0), rem(4px))` |
-| `size` | `sizable(rem(32px), rem(38px), rem(48px))` |
-| `default-size` | `2` (medium) |
 
 #### Fluent: `$fluent-copy-to-clipboard` / `$dark-fluent-copy-to-clipboard`
 
@@ -166,13 +160,13 @@ Every dark color is the same as light, so `$dark-bootstrap-copy-to-clipboard` on
 | `focus-border-color` | `color: ('gray', 700)` | `color: ('gray', 400)` |
 | `hover-background`, `focus-hover-background` | `color: ('gray', 200)` | `color: ('gray', 50)` |
 | `active-background`, `focus-active-background` | `color: ('gray', 300)` | `color: ('gray', 100)` |
-| `border-radius` | `border-radius(rem(2px), rem(0), rem(2px))` | |
-| `size` | `sizable(rem(24px), rem(32px), rem(38px))` | |
-| `default-size` | `2` (medium) | |
 
 #### Indigo: `$indigo-copy-to-clipboard` / `$dark-indigo-copy-to-clipboard`
 
-Dark "white" is written as `contrast-color: ('gray', 50, …)`, as the dark Indigo icon-button schema does.
+The handoff gives dark Indigo as white at `.8`, `.6`, `.1` and `.2`. It is written as `contrast-color: ('gray', 50, …)`,
+which stays white whatever the primary color is. The outlined dark Indigo icon button uses the same opacities on
+`contrast-color: ('primary', 500, …)`, which turns dark with a light primary color; the copy button is gray, not
+primary, in the handoff.
 
 | Token | Light | Dark |
 |---|---|---|
@@ -181,9 +175,6 @@ Dark "white" is written as `contrast-color: ('gray', 50, …)`, as the dark Indi
 | `hover-foreground`, `focus-hover-foreground`, `active-foreground`, `focus-active-foreground` | `color: ('gray', 700)` | `contrast-color: ('gray', 50)` |
 | `hover-background`, `focus-hover-background`, `active-background`, `focus-active-background` | `color: ('gray', 900, .05)` | `contrast-color: ('gray', 50, .1)` |
 | `focus-border-color` (the ring) | `color: ('gray', 900, .15)` | `contrast-color: ('gray', 50, .2)` |
-| `border-radius` | `border-radius(rem(16px), rem(0), rem(16px))` | |
-| `size` | `sizable(rem(24px), rem(28px), rem(32px))` | |
-| `default-size` | `2` (medium) | |
 
 **Changed during implementation:**
 
@@ -191,7 +182,8 @@ Dark "white" is written as `contrast-color: ('gray', 50, …)`, as the dark Indi
 |---|---|---|
 | Border tokens and `shadow-color` in every schema (`transparent` where unused) | only in the design systems that draw them: none in Material, `shadow-color` only in Bootstrap | a schema lists only the tokens its styles use |
 | Indigo `hover-border-color`, `active-border-color` gray-600 / white 80% | removed; the WC styles use `foreground` for the border on hover and press | as on the outlined Indigo icon button |
-| Bootstrap status borders follow `border-color` | `success-border-color`, `error-border-color` set to primary 500 | status tokens are not derived |
+| Bootstrap status borders follow `border-color` | `success-border-color`, `error-border-color` set to primary 500 | each schema sets the status tokens |
+| `border-radius`, `size`, `default-size` in each design system | removed | review on #692, see section 1 |
 
 ### 3.2. Layout and spacing values (not tokens)
 
@@ -294,6 +286,9 @@ classes.
 | Token names and derivations | Follow the icon button type each design system looks like (sections 1 and 2). |
 | Status delay | Keep `1000ms`. |
 | Tooltip | Not added. The handoff calls it "not required but recommended". The copy and status icons and the live region already give the result; a tooltip would cover the content, repeat the button name for screen readers, and need new `igniteui-i18n` keys. It can be added later without a breaking change. |
+| Status tokens in a custom theme (review on #692) | Fall back to the idle tokens; explicit `$success-*` / `$error-*` arguments win. |
+| Size and radius (review on #692) | No tokens; the inner icon button's own size and radius match the handoff. |
+| Values that differ from the icon button (review on #692) | Kept, they come from the handoff: Material press colors (section 3.1), Bootstrap `focus-foreground` primary 500, dark Indigo on gray 50 (section 3.1). |
 | Disabled state | Not added. The component copies the content it wraps and `disable-interaction` already hides the button. Add tokens if the component gets a disabled state. |
 
 **Left for later:**

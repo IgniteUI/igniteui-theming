@@ -141,9 +141,19 @@ Derivation rules, all taken from the existing functions:
     its border is one `border-color` that the WC styles switch to `foreground` on hover and press; the outlined Fluent
     border is `border-color` in every state, with `focus-border-color` for the inner focus border. `focus-active-*`
     comes from `active-*`.
-- If the component has status states (success, error, warning, info), the status tokens stay underived, also for
-  borders: give each design system that draws a status border its own status border tokens, so a new primary color
-  doesn't recolor them.
+- If the component has status states (success, error, warning, info), the schemas set the status tokens, also for
+  borders: give each design system that draws a status border its own status border tokens. If the status keeps the
+  idle look, the theme function falls back to the idle tokens when they aren't passed, after the design-system
+  blocks (copy-to-clipboard):
+
+  ```scss
+  @if not($success-background) and $background {
+      $success-background: var(--background);
+  }
+  ```
+
+  Same for `-foreground` and `-border-color`, and for every other status. A status with its own colors stays
+  underived.
 - **Document everything that is theme specific** in the Sassdoc, as breadcrumbs does: end the parameter with
   "Only used in the Fluent and Indigo themes." when only some design systems use it, name the design system in each
   "Auto-derived from … in the … theme" clause, and list the primary token per design system under PRIMARY TOKENS when
@@ -153,8 +163,8 @@ Derivation rules, all taken from the existing functions:
 - **No alpha lists** (`list.nth($alphas, n)`). Each derived token has its own alpha written in place.
 - One alpha per token for light and dark, as in the other functions. Different dark values go in the dark schema,
   never in an `@if` on the dark variant in the function. No theme function reads the variant.
-- Derive a token only when following the primary token makes visual sense (see SKILL.md). Status colors
-  (success, error, warning, info) and disabled colors keep their schema values; two tokens having the same value in a
+- Derive a token only when following the primary token makes visual sense (see SKILL.md). Status colors with their
+  own look (success, error, warning, info) and disabled colors keep their schema values; two tokens having the same value in a
   schema is not a reason to link them.
 
 ## Tailwind and MCP
