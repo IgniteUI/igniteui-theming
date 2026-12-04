@@ -20,6 +20,13 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
     }
 }
 
+// The size steps theme() declares in its scope.
+@mixin _size-steps() {
+    --ig-size-small: 1;
+    --ig-size-medium: 2;
+    --ig-size-large: 3;
+}
+
 @include describe('Theme entry point') {
     @include describe('theme') {
         @include it('should take the markers from the schema') {
@@ -31,7 +38,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$light-indigo-palette,
                             $schema: $schema,
-                            $exclude: (core, palette, elevations)
+                            $exclude: (core, palette, elevations, scrollbar)
                         );
                     }
                 }
@@ -39,6 +46,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                 @include expect($selector: false) {
                     .scope {
                         @include t.theme-markers(map.get($schema, '_meta', 'theme'), map.get($schema, '_meta', 'variant'));
+                        @include _size-steps();
                     }
 
                     .scope {
@@ -55,7 +63,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (core, palette, elevations, markers),
+                            $exclude: (core, palette, elevations, markers, scrollbar),
                             $roundness: 0.5,
                             $elevation: false
                         );
@@ -66,6 +74,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                     .scope {
                         --ig-elevation-factor: 0;
                         --ig-radius-factor: 0.5;
+                        @include _size-steps();
                     }
 
                     .scope {
@@ -82,7 +91,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (core, palette, elevations, markers),
+                            $exclude: (core, palette, elevations, markers, scrollbar),
                             $elevation: false
                         );
 
@@ -90,7 +99,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                             @include t.theme(
                                 $palette: t.$light-material-palette,
                                 $schema: t.$light-material-schema,
-                                $exclude: (core, palette, elevations, markers),
+                                $exclude: (core, palette, elevations, markers, scrollbar),
                                 $elevation: true
                             );
                         }
@@ -99,7 +108,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                             @include t.theme(
                                 $palette: t.$light-material-palette,
                                 $schema: t.$light-material-schema,
-                                $exclude: (core, palette, elevations, markers)
+                                $exclude: (core, palette, elevations, markers, scrollbar)
                             );
                         }
                     }
@@ -108,6 +117,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                 @include expect($selector: false) {
                     .parent {
                         --ig-elevation-factor: 0;
+                        @include _size-steps();
                     }
 
                     .parent {
@@ -116,10 +126,15 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
 
                     .parent .enabled {
                         --ig-elevation-factor: 1;
+                        @include _size-steps();
                     }
 
                     .parent .enabled {
                         @include t.spacing($register: false);
+                    }
+
+                    .parent .inherited {
+                        @include _size-steps();
                     }
 
                     .parent .inherited {
@@ -136,7 +151,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (core, palette, elevations, markers)
+                            $exclude: (core, palette, elevations, markers, scrollbar)
                         ) {
                             --my-brand: var(--ig-primary-500);
                         }
@@ -144,6 +159,10 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                 }
 
                 @include expect($selector: false) {
+                    .scope {
+                        @include _size-steps();
+                    }
+
                     .scope {
                         @include t.spacing($register: false);
                     }
@@ -162,12 +181,16 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$dark-indigo-palette,
                             $schema: t.$dark-indigo-schema,
-                            $exclude: (core, palette, markers)
+                            $exclude: (core, palette, markers, scrollbar)
                         );
                     }
                 }
 
                 @include expect($selector: false) {
+                    .scope {
+                        @include _size-steps();
+                    }
+
                     .scope {
                         @include t.elevations(t.$indigo-elevations);
                         @include t.spacing($register: false);
@@ -183,13 +206,17 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$dark-indigo-palette,
                             $schema: t.$dark-indigo-schema,
-                            $exclude: (core, palette, markers),
+                            $exclude: (core, palette, markers, scrollbar),
                             $elevations: t.$material-elevations
                         );
                     }
                 }
 
                 @include expect($selector: false) {
+                    .scope {
+                        @include _size-steps();
+                    }
+
                     .scope {
                         @include t.elevations(t.$material-elevations);
                         @include t.spacing($register: false);
@@ -207,7 +234,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (palette, elevations, markers)
+                            $exclude: (palette, elevations, markers, scrollbar)
                         );
                     }
 
@@ -216,7 +243,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                             @include t.theme(
                                 $palette: t.$dark-material-palette,
                                 $schema: t.$dark-material-schema,
-                                $exclude: (palette, elevations, markers)
+                                $exclude: (palette, elevations, markers, scrollbar)
                             );
                         }
                     }
@@ -228,10 +255,18 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                     @include _progress-registrations();
 
                     .light {
+                        @include _size-steps();
+                    }
+
+                    .light {
                         @include t.spacing();
                     }
 
                     @media (prefers-color-scheme: dark) {
+                        .dark {
+                            @include _size-steps();
+                        }
+
                         .dark {
                             @include t.spacing();
                         }
@@ -249,12 +284,16 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (core, palette, elevations, markers)
+                            $exclude: (core, palette, elevations, markers, scrollbar)
                         );
                     }
                 }
 
                 @include expect($selector: false) {
+                    :host {
+                        @include _size-steps();
+                    }
+
                     :host {
                         @include t.spacing($register: false);
                     }
@@ -272,7 +311,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                             @include t.theme(
                                 $palette: t.$light-material-palette,
                                 $schema: t.$light-material-schema,
-                                $exclude: (palette, elevations, markers)
+                                $exclude: (palette, elevations, markers, scrollbar)
                             );
                         }
                     }
@@ -290,6 +329,10 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
 
                     @layer themes {
                         .layered {
+                            @include _size-steps();
+                        }
+
+                        .layered {
                             @include t.spacing();
                         }
                     }
@@ -305,7 +348,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                     @include t.theme(
                         $palette: t.$light-material-palette,
                         $schema: t.$light-material-schema,
-                        $exclude: (core, palette, elevations)
+                        $exclude: (core, palette, elevations, scrollbar)
                     );
                 }
 
@@ -313,6 +356,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                     :scope,
                     :host {
                         @include t.theme-markers(material, light);
+                        @include _size-steps();
                     }
 
                     :scope,
@@ -323,6 +367,78 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
             }
 
             @include t.configure-root-selector(':root, :scope, :host');
+        }
+
+        @include it('should style the .ig-scrollbar class with the scrollbar of the schema') {
+            @include assert() {
+                @include output($selector: false) {
+                    @include t.theme(
+                        $palette: t.$light-indigo-palette,
+                        $schema: t.$light-indigo-schema,
+                        $exclude: (core, palette, elevations, markers)
+                    );
+                }
+
+                @include contains($selector: false) {
+                    .ig-scrollbar {
+                        @include t.css-vars-from-theme(t.scrollbar-theme(t.$light-indigo-schema));
+
+                        scrollbar-width: var(--sb-width, auto);
+                        scrollbar-color: var(--sb-thumb-bg-color) var(--sb-track-bg-color);
+                    }
+                }
+            }
+        }
+
+        @include it('should style the .ig-scrollbar class on and inside a nested theme with its schema') {
+            @include assert() {
+                @include output($selector: false) {
+                    .island {
+                        @include t.theme(
+                            $palette: t.$dark-indigo-palette,
+                            $schema: t.$dark-indigo-schema,
+                            $exclude: (core, palette, elevations, markers)
+                        );
+                    }
+                }
+
+                @include contains($selector: false) {
+                    .island .ig-scrollbar,
+                    .island.ig-scrollbar {
+                        @include t.css-vars-from-theme(t.scrollbar-theme(t.$dark-indigo-schema));
+
+                        scrollbar-width: var(--sb-width, auto);
+                        scrollbar-color: var(--sb-thumb-bg-color) var(--sb-track-bg-color);
+                    }
+                }
+            }
+        }
+
+        @include it('should style the .ig-scrollbar class on a shadow host with :host()') {
+            @include assert() {
+                @include output($selector: false) {
+                    :host,
+                    :host(.dark) {
+                        @include t.theme(
+                            $palette: t.$dark-indigo-palette,
+                            $schema: t.$dark-indigo-schema,
+                            $exclude: (core, palette, elevations, markers)
+                        );
+                    }
+                }
+
+                @include contains($selector: false) {
+                    :host .ig-scrollbar,
+                    :host(.ig-scrollbar),
+                    :host(.dark) .ig-scrollbar,
+                    :host(.dark.ig-scrollbar) {
+                        @include t.css-vars-from-theme(t.scrollbar-theme(t.$dark-indigo-schema));
+
+                        scrollbar-width: var(--sb-width, auto);
+                        scrollbar-color: var(--sb-thumb-bg-color) var(--sb-track-bg-color);
+                    }
+                }
+            }
         }
 
         @include it('should leave the output of a component theme next to it unchanged') {

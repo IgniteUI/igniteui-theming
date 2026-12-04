@@ -85,4 +85,4 @@ The other side of this: a custom element inside an island that adopts the page's
 
 ## Nested islands and elevations
 
-Islands can nest; the closest one wins. Pass `$elevation: false` to `theme()` to turn the shadows off in an island. With `theme()` from igniteui-theming, an island inherits the elevation factor of its parent, and `$elevation: true` turns the shadows back on.
+Islands can nest; the closest one wins. The `.ig-scrollbar` class is the exception: `theme()` styles it with a selector per island, so for an island inside another island, include the inner island's theme after the outer one's. Pass `$elevation: false` to `theme()` to turn the shadows off in an island. With `theme()` from igniteui-theming, an island inherits the elevation factor of its parent, and `$elevation: true` turns the shadows back on.
