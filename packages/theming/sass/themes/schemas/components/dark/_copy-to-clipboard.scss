@@ -1,0 +1,304 @@
+@use '../../../../utils/map' as *;
+@use '../light/copy-to-clipboard' as *;
+
+////
+/// @package theming
+/// @group schemas
+/// @access public
+////
+
+/// Generates a dark base copy to clipboard schema.
+/// @type Map
+$dark-base-copy-to-clipboard: (
+    _meta: (
+        name: 'copy-to-clipboard',
+        variant: 'dark',
+    ),
+);
+
+/// Generates a dark material copy to clipboard schema.
+/// @type Map
+/// @prop {Map} background [color: ('gray', 900, 0.24)] - The background color of the copy button.
+/// @prop {Map} hover-background [color: ('gray', 900, 0.32)] - The background color of the copy button on hover.
+/// @prop {Map} focus-background [color: ('gray', 900, 0.4)] - The background color of the copy button on focus.
+/// @prop {Map} focus-hover-background [color: ('gray', 900, 0.44)] - The background color of the copy button on focus and hover.
+/// @prop {Map} active-background [color: ('gray', 900, 0.4)] - The background color of the pressed copy button.
+/// @prop {Map} focus-active-background [color: ('gray', 900, 0.5)] - The background color of the focused and pressed copy button.
+/// @prop {Map} success-background [color: ('gray', 900, 0.24)] - The background color of the copy button after a successful copy.
+/// @prop {Map} error-background [color: ('gray', 900, 0.24)] - The background color of the copy button after a failed copy.
+/// @requires {function} extend
+/// @requires $material-copy-to-clipboard
+/// @requires $dark-base-copy-to-clipboard
+$dark-material-copy-to-clipboard: extend(
+    $material-copy-to-clipboard,
+    $dark-base-copy-to-clipboard,
+    (
+        background: (
+            color: (
+                'gray',
+                900,
+                0.24,
+            ),
+        ),
+        hover-background: (
+            color: (
+                'gray',
+                900,
+                0.32,
+            ),
+        ),
+        focus-background: (
+            color: (
+                'gray',
+                900,
+                0.4,
+            ),
+        ),
+        focus-hover-background: (
+            color: (
+                'gray',
+                900,
+                0.44,
+            ),
+        ),
+        active-background: (
+            color: (
+                'gray',
+                900,
+                0.4,
+            ),
+        ),
+        focus-active-background: (
+            color: (
+                'gray',
+                900,
+                0.5,
+            ),
+        ),
+        success-background: (
+            color: (
+                'gray',
+                900,
+                0.24,
+            ),
+        ),
+        error-background: (
+            color: (
+                'gray',
+                900,
+                0.24,
+            ),
+        ),
+    )
+);
+
+/// Generates a dark fluent copy to clipboard schema.
+/// @type Map
+/// @prop {Map} border-color [color: ('gray', 400)] - The border color of the copy button.
+/// @prop {Map} hover-background [color: ('gray', 50)] - The background color of the copy button on hover.
+/// @prop {Map} focus-border-color [color: ('gray', 400)] - The inner border color of the copy button on focus.
+/// @prop {Map} focus-hover-background [color: ('gray', 50)] - The background color of the copy button on focus and hover.
+/// @prop {Map} active-background [color: ('gray', 100)] - The background color of the pressed copy button.
+/// @prop {Map} focus-active-background [color: ('gray', 100)] - The background color of the focused and pressed copy button.
+/// @prop {Map} success-border-color [color: ('gray', 400)] - The border color of the copy button after a successful copy.
+/// @prop {Map} error-border-color [color: ('gray', 400)] - The border color of the copy button after a failed copy.
+/// @requires {function} extend
+/// @requires $fluent-copy-to-clipboard
+/// @requires $dark-base-copy-to-clipboard
+$dark-fluent-copy-to-clipboard: extend(
+    $fluent-copy-to-clipboard,
+    $dark-base-copy-to-clipboard,
+    (
+        border-color: (
+            color: (
+                'gray',
+                400,
+            ),
+        ),
+        hover-background: (
+            color: (
+                'gray',
+                50,
+            ),
+        ),
+        focus-border-color: (
+            color: (
+                'gray',
+                400,
+            ),
+        ),
+        focus-hover-background: (
+            color: (
+                'gray',
+                50,
+            ),
+        ),
+        active-background: (
+            color: (
+                'gray',
+                100,
+            ),
+        ),
+        focus-active-background: (
+            color: (
+                'gray',
+                100,
+            ),
+        ),
+        success-border-color: (
+            color: (
+                'gray',
+                400,
+            ),
+        ),
+        error-border-color: (
+            color: (
+                'gray',
+                400,
+            ),
+        ),
+    )
+);
+
+/// Generates a dark bootstrap copy to clipboard schema.
+/// @type Map
+/// @requires {function} extend
+/// @requires $bootstrap-copy-to-clipboard
+/// @requires $dark-base-copy-to-clipboard
+$dark-bootstrap-copy-to-clipboard: extend($bootstrap-copy-to-clipboard, $dark-base-copy-to-clipboard);
+
+/// Generates a dark indigo copy to clipboard schema.
+/// @type Map
+/// @prop {Map} foreground [contrast-color: ('gray', 50, 0.8)] - The icon color of the copy button.
+/// @prop {Map} border-color [contrast-color: ('gray', 50, 0.6)] - The border color of the copy button.
+/// @prop {Map} hover-background [contrast-color: ('gray', 50, 0.1)] - The background color of the copy button on hover.
+/// @prop {Map} hover-foreground [contrast-color: ('gray', 50)] - The icon color of the copy button on hover.
+/// @prop {Map} focus-foreground [contrast-color: ('gray', 50, 0.8)] - The icon color of the copy button on focus.
+/// @prop {Map} focus-hover-background [contrast-color: ('gray', 50, 0.1)] - The background color of the copy button on focus and hover.
+/// @prop {Map} focus-hover-foreground [contrast-color: ('gray', 50)] - The icon color of the copy button on focus and hover.
+/// @prop {Map} active-background [contrast-color: ('gray', 50, 0.1)] - The background color of the pressed copy button.
+/// @prop {Map} active-foreground [contrast-color: ('gray', 50)] - The icon color of the pressed copy button.
+/// @prop {Map} focus-active-background [contrast-color: ('gray', 50, 0.1)] - The background color of the focused and pressed copy button.
+/// @prop {Map} focus-active-foreground [contrast-color: ('gray', 50)] - The icon color of the focused and pressed copy button.
+/// @prop {Map} focus-border-color [contrast-color: ('gray', 50, 0.2)] - The color of the focus ring.
+/// @prop {Map} success-foreground [contrast-color: ('gray', 50, 0.8)] - The icon color of the copy button after a successful copy.
+/// @prop {Map} success-border-color [contrast-color: ('gray', 50, 0.6)] - The border color of the copy button after a successful copy.
+/// @prop {Map} error-foreground [contrast-color: ('gray', 50, 0.8)] - The icon color of the copy button after a failed copy.
+/// @prop {Map} error-border-color [contrast-color: ('gray', 50, 0.6)] - The border color of the copy button after a failed copy.
+/// @requires {function} extend
+/// @requires $indigo-copy-to-clipboard
+/// @requires $dark-base-copy-to-clipboard
+$dark-indigo-copy-to-clipboard: extend(
+    $indigo-copy-to-clipboard,
+    $dark-base-copy-to-clipboard,
+    (
+        foreground: (
+            contrast-color: (
+                'gray',
+                50,
+                0.8,
+            ),
+        ),
+        border-color: (
+            contrast-color: (
+                'gray',
+                50,
+                0.6,
+            ),
+        ),
+        hover-background: (
+            contrast-color: (
+                'gray',
+                50,
+                0.1,
+            ),
+        ),
+        hover-foreground: (
+            contrast-color: (
+                'gray',
+                50,
+            ),
+        ),
+        focus-foreground: (
+            contrast-color: (
+                'gray',
+                50,
+                0.8,
+            ),
+        ),
+        focus-hover-background: (
+            contrast-color: (
+                'gray',
+                50,
+                0.1,
+            ),
+        ),
+        focus-hover-foreground: (
+            contrast-color: (
+                'gray',
+                50,
+            ),
+        ),
+        active-background: (
+            contrast-color: (
+                'gray',
+                50,
+                0.1,
+            ),
+        ),
+        active-foreground: (
+            contrast-color: (
+                'gray',
+                50,
+            ),
+        ),
+        focus-active-background: (
+            contrast-color: (
+                'gray',
+                50,
+                0.1,
+            ),
+        ),
+        focus-active-foreground: (
+            contrast-color: (
+                'gray',
+                50,
+            ),
+        ),
+        focus-border-color: (
+            contrast-color: (
+                'gray',
+                50,
+                0.2,
+            ),
+        ),
+        success-foreground: (
+            contrast-color: (
+                'gray',
+                50,
+                0.8,
+            ),
+        ),
+        success-border-color: (
+            contrast-color: (
+                'gray',
+                50,
+                0.6,
+            ),
+        ),
+        error-foreground: (
+            contrast-color: (
+                'gray',
+                50,
+                0.8,
+            ),
+        ),
+        error-border-color: (
+            contrast-color: (
+                'gray',
+                50,
+                0.6,
+            ),
+        ),
+    )
+);
