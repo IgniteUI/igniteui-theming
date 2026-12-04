@@ -1,5 +1,4 @@
 @use '../../../../utils/map' as *;
-@use '../../../../typography/functions' as *;
 
 ////
 /// @package theming
@@ -98,9 +97,6 @@ $light-copy-to-clipboard: (
 /// @prop {Map} focus-active-background [color: ('gray', 900, 0.24)] - The background color of the focused and pressed copy button.
 /// @prop {Map} success-background [color: ('gray', 900, 0.08)] - The background color of the copy button after a successful copy.
 /// @prop {Map} error-background [color: ('gray', 900, 0.08)] - The background color of the copy button after a failed copy.
-/// @prop {Map} border-radius [border-radius(rem(18px), rem(0px), rem(18px))] - The border radius of the copy button.
-/// @prop {Map} size [sizable(rem(24px), rem(30px), rem(36px))] - The width and height of the copy button.
-/// @prop {Number} default-size [3] - The default size of the copy button.
 /// @requires {function} extend
 /// @requires $light-copy-to-clipboard
 $material-copy-to-clipboard: extend(
@@ -162,21 +158,6 @@ $material-copy-to-clipboard: extend(
                 0.08,
             ),
         ),
-        border-radius: (
-            border-radius: (
-                rem(18px),
-                rem(0px),
-                rem(18px),
-            ),
-        ),
-        size: (
-            sizable: (
-                rem(24px),
-                rem(30px),
-                rem(36px),
-            ),
-        ),
-        default-size: 3,
         _meta: (
             theme: 'material',
         ),
@@ -193,9 +174,6 @@ $material-copy-to-clipboard: extend(
 /// @prop {Map} focus-active-background [color: ('gray', 300)] - The background color of the focused and pressed copy button.
 /// @prop {Map} success-border-color [color: ('gray', 600)] - The border color of the copy button after a successful copy.
 /// @prop {Map} error-border-color [color: ('gray', 600)] - The border color of the copy button after a failed copy.
-/// @prop {Map} border-radius [border-radius(rem(2px), rem(0px), rem(2px))] - The border radius of the copy button.
-/// @prop {Map} size [sizable(rem(24px), rem(32px), rem(38px))] - The width and height of the copy button.
-/// @prop {Number} default-size [2] - The default size of the copy button.
 /// @requires {function} extend
 /// @requires $light-copy-to-clipboard
 $fluent-copy-to-clipboard: extend(
@@ -249,21 +227,6 @@ $fluent-copy-to-clipboard: extend(
                 600,
             ),
         ),
-        border-radius: (
-            border-radius: (
-                rem(2px),
-                rem(0px),
-                rem(2px),
-            ),
-        ),
-        size: (
-            sizable: (
-                rem(24px),
-                rem(32px),
-                rem(38px),
-            ),
-        ),
-        default-size: 2,
         _meta: (
             theme: 'fluent',
         ),
@@ -289,9 +252,6 @@ $fluent-copy-to-clipboard: extend(
 /// @prop {Map} success-border-color [color: ('primary', 500)] - The border color of the copy button after a successful copy.
 /// @prop {Map} error-foreground [color: ('primary', 500)] - The icon color of the copy button after a failed copy.
 /// @prop {Map} error-border-color [color: ('primary', 500)] - The border color of the copy button after a failed copy.
-/// @prop {Map} border-radius [border-radius(rem(4px), rem(0px), rem(4px))] - The border radius of the copy button.
-/// @prop {Map} size [sizable(rem(32px), rem(38px), rem(48px))] - The width and height of the copy button.
-/// @prop {Number} default-size [2] - The default size of the copy button.
 /// @requires {function} extend
 /// @requires $light-copy-to-clipboard
 $bootstrap-copy-to-clipboard: extend(
@@ -400,21 +360,6 @@ $bootstrap-copy-to-clipboard: extend(
                 500,
             ),
         ),
-        border-radius: (
-            border-radius: (
-                rem(4px),
-                rem(0px),
-                rem(4px),
-            ),
-        ),
-        size: (
-            sizable: (
-                rem(32px),
-                rem(38px),
-                rem(48px),
-            ),
-        ),
-        default-size: 2,
         _meta: (
             theme: 'bootstrap',
         ),
@@ -439,9 +384,6 @@ $bootstrap-copy-to-clipboard: extend(
 /// @prop {Map} success-border-color [color: ('gray', 500)] - The border color of the copy button after a successful copy.
 /// @prop {Map} error-foreground [color: ('gray', 600)] - The icon color of the copy button after a failed copy.
 /// @prop {Map} error-border-color [color: ('gray', 500)] - The border color of the copy button after a failed copy.
-/// @prop {Map} border-radius [border-radius(rem(16px), rem(0px), rem(16px))] - The border radius of the copy button.
-/// @prop {Map} size [sizable(rem(24px), rem(28px), rem(32px))] - The width and height of the copy button.
-/// @prop {Number} default-size [2] - The default size of the copy button.
 /// @requires {function} extend
 /// @requires $light-copy-to-clipboard
 $indigo-copy-to-clipboard: extend(
@@ -548,21 +490,6 @@ $indigo-copy-to-clipboard: extend(
                 500,
             ),
         ),
-        border-radius: (
-            border-radius: (
-                rem(16px),
-                rem(0px),
-                rem(16px),
-            ),
-        ),
-        size: (
-            sizable: (
-                rem(24px),
-                rem(28px),
-                rem(32px),
-            ),
-        ),
-        default-size: 2,
         _meta: (
             theme: 'indigo',
         ),

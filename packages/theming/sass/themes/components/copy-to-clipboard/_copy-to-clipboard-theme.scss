@@ -34,14 +34,12 @@
 /// @param {Color} $focus-active-background [null] - Background color on focus when pressed. Auto-derived from active-background.
 /// @param {Color} $focus-active-foreground [null] - Icon color on focus when pressed. Auto-derived from active-foreground.
 /// @param {Color} $shadow-color [null] - Focus ring color. Auto-derived from focus-background. Only used in the Bootstrap theme.
-/// @param {Color} $success-background [null] - Background color after a successful copy.
-/// @param {Color} $success-foreground [null] - Icon color after a successful copy.
-/// @param {Color} $success-border-color [null] - Border color after a successful copy. Only used in the Fluent, Bootstrap and Indigo themes.
-/// @param {Color} $error-background [null] - Background color after a failed copy.
-/// @param {Color} $error-foreground [null] - Icon color after a failed copy.
-/// @param {Color} $error-border-color [null] - Border color after a failed copy. Only used in the Fluent, Bootstrap and Indigo themes.
-/// @param {List} $border-radius [null] - Border radius.
-/// @param {Number} $size [null] - Width and height.
+/// @param {Color} $success-background [null] - Background color after a successful copy. Defaults to background.
+/// @param {Color} $success-foreground [null] - Icon color after a successful copy. Defaults to foreground.
+/// @param {Color} $success-border-color [null] - Border color after a successful copy. Defaults to border-color. Only used in the Fluent, Bootstrap and Indigo themes.
+/// @param {Color} $error-background [null] - Background color after a failed copy. Defaults to background.
+/// @param {Color} $error-foreground [null] - Icon color after a failed copy. Defaults to foreground.
+/// @param {Color} $error-border-color [null] - Border color after a failed copy. Defaults to border-color. Only used in the Fluent, Bootstrap and Indigo themes.
 ///
 /// @requires $light-material-schema
 ///
@@ -74,9 +72,7 @@
     $success-border-color: null,
     $error-background: null,
     $error-foreground: null,
-    $error-border-color: null,
-    $border-radius: null,
-    $size: null
+    $error-border-color: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'copy-to-clipboard'};
     $copy-to-clipboard-schema: ();
@@ -256,6 +252,30 @@
         }
     }
 
+    @if not($success-background) and $background {
+        $success-background: var(--background);
+    }
+
+    @if not($success-foreground) and $foreground {
+        $success-foreground: var(--foreground);
+    }
+
+    @if not($success-border-color) and $border-color {
+        $success-border-color: var(--border-color);
+    }
+
+    @if not($error-background) and $background {
+        $error-background: var(--background);
+    }
+
+    @if not($error-foreground) and $foreground {
+        $error-foreground: var(--foreground);
+    }
+
+    @if not($error-border-color) and $border-color {
+        $error-border-color: var(--border-color);
+    }
+
     @if not($focus-active-background) and $active-background {
         $focus-active-background: var(--active-background);
     }
@@ -289,8 +309,6 @@
             error-background: $error-background,
             error-foreground: $error-foreground,
             error-border-color: $error-border-color,
-            border-radius: $border-radius,
-            size: $size,
         )
     );
 }
