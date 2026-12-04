@@ -14,15 +14,16 @@ import {
   toVariableName,
 } from "../utils/sass.js";
 import { themingImporter } from "../utils/theming-resolve.js";
-import type {
-  ColorDefinition,
-  DesignSystem,
-  GrayDefinition,
-  PLATFORMS,
-  ScalesInput,
-  ShadeGenerator,
-  SurfaceDefinition,
-  ThemeVariant,
+import {
+  type ColorDefinition,
+  type DesignSystem,
+  defaultDesignSystem,
+  type GrayDefinition,
+  type PLATFORMS,
+  type ScalesInput,
+  type ShadeGenerator,
+  type SurfaceDefinition,
+  type ThemeVariant,
 } from "../utils/types.js";
 
 /**
@@ -204,7 +205,7 @@ export function formatCssOutput(css: string, description: string): string {
  */
 export interface ComponentThemeCssOptions {
   platform: (typeof PLATFORMS)[number];
-  /** Design system (defaults to 'material') */
+  /** Design system (defaults to the platform's, see `defaultDesignSystem()`) */
   designSystem?: string;
   /** Theme variant - light or dark (defaults to 'light') */
   variant?: string;
@@ -255,7 +256,8 @@ export async function generateComponentThemeCss(
     throw new Error(`Unknown component: ${options.component}`);
   }
 
-  const designSystem = options.designSystem ?? "material";
+  const designSystem =
+    options.designSystem ?? defaultDesignSystem(options.platform);
   const variant = options.variant ?? "light";
   const themeFn = theme.themeFunctionName;
   // For child components, derive variable name from parent
@@ -475,7 +477,8 @@ export interface CssThemeResult {
 export async function generateThemeCss(
   options: ThemeCssOptions,
 ): Promise<CssThemeResult> {
-  const designSystem = options.designSystem ?? "material";
+  const designSystem =
+    options.designSystem ?? defaultDesignSystem(options.platform);
   const variant = options.variant ?? "light";
   const code = generateThemeCompileSass({
     designSystem,

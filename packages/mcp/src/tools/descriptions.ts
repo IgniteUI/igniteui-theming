@@ -29,7 +29,7 @@ export const FRAGMENTS = {
   VARIANT: `Theme variant: "light" (light backgrounds, dark text) or "dark" (dark backgrounds, light text). Defaults to "light".`,
 
   /** Design system parameter description */
-  DESIGN_SYSTEM: `Design system preset: "material" (Material Design), "bootstrap" (Bootstrap), "fluent" (Microsoft Fluent), or "indigo" (Infragistics Indigo). Defaults to "material".`,
+  DESIGN_SYSTEM: `Design system preset: "material" (Material Design), "bootstrap" (Bootstrap), "fluent" (Microsoft Fluent), or "indigo" (Infragistics Indigo). Defaults to the platform's default theme: "material" for Angular and generic, "bootstrap" for Web Components, React and Blazor.`,
 
   /** Chromatic shade levels */
   CHROMATIC_SHADES:
@@ -864,14 +864,14 @@ export const TOOL_DESCRIPTIONS = {
 <workflow>
   1. First call get_component_design_tokens to discover available tokens
   2. Choose which tokens to customize based on your design requirements
-  3. Specify designSystem and variant to match the global theme or the one explicitly requested (defaults to Material light)
+  3. Specify designSystem and variant to match the global theme or the one explicitly requested (defaults to the platform's design system, light)
   4. Call this tool with component name, token values, and output format ("sass" or "css")
   5. Receive ready-to-use Sass or CSS code with the component theme
 </workflow>
 
 <important_notes>
   DESIGN SYSTEM & VARIANT:
-  - designSystem: Choose "material" (default), "bootstrap", "fluent", or "indigo"
+  - designSystem: Choose "material", "bootstrap", "fluent", or "indigo". Defaults to "material" for Angular and "bootstrap" for Web Components, React and Blazor
   - variant: Choose "light" (default) or "dark"
   - The correct schema (e.g., $light-bootstrap-schema, $dark-material-schema) is
     automatically selected and passed to the component theme function
