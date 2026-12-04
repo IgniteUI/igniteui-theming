@@ -1,11 +1,14 @@
 @use 'sass:list';
 @use 'sass:map';
 @use 'sass:meta';
+@use 'sass:selector';
+@use 'sass:string';
 @use '../color' as color;
 @use '../elevations' as elevations;
 @use '../elevations/presets' as elevation-presets;
 @use '../utils/meta' as *;
 @use 'mixins' as *;
+@use 'components/scrollbar/scrollbar-theme' as *;
 
 ////
 /// @package theming
@@ -23,11 +26,15 @@
 /// the root of the document. Later calls only add the custom properties, so the mixin can be
 /// included in several scopes, such as `:root` and `.dark`.
 ///
+/// It also styles the `.ig-scrollbar` class with the scrollbar schema of `$schema`. Inside a selector, the class
+/// gets the scrollbar of that theme on the selector's element and inside it. Inside `:host`, the element is
+/// matched with `:host(.ig-scrollbar)`.
+///
 /// The content block is emitted in the theme's scope, after the theme's own declarations.
 /// @access public
 /// @param {Map} $palette - The palette to use.
 /// @param {Map} $schema - The schema of the design system and variant, such as `$light-material-schema`. It should match the palette.
-/// @param {List} $exclude [()] - Parts to leave out: `core`, `palette`, `elevations` and `markers`. Exclude `core` where a property registration has no effect, such as a shadow root.
+/// @param {List} $exclude [()] - Parts to leave out: `core`, `palette`, `elevations`, `markers` and `scrollbar`. Exclude `core` where a property registration has no effect, such as a shadow root.
 /// @param {Number} $roundness [null] - Sets `--ig-radius-factor`, a number between 0 and 1.
 /// @param {Boolean} $elevation [null] - Pass `false` to set `--ig-elevation-factor` to 0, which turns the shadows off, and `true` to set it to 1, which turns them back on in a nested theme. By default the factor is inherited.
 /// @param {Map} $elevations [null] - The elevations to use. Defaults to the elevations of the schema's design system.
@@ -108,11 +115,58 @@
 
     @include spacing($register: $core);
 
+    @if not list.index($exclude, scrollbar) {
+        @include _scrollbar-class($schema);
+    }
+
     @if meta.content-exists() {
         #{$scope} {
             @content;
         }
     }
+}
+
+/// Styles the `.ig-scrollbar` class with a schema's scrollbar, at the root of the stylesheet or in the current selector.
+/// It emits no theme markers, so the class on `<html>` keeps the theme of the page.
+/// @access private
+/// @param {Map} $schema - The schema.
+@mixin _scrollbar-class($schema) {
+    $selector: '.ig-scrollbar';
+
+    @if not is-root() {
+        $selector: ();
+
+        @each $complex in & {
+            $selector: list.append($selector, selector.nest($complex, '.ig-scrollbar'), $separator: comma);
+            $selector: list.append($selector, _with-scrollbar-class($complex), $separator: comma);
+        }
+    }
+
+    @at-root #{$selector} {
+        @include css-vars-from-theme(scrollbar-theme($schema));
+
+        scrollbar-width: var(--sb-width, auto);
+        scrollbar-color: var(--sb-thumb-bg-color) var(--sb-track-bg-color);
+    }
+}
+
+/// Adds the `.ig-scrollbar` class to the last compound of a complex selector.
+/// A shadow host only matches a class in `:host()`, so `:host` becomes `:host(.ig-scrollbar)`.
+/// @access private
+/// @param {List} $complex - A complex selector.
+/// @returns {String} The selector with the class.
+@function _with-scrollbar-class($complex) {
+    $last: '#{list.nth($complex, -1)}';
+
+    @if list.length($complex) == 1 and $last == ':host' {
+        @return ':host(.ig-scrollbar)';
+    }
+
+    @if list.length($complex) == 1 and string.index($last, ':host(') == 1 and string.slice($last, -1) == ')' {
+        @return '#{string.slice($last, 1, -2)}.ig-scrollbar)';
+    }
+
+    @return selector.append($complex, '.ig-scrollbar');
 }
 
 /// Returns the elevations of a schema's design system.

@@ -109,6 +109,21 @@ export type Platform = (typeof PLATFORMS)[number];
 export type DesignSystem = (typeof DESIGN_SYSTEMS)[number];
 
 /**
+ * The design system to use when none is passed: the default theme of the platform's
+ * components. Bootstrap for Web Components, React and Blazor, Material otherwise.
+ */
+export function defaultDesignSystem(platform?: Platform): DesignSystem {
+  switch (platform) {
+    case "webcomponents":
+    case "react":
+    case "blazor":
+      return "bootstrap";
+    default:
+      return "material";
+  }
+}
+
+/**
  * Theme variant - light or dark mode.
  */
 export type ThemeVariant = (typeof VARIANTS)[number];

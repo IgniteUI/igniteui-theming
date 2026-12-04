@@ -28,15 +28,16 @@ import {
   quoteFontFamily,
   toVariableName,
 } from "../utils/sass.js";
-import type {
-  CreateElevationsInput,
-  CreatePaletteInput,
-  CreateThemeInput,
-  CreateTypographyInput,
-  DesignSystem,
-  GeneratedCode,
-  Platform,
-  ThemeVariant,
+import {
+  type CreateElevationsInput,
+  type CreatePaletteInput,
+  type CreateThemeInput,
+  type CreateTypographyInput,
+  type DesignSystem,
+  defaultDesignSystem,
+  type GeneratedCode,
+  type Platform,
+  type ThemeVariant,
 } from "../utils/types.js";
 
 export type {
@@ -107,7 +108,8 @@ ${varName}: palette(
 export function generateTypography(
   input: CreateTypographyInput,
 ): GeneratedCode {
-  const designSystem: DesignSystem = input.designSystem ?? "material";
+  const designSystem: DesignSystem =
+    input.designSystem ?? defaultDesignSystem(input.platform);
   const typeScaleVar = `$${designSystem}-type-scale`;
 
   // Get the typeface from preset
@@ -183,7 +185,8 @@ ${imports}
  */
 export function generateTheme(input: CreateThemeInput): GeneratedCode {
   const platform = input.platform;
-  const designSystem: DesignSystem = input.designSystem ?? "material";
+  const designSystem: DesignSystem =
+    input.designSystem ?? defaultDesignSystem(input.platform);
   const variant = input.variant ?? "light";
 
   // Use platform-specific generators if platform is specified
@@ -290,7 +293,7 @@ export interface CreateComponentThemeInput {
   platform: Platform;
   /** Whether to use licensed @infragistics package (Angular only, defaults to false) */
   licensed?: boolean;
-  /** Design system (defaults to 'material') */
+  /** Design system (defaults to the platform's, see `defaultDesignSystem()`) */
   designSystem?: DesignSystem;
   /** Theme variant - light or dark (defaults to 'light') */
   variant?: ThemeVariant;
@@ -316,7 +319,8 @@ export function generateComponentTheme(
     throw new Error(`Unknown component: ${input.component}`);
   }
 
-  const designSystem: DesignSystem = input.designSystem ?? "material";
+  const designSystem: DesignSystem =
+    input.designSystem ?? defaultDesignSystem(input.platform);
   const variant: ThemeVariant = input.variant ?? "light";
   const themeFn = theme.themeFunctionName;
   // For child components, derive variable name from parent to avoid
