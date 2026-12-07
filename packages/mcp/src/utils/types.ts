@@ -109,19 +109,30 @@ export type Platform = (typeof PLATFORMS)[number];
 export type DesignSystem = (typeof DESIGN_SYSTEMS)[number];
 
 /**
- * The design system to use when none is passed: the default theme of the platform's
- * components. Bootstrap for Web Components, React and Blazor, Material otherwise.
+ * Returns `options.designSystem`, or the default theme of the platform's components:
+ * Bootstrap for Web Components, React and Blazor, Material otherwise.
  */
-export function defaultDesignSystem(platform?: Platform): DesignSystem {
-  switch (platform) {
-    case "webcomponents":
-    case "react":
-    case "blazor":
-      return "bootstrap";
-    default:
-      return "material";
-  }
+export function resolveDesignSystem<T extends string = DesignSystem>(options: {
+  designSystem?: T;
+  platform?: string;
+}): T | DesignSystem {
+  if (options.designSystem) return options.designSystem;
+
+  return BOOTSTRAP_PLATFORMS.includes(options.platform ?? "")
+    ? "bootstrap"
+    : "material";
 }
+
+/** Platforms whose components default to the Bootstrap theme. */
+const BOOTSTRAP_PLATFORMS: readonly string[] = [
+  "webcomponents",
+  "react",
+  "blazor",
+];
+
+/** The root selector of the global theme rules. */
+export const ROOT_SELECTORS = [":root", ":scope", ":host"] as const;
+export const ROOT_SELECTOR = ROOT_SELECTORS.join(", ");
 
 /**
  * Theme variant - light or dark mode.
@@ -284,7 +295,7 @@ export interface CreateThemeInput extends ShadeOptions {
   includeTypography?: boolean;
   /** Whether to include elevations setup */
   includeElevations?: boolean;
-  /** A selector for a theme island */
+  /** Theme island selector. */
   scope?: string;
 }
 

@@ -460,7 +460,7 @@ export interface ThemeSassOptions extends ShadeOptions {
   fontFamily?: string;
   includeTypography?: boolean;
   includeElevations?: boolean;
-  /** A selector for a theme island. Without it, the theme applies to the root selector of the themes. */
+  /** Theme island selector. Omit for the root selector. */
   scope?: string;
 }
 

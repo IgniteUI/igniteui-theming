@@ -122,7 +122,7 @@ export interface AngularThemeTemplate extends ShadeOptions {
   includeTypography?: boolean;
   coreOptions?: CoreMixinOptions;
   themeOptions?: Partial<ThemeMixinOptions>;
-  /** A selector for a theme island. The island's theme leaves out `core()`, which the app includes once. */
+  /** Theme island selector. Omits `core()`. */
   scope?: string;
 }
 
@@ -206,9 +206,7 @@ export function generateAngularThemeSass(
 
   // Core mixin
   if (scope) {
-    lines.push(
-      "// A theme island: include core() and the app's theme once, before it.",
-    );
+    lines.push("// Theme island. Include core() and the app theme first.");
   } else {
     lines.push("// IMPORTANT: Always include core first!");
     const coreArgs: string[] = [];
