@@ -173,9 +173,19 @@ export type ScalesInput = ScaleSpec | Record<string, ScaleSpec>;
 export type ShadeGenerator = "fitted" | "legacy";
 
 /**
+ * How the shades of a palette are built.
+ */
+export interface ShadeOptions {
+  /** Shade rhythm: a preset name, an inline spec, or a map keyed by family */
+  scales?: ScalesInput;
+  /** Which shade generator to use */
+  generator?: ShadeGenerator;
+}
+
+/**
  * Input parameters for palette creation.
  */
-export interface CreatePaletteInput {
+export interface CreatePaletteInput extends ShadeOptions {
   /** Target platform for code generation */
   platform?: Platform;
   /** Whether to use licensed @infragistics package (Angular only, defaults to false) */
@@ -200,10 +210,6 @@ export interface CreatePaletteInput {
   variant?: ThemeVariant;
   /** Custom name for the palette variable */
   name?: string;
-  /** Shade rhythm: a preset name, an inline spec, or a map keyed by family */
-  scales?: ScalesInput;
-  /** Which shade generator to use */
-  generator?: ShadeGenerator;
 }
 
 /**
@@ -255,7 +261,7 @@ export interface CreateElevationsInput {
 /**
  * Input parameters for complete theme creation.
  */
-export interface CreateThemeInput {
+export interface CreateThemeInput extends ShadeOptions {
   /** Target platform for code generation */
   platform?: Platform;
   /** Whether to use licensed @infragistics package (Angular only, defaults to false) */
@@ -278,10 +284,6 @@ export interface CreateThemeInput {
   includeTypography?: boolean;
   /** Whether to include elevations setup */
   includeElevations?: boolean;
-  /** Shade rhythm: a preset name, an inline spec, or a map keyed by family */
-  scales?: ScalesInput;
-  /** Which shade generator to use */
-  generator?: ShadeGenerator;
   /** A selector for a theme island */
   scope?: string;
 }

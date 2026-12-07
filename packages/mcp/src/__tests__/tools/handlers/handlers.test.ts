@@ -126,6 +126,68 @@ describe("handleCreatePalette", () => {
     const text = result.content[0].text;
     expect(text).toContain(SASS_USE_ASSEMBLY_NOTE);
   });
+
+  describe("generator and scales", () => {
+    const colors = {
+      primary: "#0078d4",
+      secondary: "#2b88d8",
+      surface: "#ffffff",
+    };
+    const shade = (text: string, name: string) =>
+      text.match(new RegExp(`--ig-${name}: [^;]+;`))?.[0];
+
+    it("builds a legacy palette in CSS output", async () => {
+      const result = await handleCreatePalette({
+        ...colors,
+        output: "css",
+        generator: "legacy",
+      });
+
+      const text = result.content[0].text;
+      expect(text).toContain("--ig-primary-500: #0078d4");
+      expect(text).toContain("hsl(from var(--ig-primary-500)");
+    });
+
+    it("applies scales in CSS output", async () => {
+      const fitted = await handleCreatePalette({ ...colors, output: "css" });
+      const scaled = await handleCreatePalette({
+        ...colors,
+        output: "css",
+        scales: "carbon",
+      });
+
+      const fittedShade = shade(fitted.content[0].text, "primary-50");
+      expect(fittedShade).toBeDefined();
+      expect(shade(scaled.content[0].text, "primary-50")).not.toBe(fittedShade);
+    });
+
+    it("passes generator and scales to palette() in Sass output", async () => {
+      const result = await handleCreatePalette({
+        ...colors,
+        output: "sass",
+        generator: "legacy",
+        scales: { gray: "carbon" },
+      });
+
+      const text = result.content[0].text;
+      expect(text).toContain("$generator: 'legacy'");
+      expect(text).toContain("$scales: ('gray': 'carbon')");
+    });
+
+    it("passes generator and scales to palette() for Angular", async () => {
+      const result = await handleCreatePalette({
+        ...colors,
+        platform: "angular",
+        generator: "legacy",
+        scales: "carbon",
+      });
+
+      const text = result.content[0].text;
+      expect(text).toContain('@use "igniteui-angular/theming"');
+      expect(text).toContain("$generator: 'legacy'");
+      expect(text).toContain("$scales: 'carbon'");
+    });
+  });
 });
 
 describe("handleCreateTheme", () => {
@@ -154,6 +216,20 @@ describe("handleCreateTheme", () => {
     const text = result.content[0].text;
     expect(text).toContain("```scss");
     expect(text).toContain("palette");
+  });
+
+  it("passes generator and scales to the Angular palette", async () => {
+    const result = await handleCreateTheme({
+      ...baseThemeParams,
+      platform: "angular",
+      output: "sass",
+      generator: "legacy",
+      scales: { gray: "carbon" },
+    });
+
+    const text = result.content[0].text;
+    expect(text).toContain("$generator: 'legacy'");
+    expect(text).toContain("$scales: ('gray': 'carbon')");
   });
 
   it("includes typography when not explicitly excluded", async () => {

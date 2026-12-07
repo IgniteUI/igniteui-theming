@@ -20,8 +20,7 @@ import {
   defaultDesignSystem,
   type GrayDefinition,
   type PLATFORMS,
-  type ScalesInput,
-  type ShadeGenerator,
+  type ShadeOptions,
   type SurfaceDefinition,
   type ThemeVariant,
 } from "../utils/types.js";
@@ -45,7 +44,7 @@ export interface CssComponentThemeResult {
 /**
  * Options for generating standard palette CSS variables.
  */
-export interface PaletteCssOptions {
+export interface PaletteCssOptions extends ShadeOptions {
   primary: string;
   secondary: string;
   surface: string;
@@ -55,10 +54,6 @@ export interface PaletteCssOptions {
   warn?: string;
   error?: string;
   variant?: ThemeVariant;
-  /** Shade rhythm: a preset name, an inline spec, or a map keyed by family */
-  scales?: ScalesInput;
-  /** Which shade generator to use */
-  generator?: ShadeGenerator;
   /** Internal testing parameter for Sass importers */
   _importers?: FileImporter[];
 }
@@ -434,7 +429,7 @@ export async function generateElevationsCss(
 /**
  * Options for generating a complete theme's CSS variables.
  */
-export interface ThemeCssOptions {
+export interface ThemeCssOptions extends ShadeOptions {
   platform?: (typeof PLATFORMS)[number];
   designSystem?: DesignSystem;
   variant?: ThemeVariant;
@@ -445,8 +440,6 @@ export interface ThemeCssOptions {
   includeTypography?: boolean;
   includeElevations?: boolean;
   name?: string;
-  scales?: ScalesInput;
-  generator?: ShadeGenerator;
   /** A selector for a theme island */
   scope?: string;
   /** Internal testing parameter for Sass importers */
