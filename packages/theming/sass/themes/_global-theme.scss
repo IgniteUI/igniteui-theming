@@ -23,8 +23,9 @@
 /// from its design system.
 ///
 /// The first call in a compilation also registers the size, spacing and progress properties at
-/// the root of the document. Later calls only add the custom properties, so the mixin can be
-/// included in several scopes, such as `:root` and `.dark`.
+/// the root of the document, and `--ig-theme` and `--ig-theme-variant` with the design system and
+/// variant of its schema as their initial values. Later calls only add the custom properties, so the
+/// mixin can be included in several scopes, such as `:root` and `.dark`.
 ///
 /// It also styles the `.ig-scrollbar` class with the scrollbar schema of `$schema`. Inside a selector, the class
 /// gets the scrollbar of that theme on the selector's element and inside it. Inside `:host`, the element is
@@ -81,6 +82,8 @@
                 inherits: true;
             }
         }
+
+        @include _register-markers(map.get($schema, '_meta', 'theme'), map.get($schema, '_meta', 'variant'));
     }
 
     @include color.configure-colors($enhanced-accessibility);
@@ -122,6 +125,29 @@
     @if meta.content-exists() {
         #{$scope} {
             @content;
+        }
+    }
+}
+
+/// Registers `--ig-theme` and `--ig-theme-variant` once per compilation, with the given values as their initial values.
+/// The initial values apply where no theme sets the markers, such as outside a theme scoped to a class.
+/// @access private
+/// @param {String} $theme - The design system, such as `material`.
+/// @param {String} $variant - The variant, `light` or `dark`.
+@mixin _register-markers($theme, $variant) {
+    @if $theme and $variant {
+        @include once('igniteui-theming.markers') {
+            @property --ig-theme {
+                syntax: 'material | indigo | fluent | bootstrap';
+                initial-value: #{$theme};
+                inherits: true;
+            }
+
+            @property --ig-theme-variant {
+                syntax: 'light | dark';
+                initial-value: #{$variant};
+                inherits: true;
+            }
         }
     }
 }
