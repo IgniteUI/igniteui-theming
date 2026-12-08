@@ -385,6 +385,15 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
         "The combo's input-group, drop-down, and checkbox should share a consistent color scheme.",
     },
   },
+  "copy-to-clipboard": {
+    selectors: {
+      angular: null,
+      webcomponents: "igc-copy-to-clipboard",
+      react: "IgrCopyToClipboard",
+      blazor: "IgbCopyToClipboard",
+    },
+    aliases: ["copy button", "clipboard"],
+  },
   "simple-combo": {
     selectors: {
       angular: "igx-simple-combo",

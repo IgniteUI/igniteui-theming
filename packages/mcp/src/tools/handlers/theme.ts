@@ -5,6 +5,7 @@
 import { formatCssOutput, generateThemeCss } from "../../generators/css.js";
 import { generateTheme } from "../../generators/sass.js";
 import { SASS_USE_ASSEMBLY_NOTE } from "../../utils/sass.js";
+import { defaultDesignSystem } from "../../utils/types.js";
 import {
   formatValidationResult,
   generateWarningComments,
@@ -247,7 +248,8 @@ function capitalize(value: string): string {
  * Explains how to use a theme generated for a theme island on the target platform.
  */
 function islandNote(params: CreateThemeParams): string {
-  const designSystem = params.designSystem ?? "material";
+  const designSystem =
+    params.designSystem ?? defaultDesignSystem(params.platform);
   const variant = params.variant ?? "light";
   const lines = [
     `🏝️ **Theme island:** the theme applies to the elements that match \`${params.scope}\` and their descendants.`,

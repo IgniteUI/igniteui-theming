@@ -24,6 +24,7 @@ import {
   SASS_USE_ASSEMBLY_NOTE,
   scopeSelector,
 } from "../../utils/sass.js";
+import { defaultDesignSystem } from "../../utils/types.js";
 import type { CreateComponentThemeParams } from "../schemas.js";
 
 /**
@@ -87,7 +88,7 @@ export async function handleCreateComponentTheme(
     selector,
     name,
     output = params.platform === "angular" ? "sass" : "css",
-    designSystem = "material",
+    designSystem = defaultDesignSystem(platform),
     variant = "light",
   } = params;
   const normalizedComponent = resolveComponentName(component);

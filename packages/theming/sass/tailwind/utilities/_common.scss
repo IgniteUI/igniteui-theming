@@ -84,6 +84,15 @@ $theme-schemas: () !default;
     // Combo
     @include tailwind-theme($component: combo, $props: (toggle-button-background));
 
+    // Copy to Clipboard
+    @include tailwind-theme(
+        $component: copy-to-clipboard,
+        $props: (
+            foreground,
+            background,
+        )
+    );
+
     // // Expansion Panel
     @include tailwind-theme(
         $component: expansion-panel,

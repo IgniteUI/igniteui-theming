@@ -1214,8 +1214,8 @@ $schema: (
                 @include assert-equal(map.get(scrollbar-theme($sb-size: 4px), 'sb-size'), 4px);
             }
 
-            @include it('keeps the schema sb-size without one') {
-                @include assert-equal(map.get(scrollbar-theme(), 'sb-size'), rem(16px));
+            @include it('has no sb-size without one') {
+                @include assert-equal(map.get(scrollbar-theme(), 'sb-size'), null);
             }
 
             @include it('applies a passed sb-width') {
@@ -1225,6 +1225,22 @@ $schema: (
 
             @include it('has no sb-width without one') {
                 @include assert-equal(map.get(scrollbar-theme(), 'sb-width'), null);
+            }
+        }
+
+        @include describe('Pivot Data Selector') {
+            @include it('applies a passed background') {
+                @include assert-equal(
+                    map.get(pivot-data-selector-theme($background: red), 'background'),
+                    red
+                );
+            }
+
+            @include it('keeps the schema background when no override is passed') {
+                @include assert-equal(
+                    map.get(pivot-data-selector-theme($schema: (background: blue)), 'background'),
+                    blue
+                );
             }
         }
 

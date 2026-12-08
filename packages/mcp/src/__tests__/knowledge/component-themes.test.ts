@@ -150,6 +150,13 @@ describe("Component Themes Knowledge Base", () => {
       expect(tokens).toContain("color");
     });
 
+    it("should include the pivot data selector background token", () => {
+      expect(getTokenNames("pivot-data-selector")).toContain("background");
+      expect(
+        validateTokens("pivot-data-selector", ["background"]).isValid,
+      ).toBe(true);
+    });
+
     it("should return empty array for invalid component", () => {
       const tokens = getTokenNames("nonexistent");
       expect(tokens).toEqual([]);
