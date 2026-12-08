@@ -128,12 +128,12 @@ When the visible element is another Ignite UI component inside the shadow root (
   inner component's (`background`, `foreground`, `size`, `border-radius`, `default-size`) replace its values there.
   So add `size`, `border-radius` and `default-size` only if the component needs values that differ from the inner
   component's; otherwise leave them out and the inner component keeps its own.
-- Style the states through the inner component's parts: `::part(base)`, `::part(base):hover`,
-  `::part(base):active`, `::part(focused)`, `::part(icon)`. Check the inner component's template for its part names.
-- If the component has states that must win over the interaction states (a status, a selection), write one selector
-  per state that is more specific than the hover, press and focus rules, instead of listing every state. Example
-  (copy-to-clipboard): `:host(:state(ig-success)) [part~='button']::part(base)` beats `::part(base):hover`,
-  `:active` and `::part(focused)`, and `base` also matches the focused element (`part="base focused"`).
+- **Let the inner component paint its states.** With its token names on it, it applies them in idle, hover,
+  press and focus by itself. Don't repeat its state rules (`::part(base):hover`, `::part(focused)`, its focus rings):
+  they depend on its internal part names, and a fix in the inner component wouldn't reach yours. Add `::part()`
+  rules only where the design differs from the inner component, and say why in a comment. Find them by comparing
+  every state with the inner component in the browser (Storybook, four design systems, light and dark). Example
+  (copy-to-clipboard): `::part(icon) { color: inherit }`, because the icon button keeps the icon at `foreground`;
 - Don't add rules that reset something the inner component doesn't set.
 - Stories or docs that styled the inner component through its own tokens (for example
   `--ig-contained-icon-button-*`) stop working, because the new tokens replace them on that element. Move them to

@@ -14,6 +14,7 @@
 | 1 | 2026-11-26 | Design agreed |
 | 2 | 2026-12-03 | Implemented. Each section now describes what shipped; "Changed during implementation" lists what differs from revision 1 and why |
 | 3 | 2026-12-04 | Review on #692: the status tokens default to the idle tokens; `border-radius`, `size` and `default-size` removed |
+| 4 | 2026-12-08 | Review on #2144: the icon button paints the states with the tokens, the status is a token swap; `error` icon for the error status; focus keeps its look on hover and press during a status  |
 
 > [!NOTE]
 > **How to read this note.** Each section describes the theme as it is now. When something changed from the agreed
@@ -197,14 +198,16 @@ primary, in the handoff.
 | button | offset from the top and inline-end edges | `pad(rem(4px))` |
 | button | reveal | opacity 0 → 1 on `:hover` / `:focus-within`, `.2s ease-in-out`, none with `prefers-reduced-motion`; always visible with `@media (hover: none)` |
 | component | how long the status icon shows | `1000ms` |
-| component | status icons | copy: `copy_content`; success: `copy_success` (a check); error: `copy_error` → `close`, Indigo `indigo_clear` |
+| component | status icons | copy: `copy_content`; success: `copy_success` (a check); error: `error` (Indigo `indigo_error`), as in the color panel and color picker |
+| button | how the theme reaches it | the light and dark files write the tokens on `[part~='button']`, so the icon button paints idle, hover and focus with them. A status swaps `background`, `foreground` and their `hover-` and `active-` tokens for the status ones (Fluent also `border-color`), and sets `focus-hover-*` and `focus-active-*` to the `focus-*` values, so keyboard focus keeps its focus look, also on hover and press. Own rules only where the icon button differs: the icon follows the state (`::part(icon) { color: inherit }`), `active-*` and `focus-active-*` on press, the Bootstrap and Indigo state borders (with a status border rule), the Indigo `2px` border, the Fluent inset, the forced-colors outline |
 
 **Changed during implementation:**
 
 | Plan | Now | Why |
 |---|---|---|
 | Status icon shows for `600ms` | `1000ms` (unchanged) | decided in review |
-| Error icon `close` | new alias `copy_error` → `close` (Indigo `indigo_clear`) | icons go through an alias |
+| Error icon `close` | `error` (Indigo `indigo_error`); the `copy_error` alias of revision 2 is removed | review on #2144: an X reads as an action (close or clear), the error icon as a status; the color panel already uses `error` |
+| Own state rules on the button's parts, as in revision 2 | the icon button paints the states with the tokens; the status is a token swap; rules only for the differences (row above) | review on #2144: a fix in the icon button reaches this component, and the rules don't copy the icon button |
 | Icon `18px` everywhere | `16px` in Indigo | as on the Indigo icon button |
 | Border `1px` | Indigo `2px` | as on the outlined Indigo icon button |
 | Fluent inner border inset `1px` | inset `2px`, `1px` gap | inside the icon button's own border |
@@ -268,7 +271,7 @@ classes.
 |---|---|---|---|---|
 | Theming | `components/copy-to-clipboard/_copy-to-clipboard-theme.scss`; `schemas/components/light/_copy-to-clipboard.scss` and `dark/_copy-to-clipboard.scss`; entries in `components/_index.scss` and both schema `_index.scss` files; Tailwind entry; MCP metadata; Sassdoc on the function and every schema token | - | Sassdoc | `@adrianptrv` |
 | Angular | Nothing, there is no Angular component | - | - | - |
-| Web Components | `themes/light`, `themes/dark`, `themes/shared` and `themes.ts` in the breadcrumbs layout (Material has no shared file, as in avatar); `addThemingController(this, all)`; the common styles in `static styles`; the `copy_error` icon alias; `spec.md` styling section (revision 3); the spec test for `copy_error`; the Default story's `errorStatus` control and the ShareInvite story's `success-*` tokens | stories | `spec.md` styling section | `@adrianptrv` |
+| Web Components | `themes/light`, `themes/dark`, `themes/shared` and `themes.ts` in the breadcrumbs layout (Material has no shared file, as in avatar); `addThemingController(this, all)`; the common styles in `static styles`; the `error` icon for the error status; the status as a token swap on the button (section 3.2); `spec.md` styling section (revisions 3 and 5); the spec test for the error icon; the Default story's `errorStatus` control and the ShareInvite story's `success-*` tokens | stories | `spec.md` styling section | `@adrianptrv` |
 | React | Nothing beyond the generated wrapper | tailwind-styling, styling | styling topic | `{@owner}` |
 | Blazor | Nothing beyond the generated wrapper | tailwind-styling, styling | styling topic | `{@owner}` |
 
@@ -278,8 +281,8 @@ classes.
 
 | Question | Decision |
 |---|---|
-| How does the WC theme reach the button? | Keep `igc-icon-button` and style it through its parts with the copy-to-clipboard tokens (section 6). |
-| Do the status tokens win over hover and focus? | Yes, in every interaction state. |
+| How does the WC theme reach the button? | Keep `igc-icon-button` and write the copy-to-clipboard tokens on it; it paints its states with them. Own rules only where it differs (section 3.2). Review on #2144 chose this over variables on `:host`: the token names are the icon button's, so rules reading them inside the button would get its values. |
+| Do the status tokens win over hover and focus? | Over hover and press. Keyboard focus keeps its focus look, also on hover and press, as in the rule of the review (WCAG 2.4.7, review on #2144). |
 | Bootstrap focus ring color | Always palette colors: `color: ('primary', 600, .5)`, not `#0060ED`. |
 | Placement over content | Keep the `4px` offset (`pad(rem(4px))`). |
 | "Custom Trigger" boards | A usage pattern: hide the built-in button with `disable-interaction` and use an own button with `command="--copy"` (or `copy()`), as the "Recovery codes" story does. That button keeps its own theme. |
@@ -295,7 +298,8 @@ classes.
 
 | Question | Notes | Who decides |
 |---|---|---|
-| N/a | N/a | N/a
+| Icon button: focus in forced colors | The icon button has no forced-colors focus rule; this component adds its own outline. Move it into the icon button. | WC team |
+| Icon button: icon color on hover, focused press | The icon stays at `foreground` on hover, and a focused press uses `active-*`. This component overrides both; if the icon button changes, the overrides can go. | WC team |
 
 ## 8. Verification
 
