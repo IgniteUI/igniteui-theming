@@ -1,0 +1,49 @@
+@use '../../../../utils/map' as *;
+@use '../light/skeleton' as *;
+
+////
+/// @package theming
+/// @group schemas
+/// @access public
+////
+
+/// Generates a base dark skeleton schema.
+/// @access private
+/// @type Map
+/// @prop {Map} shape-color [color: ('gray', 100)] - The fill color of the skeleton shapes.
+$dark-base-skeleton: (
+    shape-color: (
+        color: (
+            'gray',
+            100,
+        ),
+    ),
+    _meta: (
+        name: 'skeleton',
+        variant: 'dark',
+    ),
+);
+
+/// Generates a dark material skeleton schema.
+/// @type Map
+/// @requires $material-skeleton
+/// @requires $dark-base-skeleton
+$dark-material-skeleton: extend($material-skeleton, $dark-base-skeleton);
+
+/// Generates a dark fluent skeleton schema.
+/// @type Map
+/// @requires $fluent-skeleton
+/// @requires $dark-base-skeleton
+$dark-fluent-skeleton: extend($fluent-skeleton, $dark-base-skeleton);
+
+/// Generates a dark bootstrap skeleton schema.
+/// @type Map
+/// @requires $bootstrap-skeleton
+/// @requires $dark-base-skeleton
+$dark-bootstrap-skeleton: extend($bootstrap-skeleton, $dark-base-skeleton);
+
+/// Generates a dark indigo skeleton schema.
+/// @type Map
+/// @requires $indigo-skeleton
+/// @requires $dark-base-skeleton
+$dark-indigo-skeleton: extend($indigo-skeleton, $dark-base-skeleton);
