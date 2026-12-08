@@ -7,7 +7,9 @@
 
 import {
   CHART_TYPES,
+  type ChartTypeColorInfo,
   getChartBrushPalette,
+  getChartCssVariable,
   getChartTypeColorTokens,
 } from "../../knowledge/chart-colors.js";
 import {
@@ -25,6 +27,9 @@ import type { GetChartSeriesColorsParams } from "../schemas.js";
 
 const MIN_RECOMMENDED_BRUSHES = 3;
 
+/** Platforms whose charts read unprefixed custom properties instead of the Sass theme. */
+const CSS_PLATFORMS = ["webcomponents", "react", "blazor"];
+
 /**
  * Plain text + error-flag shape returned by the internal builder functions.
  * Kept minimal and consistent so the exported handler can wrap it into a
@@ -38,10 +43,24 @@ interface TextResult {
 export async function handleGetChartSeriesColors(
   params: GetChartSeriesColorsParams,
 ) {
-  const { mode = "regular", index, chartType, customBrushes } = params;
+  const {
+    mode = "regular",
+    index,
+    chartType,
+    customBrushes,
+    platform,
+  } = params;
+  const css = CSS_PLATFORMS.includes(platform ?? "");
 
   if (customBrushes) {
-    const result = await buildCustomBrushValidationText(customBrushes);
+    const result = await buildCustomBrushValidationText(customBrushes, css);
+
+    if (!result.isError && chartType) {
+      const chart = buildChartTypeText(chartType, customBrushes, css);
+      result.text = `${result.text}\n\n${chart.text}`;
+      result.isError = chart.isError;
+    }
+
     return {
       content: [{ type: "text" as const, text: result.text }],
       isError: result.isError,
@@ -56,14 +75,14 @@ export async function handleGetChartSeriesColors(
   }
 
   if (chartType) {
-    const result = buildChartTypeText(chartType, palette);
+    const result = buildChartTypeText(chartType, palette.slice(0, 4), css);
     return {
       content: [{ type: "text" as const, text: result.text }],
       isError: result.isError,
     };
   }
 
-  const result = buildPaletteText(mode, palette);
+  const result = buildPaletteText(mode, palette, css, platform);
   return { content: [{ type: "text" as const, text: result.text }] };
 }
 
@@ -73,6 +92,7 @@ export async function handleGetChartSeriesColors(
  */
 async function buildCustomBrushValidationText(
   customBrushes: string[],
+  css: boolean,
 ): Promise<TextResult> {
   const colorMap = Object.fromEntries(
     customBrushes.map((color, i) => [`brush-${i + 1}`, color]),
@@ -135,9 +155,9 @@ async function buildCustomBrushValidationText(
   const lines = [
     `**Custom brush list is valid** (${customBrushes.length} colors)`,
     "",
-    "```scss",
-    `$brushes: (${customBrushes.join(", ")});`,
-    "```",
+    ...(css
+      ? ["```css", customBrushes.join(", "), "```"]
+      : ["```scss", `$brushes: (${customBrushes.join(", ")});`, "```"]),
   ];
 
   if (warnings.length > 0) {
@@ -168,7 +188,25 @@ function buildSingleBrushText(
 function buildPaletteText(
   mode: "regular" | "color-blind",
   palette: string[],
+  css: boolean,
+  platform: string | undefined,
 ): TextResult {
+  if (css) {
+    return {
+      text: [
+        `**Chart series brush palette** (${mode}, ${palette.length} colors)`,
+        "",
+        "```css",
+        palette.join(", "),
+        "```",
+        "",
+        "Charts on this platform default to their own built-in palette. To use this one, set it as a chart's custom property, such as `--category-chart-brushes`.",
+        "",
+        `Pass \`chartType\` (one of: ${CHART_TYPES.join(", ")}) to get the custom properties of a chart type.`,
+      ].join("\n"),
+    };
+  }
+
   const lines = [
     `**Chart series brush palette** (${mode}, ${palette.length} colors)`,
     "",
@@ -199,10 +237,21 @@ function buildPaletteText(
     `Pass \`chartType\` (one of: ${CHART_TYPES.join(", ")}) to see which tokens on a specific chart type accept this palette.`,
   );
 
+  if (!platform) {
+    lines.push(
+      "",
+      "For Web Components, React or Blazor, pass `platform` to get CSS custom properties.",
+    );
+  }
+
   return { text: lines.join("\n") };
 }
 
-function buildChartTypeText(chartType: string, palette: string[]): TextResult {
+function buildChartTypeText(
+  chartType: string,
+  brushes: string[],
+  css: boolean,
+): TextResult {
   const info = getChartTypeColorTokens(chartType);
 
   if (!info) {
@@ -225,6 +274,10 @@ function buildChartTypeText(chartType: string, palette: string[]): TextResult {
       ].join("\n"),
       isError: true,
     };
+  }
+
+  if (css) {
+    return { text: buildChartCssText(chartType, info, brushes) };
   }
 
   const seriesTokens = info.colorTokens.filter(
@@ -255,8 +308,7 @@ function buildChartTypeText(chartType: string, palette: string[]): TextResult {
 
   if (seriesTokens.length > 0) {
     const exampleArgs = seriesTokens
-      .slice(0, 2)
-      .map((t) => `\n  $${t.name}: (${palette.slice(0, 4).join(", ")}),`)
+      .map((t) => `\n  $${t.name}: (${brushes.join(", ")}),`)
       .join("");
 
     lines.push(
@@ -277,4 +329,43 @@ function buildChartTypeText(chartType: string, palette: string[]): TextResult {
   );
 
   return { text: lines.join("\n") };
+}
+
+/**
+ * The custom properties a Web Components, React or Blazor chart reads.
+ * These charts don't read the `--ig-*` properties of the Sass chart themes.
+ */
+function buildChartCssText(
+  chartType: string,
+  info: ChartTypeColorInfo,
+  brushes: string[],
+): string {
+  const seriesTokens = info.colorTokens.filter(
+    (t) => t.defaultSource === "series",
+  );
+
+  return [
+    `**${info.displayName}** \u2014 CSS custom properties`,
+    "",
+    "| Custom property | Description |",
+    "|---|---|",
+    ...info.colorTokens.map(
+      (t) =>
+        `| \`${getChartCssVariable(chartType, t.name)}\` | ${t.description} |`,
+    ),
+    "",
+    "```css",
+    ":root {",
+    ...seriesTokens.map(
+      (t) =>
+        `  ${getChartCssVariable(chartType, t.name)}: ${brushes.join(", ")};`,
+    ),
+    "}",
+    "```",
+    "",
+    "- The chart reads these properties when it's added to the page. Load the CSS before the chart renders.",
+    "- Replace `:root` with any selector that contains the chart to scope the colors.",
+    "- The `--ig-*` properties of the Sass chart themes, `--ig-chart-brushes` and `configure-colors()` don't affect these charts.",
+    "- A color-list property set on the chart, such as `brushes`, takes precedence over these custom properties.",
+  ].join("\n");
 }

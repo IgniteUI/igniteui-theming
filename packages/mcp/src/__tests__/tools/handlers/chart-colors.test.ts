@@ -147,4 +147,78 @@ describe("handleGetChartSeriesColors", () => {
       expect(result.content[0].text).toContain("similar hues");
     });
   });
+
+  describe("CSS custom properties for Web Components, React and Blazor", () => {
+    it("returns the chart's custom properties instead of Sass", async () => {
+      const result = await handleGetChartSeriesColors({
+        platform: "blazor",
+        chartType: "category-chart",
+      });
+      const text = result.content[0].text;
+
+      expect(text).toContain("```css");
+      expect(text).toContain(
+        `--category-chart-brushes: ${CHART_BRUSHES_REGULAR.slice(0, 4).join(", ")};`,
+      );
+      expect(text).toContain("--category-chart-negative-outlines");
+      expect(text).toContain("--category-chart-outlines: ");
+      expect(text).toContain("--category-chart-trend-line-brushes: ");
+      expect(text).not.toContain("--category-chart-negative-brushes: ");
+      expect(text).not.toContain("tokens(");
+      expect(text).not.toContain("--ig-category-chart");
+    });
+
+    it("uses the ring series properties for the doughnut chart", async () => {
+      const result = await handleGetChartSeriesColors({
+        platform: "webcomponents",
+        chartType: "doughnut-chart",
+      });
+
+      expect(result.content[0].text).toContain(
+        "--doughnut-chart-ring-series-brushes",
+      );
+    });
+
+    it("uses the custom brushes in the chart snippet", async () => {
+      const result = await handleGetChartSeriesColors({
+        platform: "react",
+        chartType: "linear-gauge",
+        customBrushes: ["#4285f4", "#ea4335", "#fbbc05"],
+      });
+      const text = result.content[0].text;
+
+      expect(text).toContain("is valid");
+      expect(text).toContain(
+        "--linear-gauge-range-brushes: #4285f4, #ea4335, #fbbc05;",
+      );
+    });
+
+    it("returns the palette as a CSS value", async () => {
+      const result = await handleGetChartSeriesColors({
+        platform: "webcomponents",
+      });
+      const text = result.content[0].text;
+
+      expect(text).toContain(CHART_BRUSHES_REGULAR.join(", "));
+      expect(text).not.toContain("configure-colors");
+    });
+
+    it("keeps the Sass snippet for Angular", async () => {
+      const result = await handleGetChartSeriesColors({
+        platform: "angular",
+        chartType: "category-chart",
+        customBrushes: ["#4285f4", "#ea4335", "#fbbc05"],
+      });
+
+      expect(result.content[0].text).toContain(
+        "$brushes: (#4285f4, #ea4335, #fbbc05),",
+      );
+    });
+
+    it("points to the platform parameter when it's omitted", async () => {
+      const result = await handleGetChartSeriesColors({});
+
+      expect(result.content[0].text).toContain("pass `platform`");
+    });
+  });
 });

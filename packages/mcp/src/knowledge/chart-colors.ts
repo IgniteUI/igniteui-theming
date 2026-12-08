@@ -44,6 +44,8 @@ export interface ChartTypeColorInfo {
   themeFunctionName: string;
   /** The chart type's list-valued series color tokens. */
   colorTokens: ChartColorToken[];
+  /** Prefix of the custom properties the chart component reads. Defaults to the chart type key. */
+  cssPrefix?: string;
 }
 
 /**
@@ -133,6 +135,7 @@ export const CHART_TYPE_COLOR_TOKENS: Record<string, ChartTypeColorInfo> = {
   "doughnut-chart": {
     displayName: "Doughnut Chart",
     themeFunctionName: "doughnut-chart-theme",
+    cssPrefix: "doughnut-chart-ring-series",
     colorTokens: [
       {
         name: "brushes",
@@ -371,6 +374,17 @@ export function getChartTypeColorTokens(
   chartType: string,
 ): ChartTypeColorInfo | undefined {
   return CHART_TYPE_COLOR_TOKENS[chartType];
+}
+
+/**
+ * Returns the custom property a Web Components, React or Blazor chart reads for a token,
+ * such as `--category-chart-brushes`.
+ * @param chartType - The chart type key.
+ * @param token - The token name.
+ */
+export function getChartCssVariable(chartType: string, token: string): string {
+  const prefix = CHART_TYPE_COLOR_TOKENS[chartType]?.cssPrefix ?? chartType;
+  return `--${prefix}-${token}`;
 }
 
 /**
