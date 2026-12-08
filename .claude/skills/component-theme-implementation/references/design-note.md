@@ -49,6 +49,7 @@ Ask for what is missing before you start:
    state and design system uses it and what it derives from. Name the primary tokens in the "Primary tokens" line
    above the table, write them in bold in the table, and put "primary" in their "derives from" cell (with the design
    systems, if a token is primary only in some). Leave `default-size` out of this table; it is only a schema value.
+   Keep the template's `default-size` sentence only when the component has sizes; delete it otherwise.
 
 6. **Fill section 2, the derivations.** For each derived token, `grep` the other theme functions for the same kind of
    derivation and use their form (`var(--background)`, `adaptive-contrast(...)`, `dynamic-shade(...)`). The "Why"
@@ -75,7 +76,9 @@ Ask for what is missing before you start:
     values ("Fluent dark: hover and pressed backgrounds aren't palette variables in Figma"). "Depends on other teams":
     for example a DOM or part the component doesn't have yet.
 
-13. **Write the summary** and "Not part of this plan".
+13. **Write the summary** and "Not part of this plan". List only real scope cuts: something the handoff shows, a
+    reviewer asked for, or the closest theme has, that this plan leaves out. Don't list what nobody would expect (no
+    Angular component, no animation tokens). When there is nothing, delete the line.
 
 14. **Clean up.** Delete the template's note boxes and its *e.g.* rows. Under the summary, add a short note
     "Where the values come from": which values came from the Figma MCP and which are missing.

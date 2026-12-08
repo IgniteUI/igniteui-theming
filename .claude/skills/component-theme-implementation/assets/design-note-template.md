@@ -21,7 +21,7 @@
 
 We are planning to add theming for the new `{component}` component. The theme will expose `{N}` tokens, and `{M}` of them are primary: `{primary tokens}`. We will ship schemas for Material, Bootstrap, Fluent and Indigo in light and dark, add Tailwind utilities, and wire the theme into `{Angular and Web Components}`.
 
-**Not part of this plan:** `{e.g. animations, an "outlined" variant}`
+**Not part of this plan:** `{e.g. an "outlined" variant the handoff shows}` *(only real scope cuts; delete the line when there are none)*
 
 ---
 
@@ -42,7 +42,7 @@ We are planning to add theming for the new `{component}` component. The theme wi
 | *e.g.* `hover-background` | component background | :hover | `background` |
 | | | | |
 
-`default-size` is not listed here: it isn't a theme parameter, only a schema value (section 3.1).
+`default-size` is not listed here: it isn't a theme parameter, only a schema value (section 3.1). *(Delete this line when the component has no sizes.)*
 
 ### Renamed or removed tokens
 
@@ -222,7 +222,7 @@ We are planning to add theming for the new `{component}` component. The theme wi
 | *e.g.* Do we expose the border tokens in Tailwind? | A: yes. B: primary tokens only | `{@name}` | `{date}` |
 | | | | |
 
-**Depends on other teams:**
+**Depends on other teams:** *(not the component's own PR; delete this heading and table when nothing depends on another team)*
 
 | What we need | From whom | By when | Status |
 |---|---|---|---|
