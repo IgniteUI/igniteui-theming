@@ -33,7 +33,7 @@ Setting Sass theme brushes only changes the **default** color for chart instance
 
 If you change `category-chart-theme($brushes: ...)` and a chart still doesn't reflect the new colors, check whether the app is also binding `[brushes]` (or the equivalent property in your framework) on that chart instance — the component-level value wins.
 
-This MCP generates Sass for Angular and CSS custom properties for Web Components, React and Blazor. It does not generate framework component bindings.
+For Angular, `get_chart_series_colors` generates a chart theme, as Sass or compiled CSS. For Web Components, React and Blazor, it generates the custom properties their charts read. It doesn't generate component bindings.
 
 ## Per-Chart-Type Color Tokens
 
@@ -86,6 +86,8 @@ These charts don't read the Sass chart themes. The `--ig-*` properties that `tok
 
 - `--<chart-type>-<token>`, such as `--category-chart-brushes` or `--linear-gauge-range-brushes`.
 - The Doughnut Chart's colors belong to its ring series: `--doughnut-chart-ring-series-brushes` and `--doughnut-chart-ring-series-outlines`.
+- The unprefixed `--brushes`, `--outlines` and so on apply to every chart type, and the prefixed properties override them.
+- These platforms have no Shape Chart.
 
 ```css
 :root {

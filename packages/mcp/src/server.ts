@@ -352,6 +352,7 @@ function registerTools(server: McpServer): void {
         index: getChartSeriesColorsSchema.shape.index,
         chartType: getChartSeriesColorsSchema.shape.chartType,
         customBrushes: getChartSeriesColorsSchema.shape.customBrushes,
+        output: getChartSeriesColorsSchema.shape.output,
       },
     },
     async (params) => {

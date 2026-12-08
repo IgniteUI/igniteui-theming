@@ -14,6 +14,7 @@
  */
 
 import { ChartBrushes } from "igniteui-theming";
+import type { Platform } from "../utils/types.js";
 import CHART_SERIES_COLORS_MARKDOWN from "./docs/colors/chart-series.md?raw";
 
 export { CHART_SERIES_COLORS_MARKDOWN };
@@ -44,8 +45,11 @@ export interface ChartTypeColorInfo {
   themeFunctionName: string;
   /** The chart type's list-valued series color tokens. */
   colorTokens: ChartColorToken[];
-  /** Prefix of the custom properties the chart component reads. Defaults to the chart type key. */
-  cssPrefix?: string;
+  /**
+   * Prefix of the custom properties the Web Components, React and Blazor chart reads.
+   * Defaults to the chart type key. `null` when these platforms have no such chart.
+   */
+  cssPrefix?: string | null;
 }
 
 /**
@@ -184,6 +188,7 @@ export const CHART_TYPE_COLOR_TOKENS: Record<string, ChartTypeColorInfo> = {
   "shape-chart": {
     displayName: "Shape Chart",
     themeFunctionName: "shape-chart-theme",
+    cssPrefix: null,
     colorTokens: [
       {
         name: "brushes",
@@ -377,14 +382,12 @@ export function getChartTypeColorTokens(
 }
 
 /**
- * Returns the custom property a Web Components, React or Blazor chart reads for a token,
- * such as `--category-chart-brushes`.
- * @param chartType - The chart type key.
- * @param token - The token name.
+ * Whether a platform's charts read the Sass chart themes. Web Components, React and Blazor charts
+ * read their own custom properties, such as `--category-chart-brushes`, instead.
+ * @param platform - The platform. Generic output when omitted.
  */
-export function getChartCssVariable(chartType: string, token: string): string {
-  const prefix = CHART_TYPE_COLOR_TOKENS[chartType]?.cssPrefix ?? chartType;
-  return `--${prefix}-${token}`;
+export function chartsReadThemeTokens(platform?: Platform): boolean {
+  return !platform || platform === "angular" || platform === "generic";
 }
 
 /**

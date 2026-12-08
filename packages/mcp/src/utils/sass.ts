@@ -434,6 +434,35 @@ export function appendShadeArgs(
 }
 
 // ============================================================================
+// CHART THEME CODE GENERATION
+// ============================================================================
+
+/**
+ * Generates a chart theme that sets the given tokens to a brush list.
+ * @param themeFunctionName - The chart theme function, such as `category-chart-theme`.
+ * @param tokens - The list-valued tokens to set.
+ * @param brushes - The colors.
+ */
+export function generateChartThemeSass(
+  themeFunctionName: string,
+  tokens: string[],
+  brushes: string[],
+): string {
+  const args = tokens.map((token) => `  $${token}: (${brushes.join(", ")}),`);
+
+  return [
+    "@use 'igniteui-theming/sass/themes' as *;",
+    "@use 'igniteui-theming/sass/themes/charts' as *;",
+    "",
+    `$custom-theme: ${themeFunctionName}(`,
+    ...args,
+    ");",
+    "",
+    "@include tokens($custom-theme);",
+  ].join("\n");
+}
+
+// ============================================================================
 // GLOBAL THEME CODE GENERATION
 // ============================================================================
 

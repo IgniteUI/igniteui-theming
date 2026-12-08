@@ -1100,17 +1100,18 @@ export const TOOL_DESCRIPTIONS = {
 <use_case>
   Use this tool when theming Ignite UI charts (category, data, doughnut, pie, funnel, shape,
   financial, linear/radial gauge, bullet graph) and you need the default series colors, want to
-  know which theme tokens accept a custom color list for a given chart type, or want to sanity-check
-  a custom brush list before using it in a $brushes: (...) override.
+  know which tokens accept a custom color list for a given chart type, or want to sanity-check
+  a custom brush list before using it.
 
   NOT covered by this tool: sparkline (singular tokens, not a palette list) and
   selection/highlight colors (selectionBrush, focusBrush — component-only, no Sass theme equivalent).
 </use_case>
 
 <workflow>
-  1. Set platform. For "webcomponents", "react" and "blazor" the tool returns CSS custom properties,
-     such as --category-chart-brushes, because their charts don't read the Sass chart themes.
-     Otherwise it returns Sass.
+  1. Set platform and, optionally, output. Output defaults to "sass" for Angular and "css" otherwise.
+     - Angular and generic: a chart theme, as Sass or compiled to CSS.
+     - Web Components, React and Blazor: the custom properties their charts read, such as
+       --category-chart-brushes. These charts don't read the chart themes.
   2. Call without other arguments to get the full 10-color default (regular) palette.
   3. Optionally set mode: "color-blind" for the accessibility-friendly variant.
   4. Optionally set index (1-10) to retrieve a single brush color.
@@ -1124,14 +1125,14 @@ export const TOOL_DESCRIPTIONS = {
 <output_examples>
   Default palette:
     {}
-    → 10-color list + var(--chart-brushes) reference
+    → 10-color list
 
   Single brush:
     { index: 3 }
     → the 3rd regular-palette color
 
   Chart-type guidance:
-    { chartType: "category-chart" }
+    { platform: "angular", chartType: "category-chart" }
     → token table (brushes, marker-brushes, outlines, marker-outlines, trend-line-brushes,
       negative-brushes, negative-outlines) + a category-chart-theme() Sass snippet
 
@@ -1146,10 +1147,10 @@ export const TOOL_DESCRIPTIONS = {
 
 <important_notes>
   THEME VS. COMPONENT PRECEDENCE:
-  - The snippets this tool generates set the THEME DEFAULT only.
-  - Chart components also expose their own color-list properties (e.g. Angular's brushes,
-    outlines, markerBrushes, markerOutlines, rangeBrushes, rangeOutlines) that OVERRIDE the
-    theme default per instance. Always mention this precedence when generating chart theme code.
+  - The generated code sets the DEFAULT colors only.
+  - Color-list properties set on a chart (brushes, outlines, markerBrushes, markerOutlines,
+    rangeBrushes, rangeOutlines; PascalCase in Blazor) OVERRIDE the default per instance.
+    Always mention this precedence when generating chart code.
 
   SCOPE:
   - Only list-valued brush/outline tokens are covered. Sparkline and selection/highlight colors

@@ -573,6 +573,7 @@ export const getChartSeriesColorsSchema = z.object({
     .min(1)
     .optional()
     .describe(PARAM_DESCRIPTIONS.customBrushes),
+  output: outputFormatSchema.describe(PARAM_DESCRIPTIONS.output),
 });
 
 export type GetChartSeriesColorsParams = z.infer<
