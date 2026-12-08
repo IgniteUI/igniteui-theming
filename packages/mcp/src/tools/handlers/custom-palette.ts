@@ -24,6 +24,7 @@ import type {
   ShadesBasedColor,
   SurfaceDefinition,
 } from "../../utils/types.js";
+import { defaultDesignSystem } from "../../utils/types.js";
 import {
   formatCustomPaletteValidation,
   validateCustomPalette,
@@ -34,7 +35,8 @@ export async function handleCreateCustomPalette(
   params: CreateCustomPaletteParams,
 ) {
   const variant = params.variant ?? "light";
-  const designSystem = params.designSystem ?? "material";
+  const designSystem =
+    params.designSystem ?? defaultDesignSystem(params.platform);
   const output =
     params.output ?? (params.platform === "angular" ? "sass" : "css");
   const presetName = `${variant}-${designSystem}-palette` as PalettePresetName;

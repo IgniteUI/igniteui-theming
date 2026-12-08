@@ -38,7 +38,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$light-indigo-palette,
                             $schema: $schema,
-                            $exclude: (core, palette, elevations)
+                            $exclude: (core, palette, elevations, scrollbar)
                         );
                     }
                 }
@@ -63,7 +63,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (core, palette, elevations, markers),
+                            $exclude: (core, palette, elevations, markers, scrollbar),
                             $roundness: 0.5,
                             $elevation: false
                         );
@@ -91,7 +91,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (core, palette, elevations, markers),
+                            $exclude: (core, palette, elevations, markers, scrollbar),
                             $elevation: false
                         );
 
@@ -99,7 +99,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                             @include t.theme(
                                 $palette: t.$light-material-palette,
                                 $schema: t.$light-material-schema,
-                                $exclude: (core, palette, elevations, markers),
+                                $exclude: (core, palette, elevations, markers, scrollbar),
                                 $elevation: true
                             );
                         }
@@ -108,7 +108,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                             @include t.theme(
                                 $palette: t.$light-material-palette,
                                 $schema: t.$light-material-schema,
-                                $exclude: (core, palette, elevations, markers)
+                                $exclude: (core, palette, elevations, markers, scrollbar)
                             );
                         }
                     }
@@ -151,7 +151,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (core, palette, elevations, markers)
+                            $exclude: (core, palette, elevations, markers, scrollbar)
                         ) {
                             --my-brand: var(--ig-primary-500);
                         }
@@ -181,7 +181,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$dark-indigo-palette,
                             $schema: t.$dark-indigo-schema,
-                            $exclude: (core, palette, markers)
+                            $exclude: (core, palette, markers, scrollbar)
                         );
                     }
                 }
@@ -206,7 +206,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$dark-indigo-palette,
                             $schema: t.$dark-indigo-schema,
-                            $exclude: (core, palette, markers),
+                            $exclude: (core, palette, markers, scrollbar),
                             $elevations: t.$material-elevations
                         );
                     }
@@ -234,7 +234,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (palette, elevations, markers)
+                            $exclude: (palette, elevations, markers, scrollbar)
                         );
                     }
 
@@ -243,7 +243,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                             @include t.theme(
                                 $palette: t.$dark-material-palette,
                                 $schema: t.$dark-material-schema,
-                                $exclude: (palette, elevations, markers)
+                                $exclude: (palette, elevations, markers, scrollbar)
                             );
                         }
                     }
@@ -284,7 +284,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (core, palette, elevations, markers)
+                            $exclude: (core, palette, elevations, markers, scrollbar)
                         );
                     }
                 }
@@ -311,7 +311,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                             @include t.theme(
                                 $palette: t.$light-material-palette,
                                 $schema: t.$light-material-schema,
-                                $exclude: (palette, elevations, markers)
+                                $exclude: (palette, elevations, markers, scrollbar)
                             );
                         }
                     }
@@ -348,7 +348,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                     @include t.theme(
                         $palette: t.$light-material-palette,
                         $schema: t.$light-material-schema,
-                        $exclude: (core, palette, elevations)
+                        $exclude: (core, palette, elevations, scrollbar)
                     );
                 }
 
@@ -367,6 +367,78 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
             }
 
             @include t.configure-root-selector(':root, :scope, :host');
+        }
+
+        @include it('should style the .ig-scrollbar class with the scrollbar of the schema') {
+            @include assert() {
+                @include output($selector: false) {
+                    @include t.theme(
+                        $palette: t.$light-indigo-palette,
+                        $schema: t.$light-indigo-schema,
+                        $exclude: (core, palette, elevations, markers)
+                    );
+                }
+
+                @include contains($selector: false) {
+                    .ig-scrollbar {
+                        @include t.css-vars-from-theme(t.scrollbar-theme(t.$light-indigo-schema));
+
+                        scrollbar-width: var(--sb-width, auto);
+                        scrollbar-color: var(--sb-thumb-bg-color) var(--sb-track-bg-color);
+                    }
+                }
+            }
+        }
+
+        @include it('should style the .ig-scrollbar class on and inside a nested theme with its schema') {
+            @include assert() {
+                @include output($selector: false) {
+                    .island {
+                        @include t.theme(
+                            $palette: t.$dark-indigo-palette,
+                            $schema: t.$dark-indigo-schema,
+                            $exclude: (core, palette, elevations, markers)
+                        );
+                    }
+                }
+
+                @include contains($selector: false) {
+                    .island .ig-scrollbar,
+                    .island.ig-scrollbar {
+                        @include t.css-vars-from-theme(t.scrollbar-theme(t.$dark-indigo-schema));
+
+                        scrollbar-width: var(--sb-width, auto);
+                        scrollbar-color: var(--sb-thumb-bg-color) var(--sb-track-bg-color);
+                    }
+                }
+            }
+        }
+
+        @include it('should style the .ig-scrollbar class on a shadow host with :host()') {
+            @include assert() {
+                @include output($selector: false) {
+                    :host,
+                    :host(.dark) {
+                        @include t.theme(
+                            $palette: t.$dark-indigo-palette,
+                            $schema: t.$dark-indigo-schema,
+                            $exclude: (core, palette, elevations, markers)
+                        );
+                    }
+                }
+
+                @include contains($selector: false) {
+                    :host .ig-scrollbar,
+                    :host(.ig-scrollbar),
+                    :host(.dark) .ig-scrollbar,
+                    :host(.dark.ig-scrollbar) {
+                        @include t.css-vars-from-theme(t.scrollbar-theme(t.$dark-indigo-schema));
+
+                        scrollbar-width: var(--sb-width, auto);
+                        scrollbar-color: var(--sb-thumb-bg-color) var(--sb-track-bg-color);
+                    }
+                }
+            }
         }
 
         @include it('should leave the output of a component theme next to it unchanged') {

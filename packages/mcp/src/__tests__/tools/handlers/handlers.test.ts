@@ -294,12 +294,12 @@ describe("handleCreateTheme", () => {
 
     const text = result.content[0].text;
     expect(text).toMatch(
-      /^\.reports-panel \{\n {2}--ig-theme: material;\n {2}--ig-theme-variant: light;$/m,
+      /^\.reports-panel \{\n {2}--ig-theme: bootstrap;\n {2}--ig-theme-variant: light;$/m,
     );
     expect(text).toMatch(/^ {2}--ig-primary-500: rgb\(/m);
     expect(text).not.toMatch(/^:root, :scope, :host \{/m);
     expect(text).toContain(
-      '<IgrThemeProvider theme="material" variant="light">',
+      '<IgrThemeProvider theme="bootstrap" variant="light">',
     );
   });
 });
@@ -815,18 +815,24 @@ describe("handleCreateComponentTheme", () => {
     expect(text).toContain("dark");
   });
 
-  it("defaults to material light when not specified", async () => {
-    const result = await handleCreateComponentTheme({
+  it("defaults to the platform's design system, light, when not specified", async () => {
+    const webcomponents = await handleCreateComponentTheme({
       component: "avatar",
       platform: "webcomponents",
-      tokens: {
-        background: "#ff5722",
-      },
+      tokens: { background: "#ff5722" },
+    });
+    const angular = await handleCreateComponentTheme({
+      component: "avatar",
+      platform: "angular",
+      tokens: { background: "#ff5722" },
     });
 
-    const text = result.content[0].text;
-    expect(text).toContain("Material");
-    expect(text).toContain("light");
+    expect(webcomponents.content[0].text).toContain(
+      "Design System: Bootstrap (light)",
+    );
+    expect(angular.content[0].text).toContain(
+      "Design System: Material (light)",
+    );
   });
 
   it("includes schema parameter in generated Sass code", async () => {
