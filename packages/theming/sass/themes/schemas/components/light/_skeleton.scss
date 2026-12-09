@@ -1,0 +1,96 @@
+@use '../../../../utils/map' as *;
+@use '../../../../typography/functions' as *;
+
+////
+/// @package theming
+/// @group schemas
+/// @access public
+////
+
+/// Generates a light skeleton schema.
+/// @type Map
+/// @prop {Map} shape-color [color: ('gray', 300)] - The fill color of the skeleton shapes.
+/// @prop {List} border-radius [(rem(4px), rem(0), rem(24px))] - The border radius of the shapes whose source element has no radius of its own.
+$light-skeleton: (
+    shape-color: (
+        color: (
+            'gray',
+            300,
+        ),
+    ),
+    border-radius: (
+        border-radius: (
+            rem(4px),
+            rem(0),
+            rem(24px),
+        ),
+    ),
+    _meta: (
+        name: 'skeleton',
+        variant: 'light',
+    ),
+);
+
+/// Generates a material skeleton schema.
+/// @type Map
+/// @requires $light-skeleton
+$material-skeleton: extend(
+    $light-skeleton,
+    (
+        _meta: (
+            theme: 'material',
+        ),
+    )
+);
+
+/// Generates a fluent skeleton schema.
+/// @type Map
+/// @prop {List} border-radius [(rem(2px), rem(0), rem(24px))] - The border radius of the shapes whose source element has no radius of its own.
+/// @requires $light-skeleton
+$fluent-skeleton: extend(
+    $light-skeleton,
+    (
+        border-radius: (
+            border-radius: (
+                rem(2px),
+                rem(0),
+                rem(24px),
+            ),
+        ),
+        _meta: (
+            theme: 'fluent',
+        ),
+    )
+);
+
+/// Generates a bootstrap skeleton schema.
+/// @type Map
+/// @requires $light-skeleton
+$bootstrap-skeleton: extend(
+    $light-skeleton,
+    (
+        _meta: (
+            theme: 'bootstrap',
+        ),
+    )
+);
+
+/// Generates an indigo skeleton schema.
+/// @type Map
+/// @prop {List} border-radius [(rem(6px), rem(0), rem(24px))] - The border radius of the shapes whose source element has no radius of its own.
+/// @requires $light-skeleton
+$indigo-skeleton: extend(
+    $light-skeleton,
+    (
+        border-radius: (
+            border-radius: (
+                rem(6px),
+                rem(0),
+                rem(24px),
+            ),
+        ),
+        _meta: (
+            theme: 'indigo',
+        ),
+    )
+);

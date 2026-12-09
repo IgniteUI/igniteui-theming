@@ -861,6 +861,15 @@ chips for displaying conditions, and buttons/button-groups for adding and groupi
 The drop-down background should match the select surface intent.`,
     },
   },
+  skeleton: {
+    selectors: {
+      angular: null,
+      webcomponents: "igc-skeleton",
+      react: "IgrSkeleton",
+      blazor: "IgbSkeleton",
+    },
+    aliases: ["loading placeholder", "placeholder", "shimmer"],
+  },
   slider: {
     selectors: {
       angular: "igx-slider",
