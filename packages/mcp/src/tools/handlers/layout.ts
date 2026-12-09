@@ -8,7 +8,11 @@ import {
   getComponentSelector,
   resolveComponentName,
 } from "../../knowledge/index.js";
-import type { Platform } from "../../utils/types.js";
+import {
+  type Platform,
+  ROOT_SELECTOR,
+  ROOT_SELECTORS,
+} from "../../utils/types.js";
 import type {
   SetRoundnessParams,
   SetSizeParams,
@@ -128,9 +132,9 @@ ${availablePlatforms.length > 0 ? `Available platforms: ${availablePlatforms.joi
   }
 
   return {
-    selectors: [":root", ":scope", ":host"],
+    selectors: [...ROOT_SELECTORS],
     notes,
-    scopeLabel: "global scope (:root, :scope, :host)",
+    scopeLabel: `global scope (${ROOT_SELECTOR})`,
   };
 }
 

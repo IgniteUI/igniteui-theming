@@ -164,6 +164,28 @@ After detection and setup, follow this order for a complete theme:
 - Offer **Sass output** when the user has a Sass toolchain set up and wants the flexibility of Sass variables and functions.
 - When both are viable, mention both options and let the user choose.
 
+### Global theme placement
+
+- Include `typography()`, `theme()`, `palette()`, `elevations()` and a global `tokens()` once, in the global stylesheet (for example `styles.scss`).
+- Not at the top level of a component stylesheet: there `:root, :scope, :host` matches the component's host (emulated encapsulation and shadow roots alike), and the theme replaces the app theme in that component.
+- Exception: Angular `core()`, which a component stylesheet needs before other theme mixins and which doesn't change the host's theme.
+- To restyle one component, use `create_component_theme`.
+- When reviewing code, flag top-level global theme mixins in component stylesheets.
+
+### `theme()` parts and `$exclude`
+
+`theme()` from `igniteui-theming/sass/themes/theme` emits these parts. Pass `$exclude` to omit some, for example `$exclude: (core, scrollbar)`.
+
+| Part | Emits | Omit when |
+| --- | --- | --- |
+| `core` | `@property` registrations of the size, spacing, progress, `--ig-theme` and `--ig-theme-variant` properties (first call only) | The stylesheet is loaded in a shadow root, where `@property` has no effect |
+| `palette` | `--ig-<color>-<shade>` and contrast colors | The palette comes from elsewhere |
+| `elevations` | `--ig-elevation-<n>` | `includeElevations: false` |
+| `markers` | `--ig-theme`, `--ig-theme-variant` declarations | Another stylesheet declares them. The registration still follows `core` |
+| `scrollbar` | The `.ig-scrollbar` rule | The framework styles `.ig-scrollbar` itself (Angular's `theme()` does) |
+
+The size steps (`--ig-size-small/medium/large`) and the spacing are always declared. Angular's `theme()` from `igniteui-angular/theming` has its own `$exclude`, which takes component names.
+
 ---
 
 ## Platform-Specific Notes
@@ -198,7 +220,7 @@ After detection and setup, follow this order for a complete theme:
 - Uses `igniteui-theming` directly.
 - No Ignite UI components — all theme output applies globally via CSS custom properties.
 - Component-specific tools are not available.
-- Layout tools work only with the default `:root, :scope, :host` or custom `scope` selectors.
+- Layout tools target the root selector or a custom `scope`.
 - Read `theming://platforms/generic` for presets available in this mode.
 
 ### Sass imports for non-Angular platforms

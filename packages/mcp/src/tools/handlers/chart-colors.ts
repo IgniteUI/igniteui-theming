@@ -6,10 +6,18 @@
  */
 
 import {
+  formatCssOutput,
+  generateChartThemeCss,
+} from "../../generators/css.js";
+import {
   CHART_TYPES,
+  type ChartColorToken,
+  type ChartTypeColorInfo,
+  chartsReadThemeTokens,
   getChartBrushPalette,
   getChartTypeColorTokens,
 } from "../../knowledge/chart-colors.js";
+import { PLATFORM_METADATA } from "../../knowledge/platforms/index.js";
 import {
   analyzeColorsWithHue,
   DEFAULT_HUE_TOLERANCE,
@@ -21,59 +29,110 @@ import {
   validationFailure,
   validationSuccess,
 } from "../../utils/result.js";
+import { generateChartThemeSass } from "../../utils/sass.js";
+import type { OutputFormat, Platform } from "../../utils/types.js";
 import type { GetChartSeriesColorsParams } from "../schemas.js";
 
 const MIN_RECOMMENDED_BRUSHES = 3;
 
-/**
- * Plain text + error-flag shape returned by the internal builder functions.
- * Kept minimal and consistent so the exported handler can wrap it into a
- * fresh MCP content-array literal at each of its own return sites.
- */
-interface TextResult {
-  text: string;
-  isError?: boolean;
+const GUIDANCE_URI = "theming://guidance/colors/charts";
+
+type Mode = "regular" | "color-blind";
+
+function response(text: string, isError?: boolean) {
+  return {
+    content: [{ type: "text" as const, text }],
+    ...(isError ? { isError } : {}),
+  };
+}
+
+function platformNote(platform?: Platform): string {
+  return platform
+    ? `Platform: ${PLATFORM_METADATA[platform]?.name ?? platform}`
+    : "Platform: Not specified (generic output). Specify `platform` for optimized code.";
+}
+
+function codeBlock(output: OutputFormat, code: string): string[] {
+  return [output === "sass" ? "```scss" : "```css", code.trimEnd(), "```"];
+}
+
+function brushList(output: OutputFormat, brushes: string[]): string {
+  return output === "sass" ? `(${brushes.join(", ")})` : brushes.join(", ");
 }
 
 export async function handleGetChartSeriesColors(
   params: GetChartSeriesColorsParams,
 ) {
-  const { mode = "regular", index, chartType, customBrushes } = params;
-
-  if (customBrushes) {
-    const result = await buildCustomBrushValidationText(customBrushes);
-    return {
-      content: [{ type: "text" as const, text: result.text }],
-      isError: result.isError,
-    };
-  }
-
+  const {
+    mode = "regular",
+    index,
+    chartType,
+    customBrushes,
+    platform,
+  } = params;
+  const output = params.output ?? (platform === "angular" ? "sass" : "css");
   const palette = getChartBrushPalette(mode);
 
+  if (index !== undefined && customBrushes) {
+    return response(
+      "`index` looks up the built-in palette and can't be combined with `customBrushes`.",
+      true,
+    );
+  }
+
   if (index !== undefined) {
-    const result = buildSingleBrushText(mode, index, palette);
-    return { content: [{ type: "text" as const, text: result.text }] };
+    return response(singleBrushText(mode, index, palette));
   }
 
-  if (chartType) {
-    const result = buildChartTypeText(chartType, palette);
-    return {
-      content: [{ type: "text" as const, text: result.text }],
-      isError: result.isError,
-    };
+  const info = chartType ? getChartTypeColorTokens(chartType) : undefined;
+
+  if (chartType && !info) {
+    return response(chartTypeNotFoundText(chartType), true);
   }
 
-  const result = buildPaletteText(mode, palette);
-  return { content: [{ type: "text" as const, text: result.text }] };
+  if (info && !chartsReadThemeTokens(platform) && info.cssPrefix === null) {
+    return response(
+      `${info.displayName} has no ${PLATFORM_METADATA[platform as Platform].name} component.`,
+      true,
+    );
+  }
+
+  const lines: string[] = [];
+
+  if (customBrushes) {
+    const validation = await validateCustomBrushes(customBrushes);
+
+    if (validation.isError) {
+      return response(validation.text, true);
+    }
+
+    lines.push(validation.text, "");
+  }
+
+  lines.push(platformNote(platform), "");
+
+  if (info && chartType) {
+    const brushes = customBrushes ?? palette.slice(0, 4);
+    lines.push(
+      ...(await chartTypeLines(chartType, info, brushes, output, platform)),
+    );
+  } else {
+    lines.push(
+      ...(customBrushes
+        ? customBrushLines(customBrushes, output)
+        : paletteLines(mode, palette, output, platform)),
+    );
+  }
+
+  return response(lines.join("\n"));
 }
 
 /**
- * Validate a user-supplied custom brush list before it's used in a
- * `$brushes: (...)` theme override.
+ * Validates a user-supplied brush list: each color must parse, and similar hues are flagged.
  */
-async function buildCustomBrushValidationText(
+async function validateCustomBrushes(
   customBrushes: string[],
-): Promise<TextResult> {
+): Promise<{ text: string; isError: boolean }> {
   const colorMap = Object.fromEntries(
     customBrushes.map((color, i) => [`brush-${i + 1}`, color]),
   );
@@ -122,159 +181,169 @@ async function buildCustomBrushValidationText(
         const colorA = customBrushes[Number(keyA.replace("brush-", "")) - 1];
         const colorB = customBrushes[Number(keyB.replace("brush-", "")) - 1];
         warnings.push(
-          `"${colorA}" and "${colorB}" have similar hues (within ${DEFAULT_HUE_TOLERANCE}\u00b0) and may be hard to visually distinguish as separate series.`,
+          `"${colorA}" and "${colorB}" have similar hues (within ${DEFAULT_HUE_TOLERANCE}°) and may be hard to visually distinguish as separate series.`,
         );
       }
     }
   }
 
-  const result = validationSuccess(
-    warnings.map((message) => ({ message, severity: "warning" as const })),
-  );
-
   const lines = [
     `**Custom brush list is valid** (${customBrushes.length} colors)`,
-    "",
-    "```scss",
-    `$brushes: (${customBrushes.join(", ")});`,
-    "```",
   ];
 
   if (warnings.length > 0) {
+    const result = validationSuccess(
+      warnings.map((message) => ({ message, severity: "warning" as const })),
+    );
     lines.push("", formatValidationMessages(result));
   }
 
-  return { text: lines.join("\n") };
+  return { text: lines.join("\n"), isError: false };
 }
 
-function buildSingleBrushText(
-  mode: "regular" | "color-blind",
-  index: number,
-  palette: string[],
-): TextResult {
+function singleBrushText(mode: Mode, index: number, palette: string[]): string {
   const color = palette[index - 1];
 
-  return {
-    text: [
-      `Chart series brush ${index} of 10 (${mode} palette): \`${color}\``,
-      "",
-      "```css",
-      color,
-      "```",
-    ].join("\n"),
-  };
+  return [
+    `Chart series brush ${index} of 10 (${mode} palette): \`${color}\``,
+    "",
+    ...codeBlock("css", color),
+  ].join("\n");
 }
 
-function buildPaletteText(
-  mode: "regular" | "color-blind",
-  palette: string[],
-): TextResult {
+function paletteLines(
+  mode: Mode,
+  brushes: string[],
+  output: OutputFormat,
+  platform?: Platform,
+): string[] {
   const lines = [
-    `**Chart series brush palette** (${mode}, ${palette.length} colors)`,
+    `**Chart series brush palette** (${mode}, ${brushes.length} colors)`,
     "",
-    "```scss",
-    `(${palette.join(", ")})`,
-    "```",
+    ...codeBlock(output, brushList(output, brushes)),
     "",
-    "Resolved at runtime via the shared CSS variable:",
-    "",
-    "```css",
-    "var(--chart-brushes)",
-    "```",
   ];
 
-  if (mode === "regular") {
+  if (chartsReadThemeTokens(platform)) {
+    lines.push("Charts resolve the palette through `var(--chart-brushes)`.");
+
+    if (mode === "regular" && output === "sass") {
+      lines.push(
+        "Switch every chart to the color-blind palette with `@include configure-colors($enhanced-accessibility: true);`.",
+      );
+    }
+  } else {
     lines.push(
-      "",
-      "To switch every chart to the color-blind-friendly variant, use the `configure-colors` mixin:",
-      "",
-      "```scss",
-      "@include configure-colors($enhanced-accessibility: true);",
-      "```",
+      "Charts on this platform default to their own built-in palette. Set this one as a chart's custom property, such as `--category-chart-brushes`.",
     );
   }
 
-  lines.push(
-    "",
-    `Pass \`chartType\` (one of: ${CHART_TYPES.join(", ")}) to see which tokens on a specific chart type accept this palette.`,
-  );
+  lines.push("", chartTypeHint());
 
-  return { text: lines.join("\n") };
+  return lines;
 }
 
-function buildChartTypeText(chartType: string, palette: string[]): TextResult {
-  const info = getChartTypeColorTokens(chartType);
+function customBrushLines(brushes: string[], output: OutputFormat): string[] {
+  return [
+    `**Custom brush list** (${brushes.length} colors)`,
+    "",
+    ...codeBlock(output, brushList(output, brushes)),
+    "",
+    chartTypeHint(),
+  ];
+}
 
-  if (!info) {
-    const suggestions = CHART_TYPES.filter((t) =>
-      t.includes(chartType.toLowerCase()),
-    );
+function chartTypeHint(): string {
+  return `Pass \`chartType\` (one of: ${CHART_TYPES.join(", ")}) to get the code for a chart type.`;
+}
 
-    const notes =
-      chartType.toLowerCase() === "sparkline"
-        ? "\n\nSparkline is intentionally out of scope: its color tokens (`brush`, `low-marker-brush`, etc.) are singular and default from the `primary` palette, not this shared series palette."
-        : "";
-
-    return {
-      text: [
-        `Chart type "${chartType}" not found.${notes}`,
-        "",
-        suggestions.length > 0
-          ? `**Similar chart types:** ${suggestions.join(", ")}`
-          : `**Available chart types:** ${CHART_TYPES.join(", ")}`,
-      ].join("\n"),
-      isError: true,
-    };
-  }
-
+async function chartTypeLines(
+  chartType: string,
+  info: ChartTypeColorInfo,
+  brushes: string[],
+  output: OutputFormat,
+  platform?: Platform,
+): Promise<string[]> {
   const seriesTokens = info.colorTokens.filter(
     (t) => t.defaultSource === "series",
   );
-  const fixedTokens = info.colorTokens.filter(
-    (t) => t.defaultSource === "fixed",
-  );
 
-  const lines = [
-    `**${info.displayName}** \u2014 \`${info.themeFunctionName}()\``,
+  if (!chartsReadThemeTokens(platform)) {
+    const prefix = info.cssPrefix ?? chartType;
+    const declarations = seriesTokens.map(
+      (t) => `  --${prefix}-${t.name}: ${brushes.join(", ")};`,
+    );
+
+    return [
+      `**${info.displayName}** — custom properties`,
+      "",
+      tokenTable(
+        info.colorTokens,
+        "Custom property",
+        (t) => `\`--${prefix}-${t.name}\``,
+      ),
+      "",
+      `The chart reads these when it's added to the page, so load them before it renders. A color-list property set on the chart, such as \`brushes\` (\`Brushes\` in Blazor), takes precedence. See ${GUIDANCE_URI}.`,
+      "",
+      ...codeBlock(output, [":root {", ...declarations, "}"].join("\n")),
+    ];
+  }
+
+  const sass = generateChartThemeSass(
+    info.themeFunctionName,
+    seriesTokens.map((t) => t.name),
+    brushes,
+  );
+  const code =
+    output === "sass"
+      ? sass
+      : formatCssOutput(
+          await generateChartThemeCss(sass),
+          `${info.displayName} theme`,
+        );
+
+  return [
+    `**${info.displayName}** — \`${info.themeFunctionName}()\``,
     "",
-    "| Token | Default | Description |",
-    "|---|---|---|",
-    ...info.colorTokens.map(
-      (t) =>
-        `| \`${t.name}\` | ${t.defaultSource === "series" ? "shared series palette" : "fixed (chart-specific)"} | ${t.description} |`,
+    tokenTable(info.colorTokens, "Default", (t) =>
+      t.defaultSource === "series"
+        ? "shared series palette"
+        : "fixed (chart-specific)",
     ),
     "",
-  ];
-
-  if (fixedTokens.length > 0) {
-    lines.push(
-      `Note: ${fixedTokens.map((t) => `\`${t.name}\``).join(", ")} do${fixedTokens.length === 1 ? "es" : ""} **not** default to the shared series palette \u2014 see the description above.`,
-      "",
-    );
-  }
-
-  if (seriesTokens.length > 0) {
-    const exampleArgs = seriesTokens
-      .slice(0, 2)
-      .map((t) => `\n  $${t.name}: (${palette.slice(0, 4).join(", ")}),`)
-      .join("");
-
-    lines.push(
-      "```scss",
-      "@use 'igniteui-theming/sass/themes' as *;",
-      "@use 'igniteui-theming/sass/themes/charts' as *;",
-      "",
-      `$custom-theme: ${info.themeFunctionName}(${exampleArgs}\n);`,
-      "",
-      "@include tokens($custom-theme);",
-      "```",
-    );
-  }
-
-  lines.push(
+    `This sets the theme default. A color-list property set on the chart, such as \`brushes\`, takes precedence. See ${GUIDANCE_URI}.`,
     "",
-    "**Reminder:** this sets the Sass theme default only. If the chart component instance also binds its own color-list property (e.g. `brushes`, `outlines`, `rangeBrushes`), that value takes precedence over this theme.",
+    ...codeBlock(output, code),
+  ];
+}
+
+function tokenTable(
+  tokens: ChartColorToken[],
+  header: string,
+  column: (token: ChartColorToken) => string,
+): string {
+  return [
+    `| Token | ${header} | Description |`,
+    "|---|---|---|",
+    ...tokens.map((t) => `| \`${t.name}\` | ${column(t)} | ${t.description} |`),
+  ].join("\n");
+}
+
+function chartTypeNotFoundText(chartType: string): string {
+  const suggestions = CHART_TYPES.filter((t) =>
+    t.includes(chartType.toLowerCase()),
   );
 
-  return { text: lines.join("\n") };
+  const notes =
+    chartType.toLowerCase() === "sparkline"
+      ? "\n\nSparkline is intentionally out of scope: its color tokens (`brush`, `low-marker-brush`, etc.) are singular and default from the `primary` palette, not this shared series palette."
+      : "";
+
+  return [
+    `Chart type "${chartType}" not found.${notes}`,
+    "",
+    suggestions.length > 0
+      ? `**Similar chart types:** ${suggestions.join(", ")}`
+      : `**Available chart types:** ${CHART_TYPES.join(", ")}`,
+  ].join("\n");
 }

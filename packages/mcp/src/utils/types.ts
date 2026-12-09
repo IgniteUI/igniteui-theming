@@ -109,19 +109,30 @@ export type Platform = (typeof PLATFORMS)[number];
 export type DesignSystem = (typeof DESIGN_SYSTEMS)[number];
 
 /**
- * The design system to use when none is passed: the default theme of the platform's
- * components. Bootstrap for Web Components, React and Blazor, Material otherwise.
+ * Returns `options.designSystem`, or the default theme of the platform's components:
+ * Bootstrap for Web Components, React and Blazor, Material otherwise.
  */
-export function defaultDesignSystem(platform?: Platform): DesignSystem {
-  switch (platform) {
-    case "webcomponents":
-    case "react":
-    case "blazor":
-      return "bootstrap";
-    default:
-      return "material";
-  }
+export function resolveDesignSystem<T extends string = DesignSystem>(options: {
+  designSystem?: T;
+  platform?: string;
+}): T | DesignSystem {
+  if (options.designSystem) return options.designSystem;
+
+  return BOOTSTRAP_PLATFORMS.includes(options.platform ?? "")
+    ? "bootstrap"
+    : "material";
 }
+
+/** Platforms whose components default to the Bootstrap theme. */
+const BOOTSTRAP_PLATFORMS: readonly string[] = [
+  "webcomponents",
+  "react",
+  "blazor",
+];
+
+/** The root selector of the global theme rules. */
+export const ROOT_SELECTORS = [":root", ":scope", ":host"] as const;
+export const ROOT_SELECTOR = ROOT_SELECTORS.join(", ");
 
 /**
  * Theme variant - light or dark mode.
@@ -173,9 +184,19 @@ export type ScalesInput = ScaleSpec | Record<string, ScaleSpec>;
 export type ShadeGenerator = "fitted" | "legacy";
 
 /**
+ * How the shades of a palette are built.
+ */
+export interface ShadeOptions {
+  /** Shade rhythm: a preset name, an inline spec, or a map keyed by family */
+  scales?: ScalesInput;
+  /** Which shade generator to use */
+  generator?: ShadeGenerator;
+}
+
+/**
  * Input parameters for palette creation.
  */
-export interface CreatePaletteInput {
+export interface CreatePaletteInput extends ShadeOptions {
   /** Target platform for code generation */
   platform?: Platform;
   /** Whether to use licensed @infragistics package (Angular only, defaults to false) */
@@ -200,10 +221,6 @@ export interface CreatePaletteInput {
   variant?: ThemeVariant;
   /** Custom name for the palette variable */
   name?: string;
-  /** Shade rhythm: a preset name, an inline spec, or a map keyed by family */
-  scales?: ScalesInput;
-  /** Which shade generator to use */
-  generator?: ShadeGenerator;
 }
 
 /**
@@ -255,7 +272,7 @@ export interface CreateElevationsInput {
 /**
  * Input parameters for complete theme creation.
  */
-export interface CreateThemeInput {
+export interface CreateThemeInput extends ShadeOptions {
   /** Target platform for code generation */
   platform?: Platform;
   /** Whether to use licensed @infragistics package (Angular only, defaults to false) */
@@ -278,11 +295,7 @@ export interface CreateThemeInput {
   includeTypography?: boolean;
   /** Whether to include elevations setup */
   includeElevations?: boolean;
-  /** Shade rhythm: a preset name, an inline spec, or a map keyed by family */
-  scales?: ScalesInput;
-  /** Which shade generator to use */
-  generator?: ShadeGenerator;
-  /** A selector for a theme island */
+  /** Theme island selector. */
   scope?: string;
 }
 

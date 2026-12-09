@@ -5,7 +5,7 @@
 import { formatCssOutput, generateThemeCss } from "../../generators/css.js";
 import { generateTheme } from "../../generators/sass.js";
 import { SASS_USE_ASSEMBLY_NOTE } from "../../utils/sass.js";
-import { defaultDesignSystem } from "../../utils/types.js";
+import { resolveDesignSystem } from "../../utils/types.js";
 import {
   formatValidationResult,
   generateWarningComments,
@@ -244,33 +244,28 @@ function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-/**
- * Explains how to use a theme generated for a theme island on the target platform.
- */
+/** Builds the usage note for a theme island. */
 function islandNote(params: CreateThemeParams): string {
-  const designSystem =
-    params.designSystem ?? defaultDesignSystem(params.platform);
+  const designSystem = resolveDesignSystem(params);
   const variant = params.variant ?? "light";
   const lines = [
-    `🏝️ **Theme island:** the theme applies to the elements that match \`${params.scope}\` and their descendants.`,
+    `🏝️ **Theme island:** applies to \`${params.scope}\` and its descendants.`,
   ];
 
   if (params.platform === "angular") {
     lines.push(
-      "Include `core()` and the app's theme once in the global styles, and this theme after them. Declare drop-downs, dialogs, pickers and tooltips inside the island so they keep its theme.",
+      "Include it after `core()` and the app theme. Declare overlays (drop-downs, dialogs, pickers, tooltips) inside the island.",
     );
   }
 
   const provider = params.platform ? PROVIDERS[params.platform] : undefined;
   if (provider) {
     lines.push(
-      `The components switch their styles through a theme provider, not CSS. Wrap the island's content in \`${provider(designSystem, variant)}\`, inside the element that matches \`${params.scope}\`.`,
+      `Wrap the island's content in \`${provider(designSystem, variant)}\` inside \`${params.scope}\`.`,
     );
   }
 
-  lines.push(
-    'Read "theming://guidance/theme-islands" for overlays, drag ghosts, prebuilt theme files in @scope and shadow roots.',
-  );
+  lines.push('See "theming://guidance/theme-islands".');
 
   return lines.join("\n");
 }

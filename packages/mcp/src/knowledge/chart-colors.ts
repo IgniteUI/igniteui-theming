@@ -14,6 +14,7 @@
  */
 
 import { ChartBrushes } from "igniteui-theming";
+import type { Platform } from "../utils/types.js";
 import CHART_SERIES_COLORS_MARKDOWN from "./docs/colors/chart-series.md?raw";
 
 export { CHART_SERIES_COLORS_MARKDOWN };
@@ -44,6 +45,11 @@ export interface ChartTypeColorInfo {
   themeFunctionName: string;
   /** The chart type's list-valued series color tokens. */
   colorTokens: ChartColorToken[];
+  /**
+   * Prefix of the custom properties the Web Components, React and Blazor chart reads.
+   * Defaults to the chart type key. `null` when these platforms have no such chart.
+   */
+  cssPrefix?: string | null;
 }
 
 /**
@@ -133,6 +139,7 @@ export const CHART_TYPE_COLOR_TOKENS: Record<string, ChartTypeColorInfo> = {
   "doughnut-chart": {
     displayName: "Doughnut Chart",
     themeFunctionName: "doughnut-chart-theme",
+    cssPrefix: "doughnut-chart-ring-series",
     colorTokens: [
       {
         name: "brushes",
@@ -181,6 +188,7 @@ export const CHART_TYPE_COLOR_TOKENS: Record<string, ChartTypeColorInfo> = {
   "shape-chart": {
     displayName: "Shape Chart",
     themeFunctionName: "shape-chart-theme",
+    cssPrefix: null,
     colorTokens: [
       {
         name: "brushes",
@@ -259,6 +267,11 @@ export const CHART_TYPE_COLOR_TOKENS: Record<string, ChartTypeColorInfo> = {
         name: "overlay-brushes",
         defaultSource: "series",
         description: "Colors used for financial overlays.",
+      },
+      {
+        name: "overlay-outlines",
+        defaultSource: "series",
+        description: "Outline colors for financial overlays.",
       },
       {
         name: "trend-line-brushes",
@@ -371,6 +384,15 @@ export function getChartTypeColorTokens(
   chartType: string,
 ): ChartTypeColorInfo | undefined {
   return CHART_TYPE_COLOR_TOKENS[chartType];
+}
+
+/**
+ * Whether a platform's charts read the Sass chart themes. Web Components, React and Blazor charts
+ * read their own custom properties, such as `--category-chart-brushes`, instead.
+ * @param platform - The platform. Generic output when omitted.
+ */
+export function chartsReadThemeTokens(platform?: Platform): boolean {
+  return !platform || platform === "angular" || platform === "generic";
 }
 
 /**
