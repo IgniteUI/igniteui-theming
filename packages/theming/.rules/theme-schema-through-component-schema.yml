@@ -1,0 +1,28 @@
+id: theme-schema-through-component-schema
+language: scss
+severity: error
+message: "A theme function reads $schema only through component-schema(), e.g. digest-schema(component-schema($schema, 'avatar'))"
+note: "Read the design system from the component schema: map.get($theme, '_meta', 'theme')."
+files:
+  - sass/themes/components/**/*.scss
+  - sass/themes/charts/**/*.scss
+rule:
+  kind: variable_value
+  regex: '^\$schema$'
+  inside:
+    kind: function_statement
+    has:
+      kind: name
+      regex: '-theme$'
+    stopBy: end
+  not:
+    any:
+      - inside:
+          kind: parameters
+          stopBy: end
+      - inside:
+          kind: call_expression
+          has:
+            kind: function_name
+            regex: '^component-schema$'
+          stopBy: end
