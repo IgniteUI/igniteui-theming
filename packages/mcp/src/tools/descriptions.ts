@@ -10,6 +10,8 @@
  * - PARAM_DESCRIPTIONS: Individual parameter descriptions
  */
 
+import { ROOT_SELECTOR } from "../utils/types.js";
+
 // ============================================================================
 // REUSABLE FRAGMENTS
 // ============================================================================
@@ -29,7 +31,7 @@ export const FRAGMENTS = {
   VARIANT: `Theme variant: "light" (light backgrounds, dark text) or "dark" (dark backgrounds, light text). Defaults to "light".`,
 
   /** Design system parameter description */
-  DESIGN_SYSTEM: `Design system preset: "material" (Material Design), "bootstrap" (Bootstrap), "fluent" (Microsoft Fluent), or "indigo" (Infragistics Indigo). Defaults to the platform's default theme: "material" for Angular and generic, "bootstrap" for Web Components, React and Blazor.`,
+  DESIGN_SYSTEM: `Design system: "material", "bootstrap", "fluent" or "indigo". Defaults to "bootstrap" for Web Components, React and Blazor, "material" otherwise.`,
 
   /** Chromatic shade levels */
   CHROMATIC_SHADES:
@@ -131,7 +133,7 @@ export const TOOL_DESCRIPTIONS = {
 
 <related_resources>
   - "theming://guidance/platform-setup": Comprehensive setup guide covering detection workflow, Sass load path configuration, dependency handling, and the recommended theming sequence. Read this for detailed platform-specific setup instructions.
-  - "theming://guidance/theme-islands": How to give a part of the page another theme than the rest of it, per platform.
+  - "theming://guidance/theme-islands": Per-platform setup for a part of the page with its own theme.
 </related_resources>`,
 
   // ---------------------------------------------------------------------------
@@ -180,7 +182,7 @@ export const TOOL_DESCRIPTIONS = {
 <output>
   Returns:
   - Generated Sass code with palette() function call, OR
-  - Generated CSS with custom properties (:root, :scope, :host { --ig-primary-50: ...; })
+  - Generated CSS with custom properties (${ROOT_SELECTOR} { --ig-primary-50: ...; })
   - Platform-specific module imports (Sass only)
   - Validation warnings (if any colors have issues)
   - Variable name created (e.g., $my-palette) (Sass only)
@@ -303,7 +305,7 @@ export const TOOL_DESCRIPTIONS = {
 <output>
   Returns:
   - Generated Sass code with color() map definitions, OR
-  - Generated CSS with custom properties (:root, :scope, :host { --ig-primary-50: ...; })
+  - Generated CSS with custom properties (${ROOT_SELECTOR} { --ig-primary-50: ...; })
   - Summary of which colors use shades() vs explicit values
   - Variable name created (e.g., $custom-light-palette) (Sass only)
   - Validation warnings (if any)
@@ -519,9 +521,10 @@ export const TOOL_DESCRIPTIONS = {
   3. Applies the theme using the theme() mixin, with the elevations of the design system
      (if includeElevations: true)
 
-  For Web Components, React, Blazor and standalone use, typography() and theme() come from the
-  igniteui-theming theme entry point. theme() also declares the spacing, the theme markers and
-  the size and progress properties, and styles the .ig-scrollbar class with the schema's scrollbar.
+  For Web Components, React, Blazor and standalone use, typography() and theme() come from
+  igniteui-theming/sass/themes/theme. theme() also declares the spacing, size steps and theme
+  markers, registers the core properties and styles the .ig-scrollbar class. Its $exclude omits
+  parts: core, palette, elevations, markers, scrollbar (see "theming://guidance/platform-setup").
 </workflow>
 
 <important_notes>
@@ -546,13 +549,9 @@ export const TOOL_DESCRIPTIONS = {
   - Blazor: The compiled theme CSS is referenced in Blazor components
 
   THEME ISLANDS:
-  - For a part of the page with another theme than the rest of it (e.g. a dark panel in a
-    light app, or another design system), pass the selector of that part as "scope".
-    typography() and theme() then go inside that selector, and the output is meant to come
-    after the app's theme. For Angular, core() is left out, as the app includes it once.
-  - Web Components, React and Blazor also need a theme provider around the island's content
-    for the component styles; the response includes the markup.
-  - Read "theming://guidance/theme-islands" before generating an island.
+  - Pass "scope" to wrap typography() and theme() in that selector. Place the output after the app theme.
+  - Angular: core() is omitted. Web Components, React, Blazor: also wrap the content in a theme provider (included in the response).
+  - Read "theming://guidance/theme-islands" first.
 
   ${FRAGMENTS.SASS_FILE_PLACEMENT}
 </important_notes>
@@ -600,7 +599,7 @@ export const TOOL_DESCRIPTIONS = {
 
   <related_resources>
   Call read_resource to load reference data:
-  - "theming://guidance/theme-islands" — themes for a part of the page
+  - "theming://guidance/theme-islands" — theme islands
   - "theming://presets/palettes" — preset palette colors
   - "theming://guidance/colors" — color guidance overview
   - "theming://guidance/colors/rules" — light/dark theme color rules
@@ -623,9 +622,9 @@ export const TOOL_DESCRIPTIONS = {
 </use_case>
 
 <behavior>
-  - Sets --ig-size in the chosen scope (defaults to :root, :scope, :host, the root selector of the themes)
+  - Sets --ig-size in the chosen scope (defaults to ${ROOT_SELECTOR})
   - Accepts "small", "medium", "large" (mapped to 1, 2, 3) or numeric values
-  - When platform is "generic", do NOT use the "component" parameter (it resolves Ignite UI component selectors). Use "scope" with a custom CSS selector instead, or omit both for :root, :scope, :host.
+  - When platform is "generic", do NOT use the "component" parameter (it resolves Ignite UI component selectors). Use "scope" with a custom CSS selector instead, or omit both for ${ROOT_SELECTOR}.
 </behavior>
 
 <sass_notes>
@@ -666,11 +665,11 @@ export const TOOL_DESCRIPTIONS = {
 </use_case>
 
 <behavior>
-  - Sets --ig-spacing in the chosen scope (defaults to :root, :scope, :host, the root selector of the themes)
+  - Sets --ig-spacing in the chosen scope (defaults to ${ROOT_SELECTOR})
   - Optional overrides for --ig-spacing-inline and --ig-spacing-block
   - 0 = no spacing, 1 = default, 2 = double (fractions allowed)
   - spacing is required; inline/block are optional overrides
-  - When platform is "generic", do NOT use the "component" parameter (it resolves Ignite UI component selectors). Use "scope" with a custom CSS selector instead, or omit both for :root, :scope, :host.
+  - When platform is "generic", do NOT use the "component" parameter (it resolves Ignite UI component selectors). Use "scope" with a custom CSS selector instead, or omit both for ${ROOT_SELECTOR}.
 </behavior>
 
 <sass_notes>
@@ -712,9 +711,9 @@ export const TOOL_DESCRIPTIONS = {
 </use_case>
 
 <behavior>
-  - Sets --ig-radius-factor in the chosen scope (defaults to :root, :scope, :host, the root selector of the themes)
+  - Sets --ig-radius-factor in the chosen scope (defaults to ${ROOT_SELECTOR})
   - 0 = minimum radius, 1 = maximum radius, values between interpolate
-  - When platform is "generic", do NOT use the "component" parameter (it resolves Ignite UI component selectors). Use "scope" with a custom CSS selector instead, or omit both for :root, :scope, :host.
+  - When platform is "generic", do NOT use the "component" parameter (it resolves Ignite UI component selectors). Use "scope" with a custom CSS selector instead, or omit both for ${ROOT_SELECTOR}.
 </behavior>
 
 <sass_notes>
@@ -864,14 +863,14 @@ export const TOOL_DESCRIPTIONS = {
 <workflow>
   1. First call get_component_design_tokens to discover available tokens
   2. Choose which tokens to customize based on your design requirements
-  3. Specify designSystem and variant to match the global theme or the one explicitly requested (defaults to the platform's design system, light)
+  3. Specify designSystem and variant to match the global theme or the one explicitly requested (defaults: the platform's design system, light)
   4. Call this tool with component name, token values, and output format ("sass" or "css")
   5. Receive ready-to-use Sass or CSS code with the component theme
 </workflow>
 
 <important_notes>
   DESIGN SYSTEM & VARIANT:
-  - designSystem: Choose "material", "bootstrap", "fluent", or "indigo". Defaults to "material" for Angular and "bootstrap" for Web Components, React and Blazor
+  - designSystem: ${FRAGMENTS.DESIGN_SYSTEM}
   - variant: Choose "light" (default) or "dark"
   - The correct schema (e.g., $light-bootstrap-schema, $dark-material-schema) is
     automatically selected and passed to the component theme function
@@ -885,10 +884,8 @@ export const TOOL_DESCRIPTIONS = {
     that work on a dark surface). Do not repeat the light tokens unchanged.
   - Scope the dark call under the app's dark-mode selector so it doesn't override the
     light theme (e.g. ".your-dark-scope igc-avatar").
-  - Put that dark-mode selector on a root element (\`html\`, \`body\`, or the app's theme
-    root), not on an app container. Drag ghosts render in \`body\`, and so do the overlays
-    of Ignite UI for Angular before 21.2, so a scope on an app container won't match them.
-    For a part of the page with another theme, see "theming://guidance/theme-islands".
+  - Put that selector on \`html\` or \`body\`: drag ghosts (and Angular overlays before 21.2)
+    render in \`body\`. For a part of the page with its own theme, see "theming://guidance/theme-islands".
   - The response includes a note with the scoped selector for the other variant.
 
   TOKEN VALIDATION:
@@ -1324,9 +1321,9 @@ Important: Gray progression is INVERTED for dark themes (50=darkest, 900=lightes
   // ---------------------------------------------------------------------------
   // Layout tool parameters
   // ---------------------------------------------------------------------------
-  layoutComponent: `Optional component name to scope the layout change (e.g., "flat-button", "calendar", "avatar"). If omitted, the change applies globally via :root, :scope, :host. Note: component targets Ignite UI framework selectors — do not use with platform "generic". Use "scope" instead for custom CSS selectors.`,
+  layoutComponent: `Optional component name to scope the layout change (e.g., "flat-button", "calendar", "avatar"). If omitted, the change applies globally via ${ROOT_SELECTOR}. Note: component targets Ignite UI framework selectors — do not use with platform "generic". Use "scope" instead for custom CSS selectors.`,
   scope: `Optional CSS selector scope for the change (e.g., ".my-theme", ":root", "#app"). Ignored when component is provided.`,
-  themeScope: `Optional selector of a theme island, a part of the page with another theme than the rest of it (e.g., ".reports-panel"). The theme then applies to that element and its descendants, after the app's theme. Omit it for the app's theme.`,
+  themeScope: `Optional selector of a theme island (e.g., ".reports-panel"). Omit for the app theme.`,
   sizeValue: `Size value to set for --ig-size. Accepts "small" (1), "medium" (2), "large" (3), or numeric 1, 2, 3 only.`,
   spacing:
     "Spacing scale multiplier for --ig-spacing. 0 = none, 1 = default, 2 = double. Fractions allowed.",

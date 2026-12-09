@@ -203,7 +203,7 @@ export const RESOURCE_DEFINITIONS = [
     uri: RESOURCE_URIS.GUIDANCE_THEME_ISLANDS,
     name: "Theme Islands Guide",
     description:
-      "How to give a part of a page another theme than the rest of it, per platform: the theme in a selector, theme providers, prebuilt theme files in @scope, and what happens to overlays, drag ghosts and shadow roots. Read this before generating a theme with a scope.",
+      "Per-platform setup for theme islands: scoped themes, theme providers, @scope theme files, overlays, drag ghosts, shadow roots. Read before generating a theme with a scope.",
     mimeType: "text/markdown",
   },
   // Color guidance resources (organized under colors/ parent)

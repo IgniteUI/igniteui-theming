@@ -39,7 +39,7 @@ Return early from a function with `@if` blocks:
 Use the CSS-style `if()` only for a short assignment that fits on one line:
 
 ```scss
-$scope: if(sass(is-root()): ':root'; else: '&');
+$elem: if(sass($elem): ' ' + $elem; else: '');
 ```
 
 Use `@if` / `@else` instead when:

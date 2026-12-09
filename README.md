@@ -116,9 +116,9 @@ The library's functions, such as `color()`, `elevation()`, `pad()` and `sizable(
 - the spacing variables, and the size and spacing properties that `sizable()` and `pad()` read;
 - `--ig-theme` and `--ig-theme-variant`, which name the design system and the variant.
 
-The schema supplies the theme markers and, unless you pass `$elevations`, the elevations of its design system. Leave out the parts you don't need with `$exclude`, for example `$exclude: (markers)`.
+It also styles the `.ig-scrollbar` class with the schema's scrollbar. The schema supplies the markers and, unless `$elevations` is passed, the elevations. Omit parts with `$exclude`: `core`, `palette`, `elevations`, `markers` or `scrollbar`.
 
-At the top level, `theme()` writes to `:root, :scope, :host`. In a document, that matches the same element as `:root`, with the same specificity. The same stylesheet also applies when it's inlined in an `@scope` block or adopted by a shadow root, and the `.ig-typography` class works on the scoping root, on an ancestor of it, or on the host.
+At the top level, `theme()` writes to `:root, :scope, :host`: the document root, an `@scope` root or a shadow host.
 
 Inside a selector, it writes to that selector, so part of the page can use another theme, such as a dark one:
 
