@@ -9,7 +9,7 @@ npm run lint
 npm test
 ```
 
-`npm run lint` checks the Sass sources with Stylelint and Prettier, and the TypeScript sources with Biome.
+`npm run lint` checks the Sass sources with Stylelint and Prettier, the repo's own rules with ast-grep, and the TypeScript sources with Biome. It also checks that each Sass module emits no CSS and loads no more than 40 files when it's used.
 
 ## Supported Sass versions
 
