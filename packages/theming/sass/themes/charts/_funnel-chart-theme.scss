@@ -3,7 +3,7 @@
 @use '../mixins' as *;
 @use '../functions' as *;
 @use '../config' as *;
-@use '../schemas/charts' as *;
+@use '../schemas/charts/light/funnel-chart' as *;
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
@@ -15,7 +15,7 @@
 /// @author <a href="https://github.com/desig9stein" target="_blank">Marin Popov</a>
 ////
 
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-funnel-chart] - The schema used as basis for styling the component.
 /// @param {List} $brushes [null] - Defines the palette from which automatically assigned series colors are nelected.
 /// @param {List} $outlines [null] - Defines the palette from which automatically assigned series outline colors are selected.
 /// @param {String} $outer-label-alignment [null] - Sets which side of the chart the outer labels should appear.
@@ -31,7 +31,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chart-theme);
 @function funnel-chart-theme(
-    $schema: $light-material-schema,
+    $schema: $material-funnel-chart,
     $target: 'angular',
 
     $brushes: null,
@@ -44,15 +44,7 @@
 ) {
     $name: 'funnel-chart';
     $selector: #{element-prefix()}-#{$name};
-    $chart-schema: ();
-
-    @if map.has-key($schema, $name) {
-        $chart-schema: map.get($schema, $name);
-    } @else {
-        $chart-schema: $schema;
-    }
-
-    $theme: digest-schema($chart-schema);
+    $theme: digest-schema(component-schema($schema, $name));
 
     @return extend(
         $theme,

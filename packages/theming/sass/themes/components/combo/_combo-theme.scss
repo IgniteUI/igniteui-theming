@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/combo' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -23,7 +23,7 @@
 ///
 /// Toggle button colors cascade from toggle-button-background through focus and disabled states.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-combo] - The schema used as basis for styling the component.
 /// @param {Color} $search-separator-border-color [null] - The combo search box separator color.
 /// @param {Color} $empty-list-placeholder-color [null] - The combo placeholder text color. Auto-derived from empty-list-background.
 /// @param {Color} $empty-list-background [null] - The combo list background color. PRIMARY - derives empty-list-placeholder-color.
@@ -41,13 +41,12 @@
 /// @param {Color} $clear-button-foreground-focus [null] - The combo clear button foreground color when the combo is focused. Auto-derived from clear-button-background-focus.
 /// @param {Color} $case-icon-color [null] - The case sensitive icon color in inactive state for combo search input.
 /// @param {Color} $case-icon-color-active [null] - The case sensitive icon color in active state for combo search input.
-/// @requires $light-material-schema
 /// @example scss - Change the combo empty list background
 ///   $my-combo-theme: combo-theme($empty-list-background: white);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-combo-theme);
 @function combo-theme(
-    $schema: $light-material-schema,
+    $schema: $material-combo,
     $search-separator-border-color: null,
     $empty-list-placeholder-color: null,
     $empty-list-background: null,
@@ -71,15 +70,7 @@
         #{config.element-prefix() + '-' + 'simple-combo'},
         '.igx-drop-down__list'
     );
-    $combo-schema: ();
-
-    @if map.has-key($schema, 'combo') {
-        $combo-schema: map.get($schema, 'combo');
-    } @else {
-        $combo-schema: $schema;
-    }
-
-    $theme: digest-schema($combo-schema);
+    $theme: digest-schema(component-schema($schema, 'combo'));
     $variant: map.get($theme, '_meta', 'theme');
 
     @if not($empty-list-placeholder-color) and $empty-list-background {

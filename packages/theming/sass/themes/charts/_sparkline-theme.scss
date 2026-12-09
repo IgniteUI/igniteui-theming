@@ -2,7 +2,7 @@
 @use '../mixins' as *;
 @use '../functions' as *;
 @use '../config' as *;
-@use '../schemas/charts' as *;
+@use '../schemas/charts/light/sparkline' as *;
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
@@ -14,7 +14,7 @@
 /// @author <a href="https://github.com/simeonoff" target="_blank">Simeon Simeonoff</a>
 ////
 
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-sparkline] - The schema used as basis for styling the component.
 /// @param {Color} $brush [null] - Sets the sparkline brush.
 /// @param {Number} $line-thickness [null] - Sets the line thickness of the sparkline.
 /// @param {Color} $marker-brush [null] - Sets the marker brush of the sparkline.
@@ -42,7 +42,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-sparkline-theme);
 @function sparkline-theme(
-    $schema: $light-material-schema,
+    $schema: $material-sparkline,
     $target: 'angular',
 
     $brush: null,
@@ -68,15 +68,7 @@
 ) {
     $name: 'sparkline';
     $selector: #{element-prefix()}-#{$name};
-    $sparkline-schema: ();
-
-    @if map.has-key($schema, $name) {
-        $sparkline-schema: map.get($schema, $name);
-    } @else {
-        $sparkline-schema: $schema;
-    }
-
-    $theme: digest-schema($sparkline-schema);
+    $theme: digest-schema(component-schema($schema, $name));
 
     @return extend(
         $theme,

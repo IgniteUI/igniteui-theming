@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/navbar' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,7 +21,7 @@
 ///
 /// Setting just `$background` will create a complete navbar theme with proper contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-navbar] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The navbar background color. PRIMARY - derives text-color and icon colors.
 /// @param {Color} $text-color [null] - The navbar text color. Auto-derived from background.
 /// @param {Color} $border-color [null] - The navbar border color. Auto-derived from background (indigo).
@@ -29,13 +29,12 @@
 /// @param {Color} $idle-icon-color [null] - The navbar idle icon color. Auto-derived from background.
 /// @param {Color} $hover-icon-color [null] - The navbar hover icon color. Auto-derived from idle-icon-color or background.
 /// @param {Bool} $disable-shadow [true] - Sets the navbar shadow visibility.
-/// @requires $light-material-schema
 /// @example scss - Change the background color
 ///   $my-navbar-theme: navbar-theme($background: green);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-navbar-theme);
 @function navbar-theme(
-    $schema: $light-material-schema,
+    $schema: $material-navbar,
     $background: null,
     $border-color: null,
     $text-color: null,
@@ -45,14 +44,7 @@
     $disable-shadow: false
 ) {
     $selector: #{config.element-prefix() + '-' + 'navbar'};
-    $navbar-schema: ();
-
-    @if map.has-key($schema, 'navbar') {
-        $navbar-schema: map.get($schema, 'navbar');
-    } @else {
-        $navbar-schema: $schema;
-    }
-
+    $navbar-schema: component-schema($schema, 'navbar');
     $theme: digest-schema($navbar-schema);
     $variant: map.get($theme, '_meta', 'theme');
 

@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/button-group' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,7 +21,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-button-group] - The schema used as basis for styling the component.
 /// @param {List} $shadow [null] - The shadow to be applied for the button group.
 /// @param {Color} $item-text-color [null]- The text color for button group items. Auto-derived from item-background.
 /// @param {color} $item-icon-color [null]- The icon color for button group items. Auto-derived from item-text-color.
@@ -69,7 +69,6 @@
 ///
 /// @param {List} $border-radius [null] - The border radius used for button-group component.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the background, text, and border colors
 ///   $my-button-group-theme: button-group-theme(
@@ -80,7 +79,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-button-group-theme);
 @function button-group-theme(
-    $schema: $light-material-schema,
+    $schema: $material-button-group,
     $shadow: null,
 
     $item-text-color: null,
@@ -129,14 +128,7 @@
     $disabled-selected-border-color: null
 ) {
     $selector: (#{config.element-prefix() + '-' + 'buttongroup'}, #{config.element-prefix() + '-' + 'button-group'});
-    $button-group-schema: ();
-
-    @if map.has-key($schema, 'button-group') {
-        $button-group-schema: map.get($schema, 'button-group');
-    } @else {
-        $button-group-schema: $schema;
-    }
-
+    $button-group-schema: component-schema($schema, 'button-group');
     $theme: digest-schema($button-group-schema);
     $border: rem(1px, 16px) solid map.get($theme, 'item-selected-border-color');
 

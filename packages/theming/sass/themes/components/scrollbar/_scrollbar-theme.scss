@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/scrollbar' as *;
 @use '../../../utils/map' as *;
 @use '../../../elevations/' as *;
 
@@ -17,7 +17,7 @@
 /// This theme has no automatic token derivation. All tokens are independent.
 /// Configure thumb, track, and corner elements separately.
 ///
-/// @param {Color} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Color} $schema [$material-scrollbar] - The schema used as basis for styling the component.
 /// @param {String | Number} $sb-size [null] - The size of the scrollbar.
 /// @param {String | Number} $sb-thumb-min-height [null] - The min-height of the thumb.
 /// @param {Color} $sb-thumb-bg-color [null] - The background color of the thumb.
@@ -32,13 +32,12 @@
 /// @param {Color} $sb-corner-bg [null] - The background color of the corner.
 /// @param {Color} $sb-corner-border-color [null] - The border color of the corner.
 /// @param {String | Number} $sb-corner-border-size [null] - The border size of the corner.
-/// @requires $light-material-schema
 /// @example scss - Change the background and track colors
 ///   $my-scrollbar-theme: scrollbar-theme($sb-thumb-bg-color: black, $sb-track-bg-color: gray);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-scrollbar-theme);
 @function scrollbar-theme(
-    $schema: $light-material-schema,
+    $schema: $material-scrollbar,
     $sb-size: null,
 
     $sb-thumb-min-height: null,
@@ -58,15 +57,7 @@
     $sb-corner-border-size: null
 ) {
     $selector: '.ig-scrollbar';
-    $scrollbar-schema: ();
-
-    @if map.has-key($schema, 'scrollbar') {
-        $scrollbar-schema: map.get($schema, 'scrollbar');
-    } @else {
-        $scrollbar-schema: $schema;
-    }
-
-    $theme: digest-schema($scrollbar-schema);
+    $theme: digest-schema(component-schema($schema, 'scrollbar'));
 
     @if not($sb-thumb-bg-color-hover) and $sb-thumb-bg-color {
         $sb-thumb-bg-color-hover: var(--sb-thumb-bg-color);

@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/avatar' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,20 +21,19 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-avatar] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color used of the avatar. PRIMARY - derives color, icon-color.
 /// @param {Color} $color [null] - The text color used of the avatar. Auto-derived from background.
 /// @param {Color} $icon-color [null] - The icon color used of the avatar. Auto-derived from background.
 /// @param {Number} $border-radius [null] - The border-radius used of the avatar.
 /// @param {Number} $size [null] - The size of the avatar.
-/// @requires {variable} $light-material-schema
 ///
 /// @example scss - Change the background and icon colors in icon avatars
 ///   $my-avatar-theme: avatar-theme($icon-background: black, $icon-color: white);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-avatar-theme);
 @function avatar-theme(
-    $schema: $light-material-schema,
+    $schema: $material-avatar,
     $background: null,
     $color: null,
     $icon-color: null,
@@ -42,15 +41,7 @@
     $size: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'avatar'};
-    $avatar-schema: ();
-
-    @if map.has-key($schema, 'avatar') {
-        $avatar-schema: map.get($schema, 'avatar');
-    } @else {
-        $avatar-schema: $schema;
-    }
-
-    $theme: digest-schema($avatar-schema);
+    $theme: digest-schema(component-schema($schema, 'avatar'));
 
     @if not($color) and $background {
         $color: adaptive-contrast(var(--background));

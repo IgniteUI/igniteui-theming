@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/color-picker' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -18,7 +18,7 @@
 /// - `$anchor-background` — The background color of the color picker trigger.
 /// - `$picker-background` — The background color of the color picker dropdown.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-color-picker] - The schema used as basis for styling the component.
 /// @param {Color} $label-color [null] - The color of the color picker label.
 /// @param {Color} $label-color-disabled [null] - The color of the color picker label in disabled state.
 /// @param {Color} $label-color-invalid [null] - The color of the color picker label in invalid state.
@@ -52,14 +52,13 @@
 /// @param {Number} $marker-size [null] - The size of the color picker canvas marker.
 /// @param {List} $marker-shadow [null] - The shadow used for the color picker canvas marker.
 /// @param {Color} $marker-color [null] - The color of the color picker canvas marker.
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the anchor and picker background colors
 ///   $my-color-picker-theme: color-picker-theme($anchor-background: magenta, $picker-background: cyan);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-color-picker-theme);
 @function color-picker-theme(
-    $schema: $light-material-schema,
+    $schema: $material-color-picker,
 
     $label-color: null,
     $label-color-disabled: null,
@@ -104,14 +103,7 @@
     $marker-color: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'color-picker'};
-    $color-picker-schema: ();
-
-    @if map.has-key($schema, 'color-picker') {
-        $color-picker-schema: map.get($schema, 'color-picker');
-    } @else {
-        $color-picker-schema: $schema;
-    }
-
+    $color-picker-schema: component-schema($schema, 'color-picker');
     $theme: digest-schema($color-picker-schema);
 
     @if not($anchor-background-hover) and $anchor-background {
