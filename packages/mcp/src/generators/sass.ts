@@ -215,6 +215,8 @@ function generateAngularTheme(
     customPaletteName: input.name
       ? `$${toVariableName(input.name)}-palette`
       : undefined,
+    scales: input.scales,
+    generator: input.generator,
     fontFamily: input.fontFamily,
     includeTypography: input.includeTypography !== false,
     scope: input.scope,
