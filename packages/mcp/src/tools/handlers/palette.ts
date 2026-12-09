@@ -68,6 +68,8 @@ async function handleCssOutput(
       warn: params.warn,
       error: params.error,
       variant: params.variant,
+      scales: params.scales,
+      generator: params.generator,
     });
 
     const formattedCss = formatCssOutput(result.css, result.description);
@@ -133,6 +135,8 @@ function handleSassOutput(
     error: params.error,
     variant: params.variant,
     name: params.name,
+    scales: params.scales,
+    generator: params.generator,
   });
 
   // Add warning comments to the generated code if there are validation issues

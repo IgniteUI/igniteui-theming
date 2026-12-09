@@ -7,6 +7,7 @@
  * 3. Handle validation and warnings correctly
  */
 
+import * as sass from "sass-embedded";
 import { describe, expect, it } from "vitest";
 import { handleCreateComponentTheme } from "../../../tools/handlers/component-theme.js";
 import { handleCreateCustomPalette } from "../../../tools/handlers/custom-palette.js";
@@ -23,6 +24,7 @@ import {
   SASS_USE_ASSEMBLY_NOTE,
   SASS_USE_INLINE_COMMENT,
 } from "../../../utils/sass.js";
+import { themingImporter } from "../../../utils/theming-resolve.js";
 
 describe("handleCreatePalette", () => {
   it("returns MCP response format", async () => {
@@ -126,6 +128,79 @@ describe("handleCreatePalette", () => {
     const text = result.content[0].text;
     expect(text).toContain(SASS_USE_ASSEMBLY_NOTE);
   });
+
+  describe("generator and scales", () => {
+    const colors = {
+      primary: "#0078d4",
+      secondary: "#2b88d8",
+      surface: "#ffffff",
+    };
+    const shade = (text: string, name: string) =>
+      text.match(new RegExp(`--ig-${name}: [^;]+;`))?.[0];
+
+    it("builds a legacy palette in CSS output", async () => {
+      const result = await handleCreatePalette({
+        ...colors,
+        output: "css",
+        generator: "legacy",
+      });
+
+      const text = result.content[0].text;
+      expect(text).toContain("--ig-primary-500: #0078d4");
+      expect(text).toContain("hsl(from var(--ig-primary-500)");
+    });
+
+    it("applies the requested scale in CSS output", async () => {
+      const fitted = await handleCreatePalette({ ...colors, output: "css" });
+      const scaled = await handleCreatePalette({
+        ...colors,
+        output: "css",
+        scales: "carbon",
+      });
+      const { css: carbon } = await sass.compileStringAsync(
+        `@use 'igniteui-theming/sass/color' as *;
+        :root {
+          @include palette(palette(${colors.primary}, ${colors.secondary}, ${colors.surface}, $scales: 'carbon'));
+        }`,
+        { importers: [themingImporter], style: "expanded" },
+      );
+
+      for (const name of ["primary-50", "primary-900", "gray-100"]) {
+        const expected = shade(carbon, name);
+
+        expect(expected).toBeDefined();
+        expect(expected).not.toBe(shade(fitted.content[0].text, name));
+        expect(shade(scaled.content[0].text, name)).toBe(expected);
+      }
+    });
+
+    it("passes generator and scales to palette() in Sass output", async () => {
+      const result = await handleCreatePalette({
+        ...colors,
+        output: "sass",
+        generator: "legacy",
+        scales: { gray: "carbon" },
+      });
+
+      const text = result.content[0].text;
+      expect(text).toContain("$generator: 'legacy'");
+      expect(text).toContain("$scales: ('gray': 'carbon')");
+    });
+
+    it("passes generator and scales to palette() for Angular", async () => {
+      const result = await handleCreatePalette({
+        ...colors,
+        platform: "angular",
+        generator: "legacy",
+        scales: "carbon",
+      });
+
+      const text = result.content[0].text;
+      expect(text).toContain('@use "igniteui-angular/theming"');
+      expect(text).toContain("$generator: 'legacy'");
+      expect(text).toContain("$scales: 'carbon'");
+    });
+  });
 });
 
 describe("handleCreateTheme", () => {
@@ -154,6 +229,20 @@ describe("handleCreateTheme", () => {
     const text = result.content[0].text;
     expect(text).toContain("```scss");
     expect(text).toContain("palette");
+  });
+
+  it("passes generator and scales to the Angular palette", async () => {
+    const result = await handleCreateTheme({
+      ...baseThemeParams,
+      platform: "angular",
+      output: "sass",
+      generator: "legacy",
+      scales: { gray: "carbon" },
+    });
+
+    const text = result.content[0].text;
+    expect(text).toContain("$generator: 'legacy'");
+    expect(text).toContain("$scales: ('gray': 'carbon')");
   });
 
   it("includes typography when not explicitly excluded", async () => {

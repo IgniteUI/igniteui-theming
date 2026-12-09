@@ -9,7 +9,7 @@ Two variants of this palette exist:
 - **Regular** — the default, visually distinct categorical colors.
 - **Color-blind** — an alternate palette chosen for better distinguishability under common color vision deficiencies.
 
-Both are exposed as a single CSS custom property, `--chart-brushes`, set once at `:root, :scope, :host` by the chart theme mixin:
+In Angular, both are exposed as a single CSS custom property, `--chart-brushes`, set once at `:root, :scope, :host` by the chart theme mixin. Web Components, React and Blazor charts use their own built-in palette; see [Web Components, React and Blazor](#web-components-react-and-blazor).
 
 ```scss
 --chart-brushes: var(--ig-chart-brushes, #{color.chart-brushes()});
@@ -33,7 +33,7 @@ Setting Sass theme brushes only changes the **default** color for chart instance
 
 If you change `category-chart-theme($brushes: ...)` and a chart still doesn't reflect the new colors, check whether the app is also binding `[brushes]` (or the equivalent property in your framework) on that chart instance — the component-level value wins.
 
-This MCP generates **Sass theme code only**. It does not generate framework component bindings.
+For Angular, `get_chart_series_colors` generates a chart theme, as Sass or compiled CSS. For Web Components, React and Blazor, it generates the custom properties their charts read. It doesn't generate component bindings.
 
 ## Per-Chart-Type Color Tokens
 
@@ -70,15 +70,36 @@ $custom-chart-theme: category-chart-theme(
 @include tokens($custom-chart-theme);
 ```
 
-`tokens()` is the current mixin for emitting a theme's CSS custom properties — it superseded the deprecated `css-vars()` mixin (which now just forwards to `tokens($theme, $mode: 'scoped')` internally). Chart themes are applied globally, so use the default `'global'` mode at the top level of the stylesheet as shown above, which writes to `:root, :scope, :host`, matching the pattern the framework itself uses in `themes/charts/_theme.scss` (`@include tokens(category-chart-theme($schema: $schema));`).
+Chart themes are global: use `tokens()` in its default `'global'` mode at the top level of the stylesheet, which writes to `:root, :scope, :host`.
 
-You can also override the shared palette globally (affecting every chart using `series` for a given token) by setting the `--ig-chart-brushes` CSS custom property, which the theme mixin reads before falling back to the built-in palette:
+In Angular, you can also override the shared palette globally (affecting every chart using `series` for a given token) by setting the `--ig-chart-brushes` CSS custom property, which the theme mixin reads before falling back to the built-in palette:
 
 ```css
 :root {
   --ig-chart-brushes: #4285f4, #ea4335, #fbbc05, #34a853;
 }
 ```
+
+## Web Components, React and Blazor
+
+These charts don't read the Sass chart themes. The `--ig-*` properties that `tokens()` emits, `--ig-chart-brushes` and `configure-colors()` have no effect on them. Each chart reads unprefixed custom properties when it's added to the page:
+
+- `--<chart-type>-<token>`, such as `--category-chart-brushes` or `--linear-gauge-range-brushes`.
+- The Doughnut Chart's colors belong to its ring series: `--doughnut-chart-ring-series-brushes` and `--doughnut-chart-ring-series-outlines`.
+- The unprefixed `--brushes`, `--outlines` and so on apply to every chart type, and the prefixed properties override them.
+- These platforms have no Shape Chart.
+
+```css
+:root {
+  --category-chart-brushes: #4285f4, #ea4335, #fbbc05, #34a853;
+  --category-chart-marker-brushes: #4285f4, #ea4335, #fbbc05, #34a853;
+}
+```
+
+- Replace `:root` with any selector that contains the chart to scope the colors.
+- Load the CSS before the chart renders. A chart doesn't pick up changes made after it's added to the page.
+- A color-list property set on the chart, such as `brushes` (`Brushes` in Blazor), takes precedence.
+- Call `get_chart_series_colors` with `platform` and `chartType` for the properties of a chart type.
 
 ## Not Covered by This Guidance
 

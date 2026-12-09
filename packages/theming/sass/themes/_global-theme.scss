@@ -2,7 +2,6 @@
 @use 'sass:map';
 @use 'sass:meta';
 @use 'sass:selector';
-@use 'sass:string';
 @use '../color' as color;
 @use '../elevations' as elevations;
 @use '../elevations/presets' as elevation-presets;
@@ -15,31 +14,26 @@
 /// @group themes
 ////
 
-/// Includes the global custom properties of a theme: the palette, the elevations, the spacing,
-/// the size steps and the `--ig-theme` and `--ig-theme-variant` markers.
-/// The size steps, `--ig-size-small`, `--ig-size-medium` and `--ig-size-large`, are declared as well as
-/// registered, so they have their values where a registration has no effect, such as a shadow root.
-/// Values that aren't passed come from the schema: the markers from its `_meta`, and the elevations
-/// from its design system.
+/// Includes a theme's global custom properties: the palette, elevations, spacing, size steps and
+/// the `--ig-theme` and `--ig-theme-variant` markers. Also styles the `.ig-scrollbar` class.
+/// Values that aren't passed come from `$schema`.
 ///
-/// The first call in a compilation also registers the size, spacing and progress properties at
-/// the root of the document. Later calls only add the custom properties, so the mixin can be
-/// included in several scopes, such as `:root` and `.dark`.
-///
-/// It also styles the `.ig-scrollbar` class with the scrollbar schema of `$schema`. Inside a selector, the class
-/// gets the scrollbar of that theme on the selector's element and inside it. Inside `:host`, the element is
-/// matched with `:host(.ig-scrollbar)`.
-///
-/// The content block is emitted in the theme's scope, after the theme's own declarations.
+/// The first call in a compilation registers the size, spacing, progress and marker properties.
+/// The markers are registered with the schema's design system and variant as initial values.
 /// @access public
-/// @param {Map} $palette - The palette to use.
-/// @param {Map} $schema - The schema of the design system and variant, such as `$light-material-schema`. It should match the palette.
-/// @param {List} $exclude [()] - Parts to leave out: `core`, `palette`, `elevations`, `markers` and `scrollbar`. Exclude `core` where a property registration has no effect, such as a shadow root.
-/// @param {Number} $roundness [null] - Sets `--ig-radius-factor`, a number between 0 and 1.
-/// @param {Boolean} $elevation [null] - Pass `false` to set `--ig-elevation-factor` to 0, which turns the shadows off, and `true` to set it to 1, which turns them back on in a nested theme. By default the factor is inherited.
-/// @param {Map} $elevations [null] - The elevations to use. Defaults to the elevations of the schema's design system.
-/// @param {Boolean} $enhanced-accessibility [null] - Pass `true` to use the color blind friendly brushes in the chart themes. Like `configure-colors()`, it applies to the chart themes that come after it in the compilation, and a later `false` doesn't turn it off.
-/// @content Custom properties and rules to add to the theme's scope.
+/// @param {Map} $palette - The palette.
+/// @param {Map} $schema - The schema, such as `$light-material-schema`. Should match the palette.
+/// @param {List} $exclude [()] - Parts to omit:
+///   - `core`: the property registrations. Omit where `@property` has no effect, such as a shadow root.
+///   - `palette`: the palette.
+///   - `elevations`: the elevations.
+///   - `markers`: the `--ig-theme` and `--ig-theme-variant` declarations. Their registration follows `core`.
+///   - `scrollbar`: the `.ig-scrollbar` rule.
+/// @param {Number} $roundness [null] - Sets `--ig-radius-factor`, between 0 and 1.
+/// @param {Boolean} $elevation [null] - `false` sets `--ig-elevation-factor` to 0, `true` to 1. Inherited by default.
+/// @param {Map} $elevations [null] - The elevations. Defaults to the schema design system's elevations.
+/// @param {Boolean} $enhanced-accessibility [null] - Uses the color-blind-friendly chart brushes. See `configure-colors()`.
+/// @content Declarations and rules to add to the theme's scope.
 /// @example scss - A light and a dark theme
 ///   @use 'igniteui-theming/sass/themes/theme' as *;
 ///
@@ -49,7 +43,7 @@
 ///   .dark {
 ///     @include theme($palette: $dark-material-palette, $schema: $dark-material-schema);
 ///   }
-/// @example scss - Add your own custom properties to the theme's scope
+/// @example scss - Add custom properties to the theme's scope
 ///   @include theme($palette: $light-material-palette, $schema: $light-material-schema) {
 ///     --my-brand: var(--ig-primary-500);
 ///   }
@@ -81,6 +75,8 @@
                 inherits: true;
             }
         }
+
+        @include _register-markers(map.get($schema, '_meta', 'theme'), map.get($schema, '_meta', 'variant'));
     }
 
     @include color.configure-colors($enhanced-accessibility);
@@ -126,19 +122,72 @@
     }
 }
 
-/// Styles the `.ig-scrollbar` class with a schema's scrollbar, at the root of the stylesheet or in the current selector.
-/// It emits no theme markers, so the class on `<html>` keeps the theme of the page.
+/// The values `--ig-theme` and `--ig-theme-variant` are registered with.
+/// @access private
+$_design-systems: ('material', 'indigo', 'fluent', 'bootstrap');
+$_variants: ('light', 'dark');
+
+/// Registers `--ig-theme` and `--ig-theme-variant` once per compilation.
+/// Skips the registration for a design system or variant outside the registered values.
+/// @access private
+/// @param {String} $theme - The initial `--ig-theme`.
+/// @param {String} $variant - The initial `--ig-theme-variant`.
+@mixin _register-markers($theme, $variant) {
+    @if list.index($_design-systems, '#{$theme}') and list.index($_variants, '#{$variant}') {
+        @include once('igniteui-theming.markers') {
+            @property --ig-theme {
+                syntax: _syntax($_design-systems);
+                initial-value: #{$theme};
+                inherits: true;
+            }
+
+            @property --ig-theme-variant {
+                syntax: _syntax($_variants);
+                initial-value: #{$variant};
+                inherits: true;
+            }
+        }
+    }
+}
+
+/// Returns a `@property` syntax that accepts one of the values.
+/// @access private
+/// @param {List} $values - The values.
+/// @return {String} The syntax, such as `'light | dark'`.
+@function _syntax($values) {
+    $syntax: list.nth($values, 1);
+
+    @for $i from 2 through list.length($values) {
+        $syntax: '#{$syntax} | #{list.nth($values, $i)}';
+    }
+
+    @return $syntax;
+}
+
+/// Styles the `.ig-scrollbar` class with the schema's scrollbar, in the scope of the theme.
+/// Emits no markers, so the class on `<html>` keeps the page's theme.
 /// @access private
 /// @param {Map} $schema - The schema.
 @mixin _scrollbar-class($schema) {
-    $selector: '.ig-scrollbar';
+    $scope: &;
+    $global: false;
+    $selector: ();
 
-    @if not is-root() {
-        $selector: ();
+    @if is-root() {
+        $scope: selector.parse(global-scope());
 
-        @each $complex in & {
-            $selector: list.append($selector, selector.nest($complex, '.ig-scrollbar'), $separator: comma);
-            $selector: list.append($selector, _with-scrollbar-class($complex), $separator: comma);
+        @each $complex in $scope {
+            @if list.index((':root', ':scope'), '#{$complex}') {
+                $global: true;
+            }
+        }
+    }
+
+    @each $complex in $scope {
+        @each $item in _scrollbar-selectors($complex, $global) {
+            @if not list.index($selector, $item) {
+                $selector: list.append($selector, $item, $separator: comma);
+            }
         }
     }
 
@@ -150,23 +199,28 @@
     }
 }
 
-/// Adds the `.ig-scrollbar` class to the last compound of a complex selector.
-/// A shadow host only matches a class in `:host()`, so `:host` becomes `:host(.ig-scrollbar)`.
+/// Returns the `.ig-scrollbar` selectors for one selector of the theme's scope: the class on the element and inside it.
 /// @access private
 /// @param {List} $complex - A complex selector.
-/// @returns {String} The selector with the class.
-@function _with-scrollbar-class($complex) {
-    $last: '#{list.nth($complex, -1)}';
+/// @param {Boolean} $global - Whether the root selector includes `:root` or `:scope`, so a bare `.ig-scrollbar` covers the inside.
+/// @return {List} The selectors.
+@function _scrollbar-selectors($complex, $global) {
+    $host: host-argument($complex, '.ig-scrollbar');
+    $inside: selector.nest($complex, '.ig-scrollbar');
 
-    @if list.length($complex) == 1 and $last == ':host' {
-        @return ':host(.ig-scrollbar)';
+    @if $global and ($host or list.index((':root', ':scope'), '#{$complex}')) {
+        $inside: '.ig-scrollbar';
     }
 
-    @if list.length($complex) == 1 and string.index($last, ':host(') == 1 and string.slice($last, -1) == ')' {
-        @return '#{string.slice($last, 1, -2)}.ig-scrollbar)';
+    @if $host {
+        @return ($inside, ':host(#{$host})');
     }
 
-    @return selector.append($complex, '.ig-scrollbar');
+    @if $inside == '.ig-scrollbar' {
+        @return ($inside,);
+    }
+
+    @return ($inside, selector.append($complex, '.ig-scrollbar'));
 }
 
 /// Returns the elevations of a schema's design system.
