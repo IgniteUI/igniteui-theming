@@ -73,6 +73,13 @@ export async function handleGetChartSeriesColors(
   const output = params.output ?? (platform === "angular" ? "sass" : "css");
   const palette = getChartBrushPalette(mode);
 
+  if (index !== undefined && customBrushes) {
+    return response(
+      "`index` looks up the built-in palette and can't be combined with `customBrushes`.",
+      true,
+    );
+  }
+
   if (index !== undefined) {
     return response(singleBrushText(mode, index, palette));
   }
@@ -111,7 +118,9 @@ export async function handleGetChartSeriesColors(
     );
   } else {
     lines.push(
-      ...paletteLines(mode, customBrushes ?? palette, output, platform),
+      ...(customBrushes
+        ? customBrushLines(customBrushes, output)
+        : paletteLines(mode, palette, output, platform)),
     );
   }
 
@@ -229,12 +238,23 @@ function paletteLines(
     );
   }
 
-  lines.push(
-    "",
-    `Pass \`chartType\` (one of: ${CHART_TYPES.join(", ")}) to get the code for a chart type.`,
-  );
+  lines.push("", chartTypeHint());
 
   return lines;
+}
+
+function customBrushLines(brushes: string[], output: OutputFormat): string[] {
+  return [
+    `**Custom brush list** (${brushes.length} colors)`,
+    "",
+    ...codeBlock(output, brushList(output, brushes)),
+    "",
+    chartTypeHint(),
+  ];
+}
+
+function chartTypeHint(): string {
+  return `Pass \`chartType\` (one of: ${CHART_TYPES.join(", ")}) to get the code for a chart type.`;
 }
 
 async function chartTypeLines(

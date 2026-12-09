@@ -269,6 +269,11 @@ export const CHART_TYPE_COLOR_TOKENS: Record<string, ChartTypeColorInfo> = {
         description: "Colors used for financial overlays.",
       },
       {
+        name: "overlay-outlines",
+        defaultSource: "series",
+        description: "Outline colors for financial overlays.",
+      },
+      {
         name: "trend-line-brushes",
         defaultSource: "series",
         description: "Colors for trend lines.",

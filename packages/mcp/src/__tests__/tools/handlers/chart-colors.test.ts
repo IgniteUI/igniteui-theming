@@ -141,6 +141,29 @@ describe("handleGetChartSeriesColors", () => {
       );
     });
 
+    it("describes a custom list as custom, not as the built-in palette", async () => {
+      const result = await handleGetChartSeriesColors({
+        platform: "angular",
+        customBrushes: ["#4285f4", "#ea4335", "#fbbc05"],
+      });
+      const text = result.content[0].text;
+
+      expect(text).toContain("**Custom brush list** (3 colors)");
+      expect(text).not.toContain("palette** (regular");
+      expect(text).not.toContain("var(--chart-brushes)");
+      expect(text).not.toContain("configure-colors");
+    });
+
+    it("rejects index combined with a custom list", async () => {
+      const result = await handleGetChartSeriesColors({
+        customBrushes: ["not-a-color"],
+        index: 2,
+      });
+
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toContain("can't be combined");
+    });
+
     it("warns about brushes with similar hues", async () => {
       const result = await handleGetChartSeriesColors({
         customBrushes: ["#ff0000", "#fe0101", "#0000ff"],
@@ -163,6 +186,22 @@ describe("handleGetChartSeriesColors", () => {
 
       expect(angular.content[0].text).toContain("```scss");
       expect(blazor.content[0].text).toContain("```css");
+    });
+
+    it("sets the Financial Chart overlay outlines", async () => {
+      const angular = await handleGetChartSeriesColors({
+        platform: "angular",
+        chartType: "financial-chart",
+      });
+      const react = await handleGetChartSeriesColors({
+        platform: "react",
+        chartType: "financial-chart",
+      });
+
+      expect(angular.content[0].text).toContain("$overlay-outlines:");
+      expect(react.content[0].text).toContain(
+        "--financial-chart-overlay-outlines:",
+      );
     });
 
     it("compiles the chart theme for Angular CSS output", async () => {
