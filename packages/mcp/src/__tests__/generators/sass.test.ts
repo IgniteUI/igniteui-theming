@@ -488,6 +488,7 @@ describe("generateComponentTheme", () => {
     expect(result.code).toContain(
       "@use 'igniteui-theming/sass/themes/mixins' as *;",
     );
+    expect(result.code).toContain("@use 'igniteui-theming/sass/color' as *;");
     expect(result.code).toContain(
       "@use 'igniteui-theming/sass/themes/components/avatar/avatar-theme' as *;",
     );

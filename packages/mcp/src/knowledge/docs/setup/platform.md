@@ -230,7 +230,7 @@ For Web Components, React, Blazor and Generic, the generated Sass loads only the
 | Tool | Modules |
 | --- | --- |
 | `create_theme` | `themes/global-theme` for `theme()`, `themes/schemas`, `color` for a custom palette or `color/presets/<variant>` for a preset one, and `typography` with `typography/presets` |
-| `create_component_theme` | `themes/mixins` for `tokens()`, the component's theme module, such as `themes/components/avatar/avatar-theme`, and its schemas, such as `themes/schemas/components/light/avatar` |
+| `create_component_theme` | `themes/mixins` for `tokens()`, `color`, `typography` and `utils` for functions such as `color()` and `rem()` in token values, the component's theme module, such as `themes/components/avatar/avatar-theme`, and its schemas, such as `themes/schemas/components/light/avatar` |
 | `create_palette`, `create_custom_palette` | `color` |
 | `create_typography` | `typography` and `typography/presets` |
 | `create_elevations` | `elevations` and `elevations/presets` |

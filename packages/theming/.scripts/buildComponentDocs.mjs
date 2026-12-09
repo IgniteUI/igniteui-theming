@@ -120,7 +120,7 @@ const MODULE_ROOT = "igniteui-theming/sass/themes";
  * Returns the modules a theme function needs: its own, and the light and dark modules
  * of its component's schema, with the schema's name, such as `avatar` in `$material-avatar`.
  */
-async function themeModules(fn) {
+async function componentThemeModules(fn) {
   const file = fn.file.path;
   const source = await readFile(path.join(COMPONENTS_DIR, file), "utf8");
   const schemaFile = source.match(
@@ -180,7 +180,7 @@ async function extractComponentThemes() {
       primaryTokens: parsed.primaryTokens,
       primaryTokensSummary: parsed.summary || undefined,
       tokens: convertParamsToTokens(fn.parameter),
-      ...(await themeModules(fn)),
+      ...(await componentThemeModules(fn)),
     };
   }
 

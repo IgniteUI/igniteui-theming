@@ -991,9 +991,13 @@ export const TOOL_DESCRIPTIONS = {
     }
   }
 
-  Generates (it loads only tokens(), the theme function and the component's schemas):
+  Generates (it loads only tokens(), the color, typography and utility functions, the theme
+  function and the component's schemas):
   \`\`\`scss
   @use 'igniteui-theming/sass/themes/mixins' as *;
+  @use 'igniteui-theming/sass/color' as *;
+  @use 'igniteui-theming/sass/typography' as *;
+  @use 'igniteui-theming/sass/utils' as *;
   @use 'igniteui-theming/sass/themes/components/avatar/avatar-theme' as *;
   @use 'igniteui-theming/sass/themes/schemas/components/dark/avatar' as *;
 

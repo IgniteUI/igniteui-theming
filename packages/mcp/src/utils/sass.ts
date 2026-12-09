@@ -232,17 +232,28 @@ export function generatePresetImports(options: {
 /** The igniteui-theming module with `tokens()`. */
 const THEME_MIXINS_MODULE = "igniteui-theming/sass/themes/mixins";
 
+/** The igniteui-theming functions token values can use, such as `color()` and `rem()`. */
+const TOKEN_FUNCTION_MODULES = [
+  "igniteui-theming/sass/color",
+  "igniteui-theming/sass/typography",
+  "igniteui-theming/sass/utils",
+];
+
 /**
- * The `@use` rules of a component theme built on igniteui-theming: `tokens()`, the theme
- * function and the component's schemas, instead of the whole package.
+ * The `@use` rules of a component theme built on igniteui-theming: `tokens()`, the functions
+ * token values can use, the theme function and the component's schemas, instead of the whole
+ * package.
  */
 export function componentThemeUses(
   theme: ComponentTheme,
   variant: ThemeVariant,
 ): string[] {
-  return [THEME_MIXINS_MODULE, theme.module, theme.schema[variant]].map(
-    (url) => `@use '${url}' as *;`,
-  );
+  return [
+    THEME_MIXINS_MODULE,
+    ...TOKEN_FUNCTION_MODULES,
+    theme.module,
+    theme.schema[variant],
+  ].map((url) => `@use '${url}' as *;`);
 }
 
 /**
@@ -679,7 +690,7 @@ function generateThemeBody(options: ThemeSassOptions): ThemeBody {
  * functions and presets the theme uses, instead of the theme entry point, which loads the
  * whole package and every preset.
  */
-function themeModules(options: ThemeSassOptions, presetPalette: boolean) {
+function globalThemeModules(options: ThemeSassOptions, presetPalette: boolean) {
   const modules = [GLOBAL_THEME_MODULE, "igniteui-theming/sass/themes/schemas"];
 
   modules.push(
@@ -707,7 +718,9 @@ export function generateThemeSass(options: ThemeSassOptions): ThemeSassResult {
   const { lines, variables, presetPalette } = generateThemeBody(options);
   const code = [
     SASS_USE_INLINE_COMMENT,
-    ...themeModules(options, presetPalette).map((url) => `@use '${url}' as *;`),
+    ...globalThemeModules(options, presetPalette).map(
+      (url) => `@use '${url}' as *;`,
+    ),
     "",
     ...lines,
   ];

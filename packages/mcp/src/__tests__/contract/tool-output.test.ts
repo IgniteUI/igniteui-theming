@@ -307,6 +307,24 @@ describe("tool output compiles", () => {
         tokens: { background: "#7b2cbf" },
       });
     });
+
+    it.each(
+      cartesian({ platform: PRODUCT_PLATFORMS, output: OUTPUTS }),
+    )("avatar / $platform / $output with functions in token values", async ({
+      platform,
+      output,
+    }) => {
+      await expectCompiles("create_component_theme", {
+        platform,
+        output,
+        component: "avatar",
+        tokens: {
+          background: "color($color: primary, $variant: 500)",
+          color: "contrast-color($color: primary, $variant: 500)",
+          "border-radius": "rem(4px)",
+        },
+      });
+    });
   });
 
   describe("create_palette", () => {
