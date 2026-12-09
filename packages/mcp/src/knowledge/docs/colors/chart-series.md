@@ -70,7 +70,7 @@ $custom-chart-theme: category-chart-theme(
 @include tokens($custom-chart-theme);
 ```
 
-`tokens()` is the current mixin for emitting a theme's CSS custom properties — it superseded the deprecated `css-vars()` mixin (which now just forwards to `tokens($theme, $mode: 'scoped')` internally). Chart themes are applied globally, so use the default `'global'` mode at the top level of the stylesheet as shown above, which writes to `:root, :scope, :host`, matching the pattern the framework itself uses in `themes/charts/_theme.scss` (`@include tokens(category-chart-theme($schema: $schema));`).
+Chart themes are global: use `tokens()` in its default `'global'` mode at the top level of the stylesheet, which writes to `:root, :scope, :host`.
 
 You can also override the shared palette globally (affecting every chart using `series` for a given token) by setting the `--ig-chart-brushes` CSS custom property, which the theme mixin reads before falling back to the built-in palette:
 

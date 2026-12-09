@@ -17,7 +17,11 @@ import {
   generateUseStatement,
   wrapInScope,
 } from "../../utils/sass.js";
-import type { DesignSystem, ThemeVariant } from "../../utils/types.js";
+import type {
+  DesignSystem,
+  ShadeOptions,
+  ThemeVariant,
+} from "../../utils/types.js";
 import { PALETTE_PRESETS, type PalettePresetName } from "../palettes.js";
 import { PALETTES, SCHEMAS, TYPE_SCALES, TYPEFACES } from "./common.js";
 
@@ -106,7 +110,7 @@ export interface ThemeMixinOptions {
 /**
  * Template for generating a complete Angular theme
  */
-export interface AngularThemeTemplate {
+export interface AngularThemeTemplate extends ShadeOptions {
   designSystem: DesignSystem;
   variant: ThemeVariant;
   primaryColor?: string;
@@ -118,7 +122,7 @@ export interface AngularThemeTemplate {
   includeTypography?: boolean;
   coreOptions?: CoreMixinOptions;
   themeOptions?: Partial<ThemeMixinOptions>;
-  /** A selector for a theme island. The island's theme leaves out `core()`, which the app includes once. */
+  /** Theme island selector. Omits `core()`. */
   scope?: string;
 }
 
@@ -141,6 +145,8 @@ export function generateAngularThemeSass(
     surfaceColor,
     grayColor,
     customPaletteName = "$my-palette",
+    scales,
+    generator,
     fontFamily,
     includeTypography = true,
     coreOptions = {},
@@ -181,6 +187,8 @@ export function generateAngularThemeSass(
       gray: grayColor,
       variableName: customPaletteName.replace(/^\$/, ""), // Remove $ prefix
       useVariableReferences: true,
+      scales,
+      generator,
     });
 
     lines.push("// Custom color palette");
@@ -198,9 +206,7 @@ export function generateAngularThemeSass(
 
   // Core mixin
   if (scope) {
-    lines.push(
-      "// A theme island: include core() and the app's theme once, before it.",
-    );
+    lines.push("// Theme island. Include core() and the app theme first.");
   } else {
     lines.push("// IMPORTANT: Always include core first!");
     const coreArgs: string[] = [];

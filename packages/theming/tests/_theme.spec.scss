@@ -3,7 +3,12 @@
 @use 'sass-true' as *;
 @use 'themes/theme' as t;
 
-$_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-theming.progress');
+$_once-keys: (
+    'igniteui-theming.sizing',
+    'igniteui-theming.spacing',
+    'igniteui-theming.progress',
+    'igniteui-theming.markers'
+);
 
 // The registrations only theme() declares.
 @mixin _progress-registrations() {
@@ -18,6 +23,29 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
         initial-value: 0;
         inherits: true;
     }
+}
+
+// The marker registrations theme() declares with the first theme's schema.
+@mixin _marker-registrations($theme, $variant) {
+    @property --ig-theme {
+        syntax: 'material | indigo | fluent | bootstrap';
+        initial-value: #{$theme};
+        inherits: true;
+    }
+
+    @property --ig-theme-variant {
+        syntax: 'light | dark';
+        initial-value: #{$variant};
+        inherits: true;
+    }
+}
+
+// The .ig-scrollbar rule theme() emits for a schema.
+@mixin _scrollbar-rule($schema) {
+    @include t.css-vars-from-theme(t.scrollbar-theme($schema));
+
+    scrollbar-width: var(--sb-width, auto);
+    scrollbar-color: var(--sb-thumb-bg-color) var(--sb-track-bg-color);
 }
 
 // The size steps theme() declares in its scope.
@@ -225,7 +253,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
             }
         }
 
-        @include it('should register the size, spacing and progress properties once, at the root') {
+        @include it('should register the size, spacing, progress and marker properties once, at the root') {
             @include t.once-reset($_once-keys...);
 
             @include assert() {
@@ -253,6 +281,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                     @include t.once-reset($_once-keys...);
                     @include t.sizing();
                     @include _progress-registrations();
+                    @include _marker-registrations(material, light);
 
                     .light {
                         @include _size-steps();
@@ -270,6 +299,85 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                         .dark {
                             @include t.spacing();
                         }
+                    }
+                }
+            }
+        }
+
+        @include it('should register the markers with the schema of the first theme') {
+            @include t.once-reset($_once-keys...);
+
+            @include assert() {
+                @include output($selector: false) {
+                    .dark {
+                        @include t.theme(
+                            $palette: t.$dark-indigo-palette,
+                            $schema: t.$dark-indigo-schema,
+                            $exclude: (palette, elevations, markers, scrollbar)
+                        );
+                    }
+
+                    .light {
+                        @include t.theme(
+                            $palette: t.$light-bootstrap-palette,
+                            $schema: t.$light-bootstrap-schema,
+                            $exclude: (palette, elevations, markers, scrollbar)
+                        );
+                    }
+                }
+
+                @include expect($selector: false) {
+                    @include t.once-reset($_once-keys...);
+                    @include t.sizing();
+                    @include _progress-registrations();
+                    @include _marker-registrations(indigo, dark);
+
+                    .dark {
+                        @include _size-steps();
+                    }
+
+                    .dark {
+                        @include t.spacing();
+                    }
+
+                    .light {
+                        @include _size-steps();
+                    }
+
+                    .light {
+                        @include t.spacing($register: false);
+                    }
+                }
+            }
+        }
+
+        @include it('should not register the markers for an unknown design system') {
+            @include t.once-reset($_once-keys...);
+
+            $schema: map.merge(t.$light-material-schema, ('_meta': ('theme': 'custom', 'variant': 'light')));
+
+            @include assert() {
+                @include output($selector: false) {
+                    .scope {
+                        @include t.theme(
+                            $palette: t.$light-material-palette,
+                            $schema: $schema,
+                            $exclude: (palette, elevations, markers, scrollbar)
+                        );
+                    }
+                }
+
+                @include expect($selector: false) {
+                    @include t.once-reset($_once-keys...);
+                    @include t.sizing();
+                    @include _progress-registrations();
+
+                    .scope {
+                        @include _size-steps();
+                    }
+
+                    .scope {
+                        @include t.spacing();
                     }
                 }
             }
@@ -326,6 +434,7 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
 
                     @include t.sizing();
                     @include _progress-registrations();
+                    @include _marker-registrations(material, light);
 
                     @layer themes {
                         .layered {
@@ -380,14 +489,55 @@ $_once-keys: ('igniteui-theming.sizing', 'igniteui-theming.spacing', 'igniteui-t
                 }
 
                 @include contains($selector: false) {
-                    .ig-scrollbar {
-                        @include t.css-vars-from-theme(t.scrollbar-theme(t.$light-indigo-schema));
-
-                        scrollbar-width: var(--sb-width, auto);
-                        scrollbar-color: var(--sb-thumb-bg-color) var(--sb-track-bg-color);
+                    .ig-scrollbar,
+                    :host(.ig-scrollbar) {
+                        @include _scrollbar-rule(t.$light-indigo-schema);
                     }
                 }
             }
+        }
+
+        @include it('should style the .ig-scrollbar class in the configured root selector') {
+            @include t.configure-root-selector('.app, :host(.y)');
+
+            @include assert() {
+                @include output($selector: false) {
+                    @include t.theme(
+                        $palette: t.$light-indigo-palette,
+                        $schema: t.$light-indigo-schema,
+                        $exclude: (core, palette, elevations, markers)
+                    );
+                }
+
+                @include contains($selector: false) {
+                    .app .ig-scrollbar,
+                    .app.ig-scrollbar,
+                    :host(.y) .ig-scrollbar,
+                    :host(.y.ig-scrollbar) {
+                        @include _scrollbar-rule(t.$light-indigo-schema);
+                    }
+                }
+            }
+
+            @include t.configure-root-selector(':root');
+
+            @include assert() {
+                @include output($selector: false) {
+                    @include t.theme(
+                        $palette: t.$light-indigo-palette,
+                        $schema: t.$light-indigo-schema,
+                        $exclude: (core, palette, elevations, markers)
+                    );
+                }
+
+                @include contains($selector: false) {
+                    .ig-scrollbar {
+                        @include _scrollbar-rule(t.$light-indigo-schema);
+                    }
+                }
+            }
+
+            @include t.configure-root-selector(':root, :scope, :host');
         }
 
         @include it('should style the .ig-scrollbar class on and inside a nested theme with its schema') {
