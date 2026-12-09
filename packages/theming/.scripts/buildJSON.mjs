@@ -11,7 +11,7 @@ import report from "./report.mjs";
 const exec = promisify(_exec);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGE_ROOT = path.resolve(__dirname, "..");
-const SASS_JSON_DIR = path.join(PACKAGE_ROOT, "sass", "json");
+const SASS_JSON_DIR = path.join(PACKAGE_ROOT, "generators", "json");
 const DIST_DIR = path.resolve(PACKAGE_ROOT, "dist");
 const DEST_DIR = path.join.bind(null, path.join(DIST_DIR, "json"));
 
