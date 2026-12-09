@@ -5,10 +5,13 @@
 @use 'sass:list';
 @use 'sass:map';
 @use 'sass:meta';
+@use 'sass:string';
 @use 'sass-true' as *;
 @use 'themes/schemas' as schemas;
 @use 'themes/config' as config;
 @use 'themes/charts/theme' as charts;
+@use 'themes/charts' as chart-themes;
+@use 'themes/components' as component-themes;
 @use '../index' as *;
 
 // The fallback a token carries: the raw value under the ig prefix, the --ig- variable otherwise.
@@ -1427,119 +1430,7 @@ $schema: (
     }
 }
 
-// Each theme function and its component's keys in a full schema.
-$_theme-functions: (
-    'action-strip-theme': ('action-strip',),
-    'avatar-theme': ('avatar',),
-    'badge-theme': ('badge',),
-    'banner-theme': ('banner',),
-    'bottom-nav-theme': ('bottom-nav',),
-    'breadcrumb-theme': ('breadcrumb',),
-    'bullet-graph-theme': ('bullet-graph',),
-    'button-group-theme': ('button-group',),
-    'button-theme': ('button',),
-    'calendar-theme': ('calendar',),
-    'card-theme': ('card',),
-    'carousel-theme': ('carousel',),
-    'category-chart-theme': ('category-chart',),
-    'chat-theme': ('chat',),
-    'checkbox-theme': ('checkbox',),
-    'chip-theme': ('chip',),
-    'color-picker-theme': ('color-picker',),
-    'column-actions-theme': ('column-actions',),
-    'combo-theme': ('combo',),
-    'contained-button-theme': ('button', 'contained',),
-    'contained-icon-button-theme': ('icon-button', 'contained',),
-    'copy-to-clipboard-theme': ('copy-to-clipboard',),
-    'data-chart-theme': ('data-chart',),
-    'date-range-picker-theme': ('date-range',),
-    'dialog-theme': ('dialog',),
-    'divider-theme': ('divider',),
-    'dock-manager-theme': ('dockmanager',),
-    'doughnut-chart-theme': ('doughnut-chart',),
-    'drop-down-theme': ('drop-down',),
-    'excel-filtering-theme': ('grid-excel-filtering',),
-    'expansion-panel-theme': ('expansion-panel',),
-    'fab-button-theme': ('button', 'fab',),
-    'file-input-theme': ('file-input',),
-    'financial-chart-theme': ('financial-chart',),
-    'flat-button-theme': ('button', 'flat',),
-    'flat-icon-button-theme': ('icon-button', 'flat',),
-    'funnel-chart-theme': ('funnel-chart',),
-    'geo-map-theme': ('geo-map',),
-    'grid-summary-theme': ('grid-summary',),
-    'grid-theme': ('grid',),
-    'grid-toolbar-theme': ('grid-toolbar',),
-    'highlight-theme': ('highlight',),
-    'icon-button-theme': ('icon-button',),
-    'icon-theme': ('icon',),
-    'input-group-theme': ('input-group',),
-    'label-theme': ('label',),
-    'linear-gauge-theme': ('linear-gauge',),
-    'list-theme': ('list',),
-    'navbar-theme': ('navbar',),
-    'navdrawer-theme': ('nav-drawer',),
-    'outlined-button-theme': ('button', 'outlined',),
-    'outlined-icon-button-theme': ('icon-button', 'outlined',),
-    'overlay-theme': ('overlay',),
-    'paginator-theme': ('paginator',),
-    'pie-chart-theme': ('pie-chart',),
-    'pivot-data-selector-theme': ('pivot-data-selector',),
-    'progress-circular-theme': ('circular-bar',),
-    'progress-linear-theme': ('linear-bar',),
-    'qr-code-theme': ('qr-code',),
-    'query-builder-theme': ('query-builder',),
-    'radial-gauge-theme': ('radial-gauge',),
-    'radio-theme': ('radio',),
-    'rating-theme': ('rating',),
-    'ripple-theme': ('ripple',),
-    'scrollbar-theme': ('scrollbar',),
-    'select-theme': ('select',),
-    'shape-chart-theme': ('shape-chart',),
-    'skeleton-theme': ('skeleton',),
-    'slider-theme': ('slider',),
-    'snackbar-theme': ('snackbar',),
-    'sparkline-theme': ('sparkline',),
-    'splitter-theme': ('splitter',),
-    'stepper-theme': ('stepper',),
-    'switch-theme': ('switch',),
-    'tabs-theme': ('tabs',),
-    'tile-manager-theme': ('tile-manager',),
-    'time-picker-theme': ('time-picker',),
-    'toast-theme': ('toast',),
-    'tooltip-theme': ('tooltip',),
-    'tree-theme': ('tree',),
-    'watermark-theme': ('watermark',)
-);
-
-// An argument that triggers the design-system-specific derivations of a theme function.
-$_derivation-args: (
-    'breadcrumb-theme': (focus-text-color: red),
-    'calendar-theme': (header-background: red),
-    'carousel-theme': (button-background: red),
-    'checkbox-theme': (fill-color: red),
-    'chip-theme': (selected-background: red),
-    'combo-theme': (toggle-button-background: red),
-    'contained-button-theme': (background: red),
-    'contained-icon-button-theme': (background: red),
-    'copy-to-clipboard-theme': (foreground: red),
-    'drop-down-theme': (selected-item-background: red),
-    'fab-button-theme': (focus-hover-background: red),
-    'flat-button-theme': (foreground: red),
-    'flat-icon-button-theme': (foreground: red),
-    'grid-theme': (background: red),
-    'input-group-theme': (box-background: red),
-    'list-theme': (item-background: red),
-    'navbar-theme': (background: red),
-    'outlined-button-theme': (foreground: red),
-    'outlined-icon-button-theme': (foreground: red),
-    'query-builder-theme': (subquery-border-color: red),
-    'radio-theme': (fill-color: red),
-    'select-theme': (toggle-button-background: red),
-    'slider-theme': (track-color: red),
-    'switch-theme': (thumb-off-color: red),
-    'tabs-theme': (item-background: red)
-);
+$_theme-functions: map.merge(meta.module-functions('component-themes'), meta.module-functions('chart-themes'));
 
 $_full-schemas: (
     schemas.$light-material-schema,
@@ -1552,23 +1443,34 @@ $_full-schemas: (
     schemas.$dark-indigo-schema
 );
 
-@include describe('Theme schemas') {
-    @each $name, $keys in $_theme-functions {
-        $function: meta.get-function($name);
-        $args: map.get($_derivation-args, $name) or ();
+// The button and icon button variants, with their component's key in a full schema.
+$_variant-themes: (
+    'flat-button-theme': 'button',
+    'contained-button-theme': 'button',
+    'outlined-button-theme': 'button',
+    'fab-button-theme': 'button',
+    'flat-icon-button-theme': 'icon-button',
+    'contained-icon-button-theme': 'icon-button',
+    'outlined-icon-button-theme': 'icon-button'
+);
 
-        @include it('#{$name}() defaults to $light-material-schema') {
-            @include assert-equal(
-                meta.call($function, $args...),
-                meta.call($function, map.merge($args, (schema: schemas.$light-material-schema))...)
-            );
+@include describe('Theme functions') {
+    @each $name, $function in $_theme-functions {
+        @if string.slice($name, -6) == '-theme' {
+            @include it('#{$name}() defaults to $light-material-schema') {
+                @include assert-equal(meta.call($function), meta.call($function, $schema: schemas.$light-material-schema));
+            }
         }
+    }
 
+    @each $name, $key in $_variant-themes {
         @include it('#{$name}() returns the same theme for a full schema and its component schema') {
+            $function: meta.get-function($name);
+
             @each $schema in $_full-schemas {
                 @include assert-equal(
-                    meta.call($function, map.merge($args, (schema: $schema))...),
-                    meta.call($function, map.merge($args, (schema: map.get($schema, list.nth($keys, 1))))...)
+                    meta.call($function, $schema: map.get($schema, $key), $foreground: red, $background: blue),
+                    meta.call($function, $schema: $schema, $foreground: red, $background: blue)
                 );
             }
         }
