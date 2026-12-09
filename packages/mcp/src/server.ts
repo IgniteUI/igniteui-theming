@@ -347,10 +347,12 @@ function registerTools(server: McpServer): void {
       title: "Get Chart Series Colors",
       description: TOOL_DESCRIPTIONS.get_chart_series_colors,
       inputSchema: {
+        platform: getChartSeriesColorsSchema.shape.platform,
         mode: getChartSeriesColorsSchema.shape.mode,
         index: getChartSeriesColorsSchema.shape.index,
         chartType: getChartSeriesColorsSchema.shape.chartType,
         customBrushes: getChartSeriesColorsSchema.shape.customBrushes,
+        output: getChartSeriesColorsSchema.shape.output,
       },
     },
     async (params) => {
