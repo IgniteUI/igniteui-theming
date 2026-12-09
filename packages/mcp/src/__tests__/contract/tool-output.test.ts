@@ -38,6 +38,7 @@ import {
   setSizeSchema,
   setSpacingInputSchema,
 } from "../../tools/index.js";
+import { COMPONENT_THEME_HELPERS } from "../../utils/sass.js";
 
 type Platform = "angular" | "webcomponents" | "react" | "blazor" | "generic";
 
@@ -461,6 +462,65 @@ describe("tool output compiles", () => {
         ...scopeArgs(scope),
       });
     });
+  });
+});
+
+// A function a component theme doesn't load passes through to the CSS as text, so nothing fails.
+describe("component theme helpers", () => {
+  it("have every function of the package root, except the component and chart themes", async () => {
+    const modules = [
+      "igniteui-theming/sass/themes/components",
+      "igniteui-theming/sass/themes/charts",
+      ...COMPONENT_THEME_HELPERS,
+    ];
+
+    await compileBlock({
+      lang: "scss",
+      code: `
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:meta';
+@use 'igniteui-theming' as root;
+${modules.map((url, i) => `@use '${url}' as m${i};`).join("\n")}
+
+$available: ();
+@each $module in (${modules.map((_, i) => `'m${i}'`).join(", ")}) {
+  $available: map.merge($available, meta.module-functions($module));
+}
+
+$missing: ();
+@each $name, $_ in meta.module-functions('root') {
+  @if not map.has-key($available, $name) {
+    $missing: list.append($missing, $name, comma);
+  }
+}
+
+@if list.length($missing) > 0 {
+  @error 'Missing: #{$missing}';
+}
+`,
+    });
+  });
+
+  it.each(
+    OUTPUTS,
+  )("resolve in the token values of the CSS output (%s)", async (output) => {
+    const { text } = await callTool("create_component_theme", {
+      platform: "webcomponents",
+      output,
+      component: "card",
+      tokens: {
+        "resting-shadow": "elevation(5)",
+        "border-radius": "border-radius(rem(4px))",
+      },
+    });
+    const [block] = extractBlocks(text);
+    const css = block.lang === "css" ? block.code : await compileBlock(block);
+
+    expect(css).toContain(
+      "--ig-card-resting-elevation: var(--ig-elevation-5);",
+    );
+    expect(css).not.toMatch(/\b(elevation|border-radius|rem)\(/);
   });
 });
 

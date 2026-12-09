@@ -229,31 +229,33 @@ export function generatePresetImports(options: {
 // COMPONENT THEME CODE GENERATION
 // ============================================================================
 
-/** The igniteui-theming module with `tokens()`. */
-const THEME_MIXINS_MODULE = "igniteui-theming/sass/themes/mixins";
-
-/** The igniteui-theming functions token values can use, such as `color()` and `rem()`. */
-const TOKEN_FUNCTION_MODULES = [
+/**
+ * The igniteui-theming modules every component theme loads: `tokens()` and the functions token
+ * values can use, such as `color()`, `elevation()` and `rem()`. That's everything the package
+ * root has, except the component and chart themes.
+ */
+export const COMPONENT_THEME_HELPERS = [
+  "igniteui-theming/sass/themes/mixins",
+  "igniteui-theming/sass/themes/functions",
+  "igniteui-theming/sass/themes/config",
+  "igniteui-theming/sass/bem",
   "igniteui-theming/sass/color",
+  "igniteui-theming/sass/elevations",
   "igniteui-theming/sass/typography",
   "igniteui-theming/sass/utils",
 ];
 
 /**
- * The `@use` rules of a component theme built on igniteui-theming: `tokens()`, the functions
- * token values can use, the theme function and the component's schemas, instead of the whole
- * package.
+ * The `@use` rules of a component theme built on igniteui-theming: the helpers, the theme
+ * function and the component's schemas, instead of the whole package.
  */
 export function componentThemeUses(
   theme: ComponentTheme,
   variant: ThemeVariant,
 ): string[] {
-  return [
-    THEME_MIXINS_MODULE,
-    ...TOKEN_FUNCTION_MODULES,
-    theme.module,
-    theme.schema[variant],
-  ].map((url) => `@use '${url}' as *;`);
+  return [...COMPONENT_THEME_HELPERS, theme.module, theme.schema[variant]].map(
+    (url) => `@use '${url}' as *;`,
+  );
 }
 
 /**
