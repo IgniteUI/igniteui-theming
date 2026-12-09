@@ -32,9 +32,9 @@ const results = [];
 try {
   for await (const file of glob("sass/**/*.scss", { cwd: PACKAGE_ROOT })) {
     const module = toModule(file);
-    const { css, loadedUrls } = await compiler.compileStringAsync(
+    const { css, loadedUrls, sourceMap } = await compiler.compileStringAsync(
       `@use '${module}' as m;`,
-      { loadPaths: [PACKAGE_ROOT], quietDeps: true },
+      { loadPaths: [PACKAGE_ROOT], quietDeps: true, sourceMap: true },
     );
 
     results.push({
@@ -42,6 +42,9 @@ try {
       module,
       emits: css.trim() !== "",
       loaded: loadedUrls.map((url) => fileURLToPath(url)),
+      sources: sourceMap.sources
+        .filter((url) => url.startsWith("file:"))
+        .map((url) => fileURLToPath(url)),
     });
   }
 } finally {
@@ -49,17 +52,23 @@ try {
 }
 
 const errors = [];
+const byFile = new Map(results.map((result) => [result.file, result]));
 const emitting = new Set();
 
-// From the fewest loaded files up, so CSS is reported where it's emitted, not in every module that loads it.
-for (const { file, module, emits, loaded } of results.sort(
-  (a, b) => a.loaded.length - b.loaded.length,
-)) {
-  if (emits && !loaded.some((url) => emitting.has(url))) {
-    emitting.add(file);
-    errors.push(`${module} emits CSS when it's used.`);
+// CSS is blamed on the file that wrote it when that file emits on its own, and otherwise on the module that included it.
+for (const { file, emits, sources } of results) {
+  if (emits) {
+    for (const source of sources.length ? sources : [file]) {
+      emitting.add(byFile.get(source)?.emits ? source : file);
+    }
   }
+}
 
+for (const file of emitting) {
+  errors.push(`${byFile.get(file).module} emits CSS when it's used.`);
+}
+
+for (const { file, module, loaded } of results) {
   if (
     loaded.length > MAX_FILES &&
     path.basename(file) !== "_index.scss" &&
