@@ -235,6 +235,7 @@ export function generatePresetImports(options: {
  * root has, except the component and chart themes.
  */
 export const COMPONENT_THEME_HELPERS = [
+  "igniteui-theming/sass/config",
   "igniteui-theming/sass/themes/mixins",
   "igniteui-theming/sass/themes/functions",
   "igniteui-theming/sass/themes/config",

@@ -467,7 +467,7 @@ describe("tool output compiles", () => {
 
 // A function a component theme doesn't load passes through to the CSS as text, so nothing fails.
 describe("component theme helpers", () => {
-  it("have every function of the package root, except the component and chart themes", async () => {
+  it("have every function and variable of the package root, except the component and chart themes", async () => {
     const modules = [
       "igniteui-theming/sass/themes/components",
       "igniteui-theming/sass/themes/charts",
@@ -483,15 +483,22 @@ describe("component theme helpers", () => {
 @use 'igniteui-theming' as root;
 ${modules.map((url, i) => `@use '${url}' as m${i};`).join("\n")}
 
-$available: ();
+$functions: ();
+$variables: ();
 @each $module in (${modules.map((_, i) => `'m${i}'`).join(", ")}) {
-  $available: map.merge($available, meta.module-functions($module));
+  $functions: map.merge($functions, meta.module-functions($module));
+  $variables: map.merge($variables, meta.module-variables($module));
 }
 
 $missing: ();
 @each $name, $_ in meta.module-functions('root') {
-  @if not map.has-key($available, $name) {
+  @if not map.has-key($functions, $name) {
     $missing: list.append($missing, $name, comma);
+  }
+}
+@each $name, $_ in meta.module-variables('root') {
+  @if not map.has-key($variables, $name) {
+    $missing: list.append($missing, '$#{$name}', comma);
   }
 }
 
