@@ -1,5 +1,6 @@
 @use 'sass:list';
 @use 'sass:selector';
+@use 'sass:string';
 
 ////
 /// @package theming
@@ -12,12 +13,10 @@ $_once-keys: ();
 
 /// Returns true if the scope where it's called is the root of the document.
 /// @access public
-/// @example scss - Check if the current scope is root
-///   @mixin smart-mixin() {
-///     $scope: if(sass(is-root()): ':root'; else: '&');
-///
-///     #{$scope} {
-///       /* style rules here */
+/// @example scss - Require a selector
+///   @mixin my-mixin() {
+///     @if is-root() {
+///       @error 'Include my-mixin() inside a selector.';
 ///     }
 ///   }
 /// @return {Boolean} Returns a boolean depending on the scope where it's called
@@ -42,34 +41,79 @@ $_once-keys: ();
     @return not(is-root()) and selector.is-superselector(':host', &);
 }
 
-/// The selector of the global rules at the root of the stylesheet.
+/// The root selector of the global rules.
 /// @access private
 $_root-selector: ':root, :scope, :host';
 
-/// Sets the selector of the global rules that `theme()`, `typography()`, `palette()`, `elevations()`
-/// and the global `tokens()` emit at the root of the stylesheet. Inside a selector they use `&`.
-/// The default, `:root, :scope, :host`, applies in the document, inside `@scope` and in a shadow root.
+/// Sets the selector that the global mixins (`theme()`, `typography()`, `palette()`, `elevations()`,
+/// global `tokens()`) use at the root of the stylesheet. Default: `:root, :scope, :host`.
 /// @access public
-/// @param {String} $selector - The selector, such as `:root`.
-/// @example scss - Emit a theme for the document only
+/// @param {String} $selector - The root selector.
+/// @example scss - Target the document root only
 ///   @include configure-root-selector(':root');
 ///   @include theme($palette: $light-material-palette, $schema: $light-material-schema);
-///   // Output:
-///   // :root {
-///   //   --ig-theme: material;
-///   //   ...
-///   // }
 @mixin configure-root-selector($selector) {
     @if $selector {
         $_root-selector: $selector !global;
     }
 }
 
-/// Returns the selector of the global rules: the configured root selector at the root of the stylesheet, `&` inside a selector.
+/// Returns the configured root selector at the root of the stylesheet, `&` otherwise.
 /// @access private
 /// @return {String} The selector.
 @function global-scope() {
     @return if(sass(is-root()): $_root-selector; else: '&');
+}
+
+/// Returns the argument of a `:host(...)` selector, combined with `$class` if passed.
+/// @access private
+/// @param {String} $selector - A complex selector.
+/// @param {String} $class [null] - A class selector to add to the argument, such as `.ig-scrollbar`.
+/// @return {String | Null} The argument, `$class` or `''` for a bare `:host`, null for other selectors.
+@function host-argument($selector, $class: null) {
+    $selector: '#{$selector}';
+    $argument: null;
+
+    @if $selector == ':host' {
+        $argument: '';
+    } @else if string.index($selector, ':host(') == 1 and string.slice($selector, -1) == ')' {
+        $argument: _host-parentheses($selector);
+    }
+
+    @if not $argument or not $class {
+        @return $argument;
+    }
+
+    @if $argument == '' {
+        @return $class;
+    }
+
+    @return selector.unify($argument, $class);
+}
+
+/// Returns the content of the `:host(...)` parentheses when they close at the end of the selector.
+/// @access private
+/// @param {String} $selector - A selector that starts with `:host(` and ends with `)`.
+/// @return {String | Null} The content, or null when the selector continues after `:host(...)`.
+@function _host-parentheses($selector) {
+    $length: string.length($selector);
+    $depth: 0;
+
+    @for $i from 6 through $length {
+        $char: string.slice($selector, $i, $i);
+
+        @if $char == '(' {
+            $depth: $depth + 1;
+        } @else if $char == ')' {
+            $depth: $depth - 1;
+
+            @if $depth == 0 and $i < $length {
+                @return null;
+            }
+        }
+    }
+
+    @return string.slice($selector, 7, -2);
 }
 
 /// Emits its content once per compilation for each key, at the root of the document.

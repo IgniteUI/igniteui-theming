@@ -23,7 +23,7 @@ import {
   type Platform,
   type ScaleSpec,
   type ScalesInput,
-  type ShadeGenerator,
+  type ShadeOptions,
   SURFACE_ROLES,
   type SurfaceDefinition,
   type ThemeVariant,
@@ -224,7 +224,7 @@ export function generatePresetImports(options: {
 /**
  * Options for generating a palette function call.
  */
-export interface PaletteCodeOptions {
+export interface PaletteCodeOptions extends ShadeOptions {
   /** Primary brand color */
   primary: string;
   /** Secondary/accent color (required by Sass palette function) */
@@ -319,6 +319,8 @@ export function generatePaletteCode(
   if (options.success) paletteArgs.push(`$success: ${options.success}`);
   if (options.warn) paletteArgs.push(`$warn: ${options.warn}`);
   if (options.error) paletteArgs.push(`$error: ${options.error}`);
+
+  appendShadeArgs(paletteArgs, options);
 
   const paletteDefinition = [
     `${varName}: palette(`,
@@ -425,10 +427,7 @@ function scalesToSass(scales: ScalesInput): string {
 /**
  * Appends the optional `$generator` and `$scales` arguments to a palette() call.
  */
-export function appendShadeArgs(
-  args: string[],
-  input: { generator?: ShadeGenerator; scales?: ScalesInput },
-): void {
+export function appendShadeArgs(args: string[], input: ShadeOptions): void {
   if (input.generator) args.push(`$generator: '${input.generator}'`);
   if (input.scales) args.push(`$scales: ${scalesToSass(input.scales)}`);
 }
@@ -446,7 +445,7 @@ export const GLOBAL_THEME_MODULE = "igniteui-theming/sass/themes/global-theme";
 /**
  * Options for a global theme built on the igniteui-theming theme entry point.
  */
-export interface ThemeSassOptions {
+export interface ThemeSassOptions extends ShadeOptions {
   designSystem: DesignSystem;
   variant: ThemeVariant;
   /** The Ignite UI product, or `generic` for igniteui-theming on its own. */
@@ -457,13 +456,11 @@ export interface ThemeSassOptions {
   surfaceColor?: string;
   /** Variable name for a custom palette, without the `$`. */
   paletteName?: string;
-  generator?: ShadeGenerator;
-  scales?: ScalesInput;
   /** A font family in place of the design system's typeface. */
   fontFamily?: string;
   includeTypography?: boolean;
   includeElevations?: boolean;
-  /** A selector for a theme island. Without it, the theme applies to the root selector of the themes. */
+  /** Theme island selector. Omit for the root selector. */
   scope?: string;
 }
 
