@@ -2,6 +2,7 @@
  * Tests for chart-colors.ts knowledge base
  */
 
+import * as sass from "sass-embedded";
 import { describe, expect, it } from "vitest";
 import {
   CHART_BRUSHES_COLOR_BLIND,
@@ -13,6 +14,7 @@ import {
   getChartBrushPalette,
   getChartTypeColorTokens,
 } from "../../knowledge/chart-colors.js";
+import { themingImporter } from "../../utils/theming-resolve.js";
 
 describe("Chart Colors Knowledge Base", () => {
   describe("brush palettes", () => {
@@ -142,6 +144,37 @@ describe("Chart Colors Knowledge Base", () => {
         );
         expect(names.sort()).toEqual(["range-brushes", "range-outlines"]);
       }
+    });
+  });
+
+  describe.concurrent("series tokens match the chart schemas", () => {
+    const SCHEMAS: Record<string, [file: string, name: string]> = {
+      "linear-gauge": ["gauge", "linear-gauge"],
+      "radial-gauge": ["gauge", "radial-gauge"],
+      "bullet-graph": ["graph", "graph"],
+    };
+
+    it.each(CHART_TYPES)("%s", async (chartType) => {
+      const [file, name] = SCHEMAS[chartType] ?? [chartType, chartType];
+      const { css } = await sass.compileStringAsync(
+        `@use 'sass:list';
+        @use 'sass:string';
+        @use 'igniteui-theming/sass/themes/schemas/charts/light/${file}' as s;
+        $keys: ();
+        @each $key, $value in s.$material-${name} {
+          @if $value == series and not string.index($key, 'thickness') {
+            $keys: list.append($keys, $key, comma);
+          }
+        }
+        a { keys: $keys; }`,
+        { importers: [themingImporter], style: "compressed" },
+      );
+      const schema = css.match(/keys:([^;}]*)/)?.[1].split(",") ?? [];
+      const series = CHART_TYPE_COLOR_TOKENS[chartType].colorTokens
+        .filter((t) => t.defaultSource === "series")
+        .map((t) => t.name);
+
+      expect(series.sort()).toEqual(schema.sort());
     });
   });
 
