@@ -192,7 +192,8 @@ function cartesian<T extends Record<string, readonly unknown[]>>(
   ) as { [K in keyof T]: T[K][number] }[];
 }
 
-describe("tool output compiles", () => {
+// The cases share one compiler, which compiles them in parallel.
+describe.concurrent("tool output compiles", () => {
   describe("create_theme", () => {
     const cases = cartesian({
       platform: PLATFORMS,
