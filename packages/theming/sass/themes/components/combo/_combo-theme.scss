@@ -23,7 +23,7 @@
 ///
 /// Toggle button colors cascade from toggle-button-background through focus and disabled states.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-combo] - The schema used as basis for styling the component.
 /// @param {Color} $search-separator-border-color [null] - The combo search box separator color.
 /// @param {Color} $empty-list-placeholder-color [null] - The combo placeholder text color. Auto-derived from empty-list-background.
 /// @param {Color} $empty-list-background [null] - The combo list background color. PRIMARY - derives empty-list-placeholder-color.
@@ -46,7 +46,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-combo-theme);
 @function combo-theme(
-    $schema: light-material-component-schema('combo', $material-combo),
+    $schema: $material-combo,
     $search-separator-border-color: null,
     $empty-list-placeholder-color: null,
     $empty-list-background: null,
@@ -70,15 +70,7 @@
         #{config.element-prefix() + '-' + 'simple-combo'},
         '.igx-drop-down__list'
     );
-    $combo-schema: ();
-
-    @if map.has-key($schema, 'combo') {
-        $combo-schema: map.get($schema, 'combo');
-    } @else {
-        $combo-schema: $schema;
-    }
-
-    $theme: digest-schema($combo-schema);
+    $theme: digest-schema(component-schema($schema, 'combo'));
     $variant: map.get($theme, '_meta', 'theme');
 
     @if not($empty-list-placeholder-color) and $empty-list-background {

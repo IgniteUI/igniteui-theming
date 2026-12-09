@@ -21,7 +21,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-highlight] - The schema used as basis for styling the component.
 /// @param {Color} $resting-background [null]- The background color used for the highlight in its resting state. PRIMARY - derives resting-color.
 /// @param {Color} $resting-color [null] - The text color used for the highlight in its resting state. Auto-derived from resting-background.
 /// @param {Color} $active-background [null] - The background color used for the highlight in its active state. PRIMARY - derives active-color.
@@ -31,22 +31,14 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-highlight-theme);
 @function highlight-theme(
-    $schema: light-material-component-schema('highlight', $material-highlight),
+    $schema: $material-highlight,
     $resting-background: null,
     $resting-color: null,
     $active-background: null,
     $active-color: null
 ) {
     $selector: (#{config.element-prefix() + '-' + 'highlight'}, '.igx-highlight');
-    $highlight-schema: ();
-
-    @if map.has-key($schema, 'highlight') {
-        $highlight-schema: map.get($schema, 'highlight');
-    } @else {
-        $highlight-schema: $schema;
-    }
-
-    $theme: digest-schema($highlight-schema);
+    $theme: digest-schema(component-schema($schema, 'highlight'));
 
     @if not($resting-color) and $resting-background {
         $resting-color: adaptive-contrast(var(--resting-background));

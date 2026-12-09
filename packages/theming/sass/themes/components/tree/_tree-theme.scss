@@ -22,7 +22,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-tree] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color used for the tree node. PRIMARY - derives all state colors.
 /// @param {Color} $foreground [null] - The color used for the tree node content. Auto-derived from background.
 /// @param {Color} $icon-color [null] - The color used for the tree node icon.
@@ -44,7 +44,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-tree-theme);
 @function tree-theme(
-    $schema: light-material-component-schema('tree', $material-tree),
+    $schema: $material-tree,
     $background: null,
     $background-selected: null,
     $background-active: null,
@@ -63,15 +63,7 @@
     $size: null
 ) {
     $selector: (#{config.element-prefix() + '-' + 'tree-node'}, #{config.element-prefix() + '-' + 'tree-item'});
-    $tree-schema: ();
-
-    @if map.has-key($schema, 'tree') {
-        $tree-schema: map.get($schema, 'tree');
-    } @else {
-        $tree-schema: $schema;
-    }
-
-    $theme: digest-schema($tree-schema);
+    $theme: digest-schema(component-schema($schema, 'tree'));
 
     @if not($foreground) and $background {
         $foreground: adaptive-contrast(var(--background));

@@ -20,7 +20,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-column-actions] - The schema used as basis for styling the component.
 /// @param {Color} $title-color [null] - The text color used for the title of the list. Auto-derived from foreground.
 /// @param {Color} $background [null] - The background color of the panel. PRIMARY - derives foreground and title-color.
 /// @param {Color} $foreground [null] - The foreground color for content and icons in the panel. Auto-derived from background.
@@ -33,7 +33,7 @@
 ///   @include tokens($column-actions-theme);
 ////
 @function column-actions-theme(
-    $schema: light-material-component-schema('column-actions', $material-column-actions),
+    $schema: $material-column-actions,
 
     $title-color: null,
     $background: null,
@@ -41,15 +41,7 @@
     $accent-color: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'column-actions'};
-    $column-actions-schema: ();
-
-    @if map.has-key($schema, 'column-actions') {
-        $column-actions-schema: map.get($schema, 'column-actions');
-    } @else {
-        $column-actions-schema: $schema;
-    }
-
-    $theme: digest-schema($column-actions-schema);
+    $theme: digest-schema(component-schema($schema, 'column-actions'));
 
     @if not($foreground) and $background {
         $foreground: adaptive-contrast(var(--background));

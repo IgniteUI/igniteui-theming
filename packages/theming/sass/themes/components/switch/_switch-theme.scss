@@ -22,7 +22,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-switch] - The schema used as basis for styling the component.
 /// @param {Color} $thumb-on-color [null] - The color of the thumb when the switch is on. Auto-derived from track-on-color (non-material) or bidirectional with track-on-color (material).
 /// @param {Color} $track-on-color [null] - The color of the track when the switch is on. PRIMARY for ON state.
 /// @param {Color} $track-on-hover-color [null] - The color of the track when the switch is on and hovered. Auto-derived from track-on-color.
@@ -57,7 +57,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-switch-theme);
 @function switch-theme(
-    $schema: light-material-component-schema('switch', $material-switch),
+    $schema: $material-switch,
 
     $thumb-on-color: null,
     $track-on-color: null,
@@ -94,14 +94,7 @@
     $focus-fill-hover-color: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'switch'};
-    $switch-schema: ();
-
-    @if map.has-key($schema, 'switch') {
-        $switch-schema: map.get($schema, 'switch');
-    } @else {
-        $switch-schema: $schema;
-    }
-
+    $switch-schema: component-schema($schema, 'switch');
     $theme: digest-schema($switch-schema);
     $variant: map.get($theme, '_meta', 'theme');
 

@@ -23,7 +23,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-bottom-nav] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color used for the bar. PRIMARY - derives label-color, icon-color.
 /// @param {Color} $label-color [null] - The label color used in idle state. Auto-derived from background. Derives icon-color if not set.
 /// @param {Color} $icon-color [null] - The icon color used in idle state. Auto-derived from label-color if not set.
@@ -38,7 +38,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-bottom-nav-theme);
 @function bottom-nav-theme(
-    $schema: light-material-component-schema('bottom-nav', $material-bottom-nav),
+    $schema: $material-bottom-nav,
     $background: null,
     $icon-color: null,
     $icon-selected-color: null,
@@ -50,14 +50,7 @@
     $shadow: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'bottom-nav'};
-    $bottom-nav-schema: ();
-
-    @if map.has-key($schema, 'bottom-nav') {
-        $bottom-nav-schema: map.get($schema, 'bottom-nav');
-    } @else {
-        $bottom-nav-schema: $schema;
-    }
-
+    $bottom-nav-schema: component-schema($schema, 'bottom-nav');
     $theme: digest-schema($bottom-nav-schema);
 
     @if not($label-color) and not($icon-color) and $background {

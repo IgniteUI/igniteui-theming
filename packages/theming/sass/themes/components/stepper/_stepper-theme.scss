@@ -24,7 +24,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-stepper] - The schema used as basis for styling the component.
 ///
 /// @param {Color} $content-foreground [null] - The foreground of the step content.
 /// @param {Color} $step-background [null] - The background of the step header. PRIMARY - derives all step states.
@@ -99,7 +99,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-stepper-theme);
 @function stepper-theme(
-    $schema: light-material-component-schema('stepper', $material-stepper),
+    $schema: $material-stepper,
 
     $content-foreground: null,
 
@@ -190,15 +190,7 @@
     $border-radius-step-header: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'stepper'};
-    $stepper-schema: ();
-
-    @if map.has-key($schema, 'stepper') {
-        $stepper-schema: map.get($schema, 'stepper');
-    } @else {
-        $stepper-schema: $schema;
-    }
-
-    $theme: digest-schema($stepper-schema);
+    $theme: digest-schema(component-schema($schema, 'stepper'));
 
     // default step
     @if not($step-hover-background) and $step-background {

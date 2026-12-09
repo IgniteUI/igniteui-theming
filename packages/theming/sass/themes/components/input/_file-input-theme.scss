@@ -20,7 +20,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-file-input] - The schema used as basis for styling the component.
 /// @param {Color} $file-names-background [null] - The file names container background color. PRIMARY - derives all file-names foreground colors.
 /// @param {Color} $file-names-background--focused [null] - The file names container background color when focused. Auto-derived from file-names-background.
 /// @param {Color} $file-names-background--filled [null] - The file names container background color when filled. Auto-derived from file-names-background.
@@ -42,7 +42,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-file-input-theme);
 @function file-input-theme(
-    $schema: light-material-component-schema('file-input', $material-file-input),
+    $schema: $material-file-input,
     $file-names-background: null,
     $file-names-background--focused: null,
     $file-names-background--filled: null,
@@ -62,15 +62,7 @@
     $file-selector-button-foreground--disabled: null
 ) {
     $selector: '.igx-file-input';
-    $file-input-schema: ();
-
-    @if map.has-key($schema, 'file-input') {
-        $file-input-schema: map.get($schema, 'file-input');
-    } @else {
-        $file-input-schema: $schema;
-    }
-
-    $theme: digest-schema($file-input-schema);
+    $theme: digest-schema(component-schema($schema, 'file-input'));
 
     @if $file-names-background != transparent {
         @if not($file-names-background--focused) and $file-names-background {

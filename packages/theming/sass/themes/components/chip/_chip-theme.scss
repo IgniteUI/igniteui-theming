@@ -24,7 +24,7 @@
 /// Setting just `$background` will create a complete chip theme with all states properly derived.
 /// Chips with a `variant` (primary, info, success, warning, danger) use the variant colors, which override `$background`, `$text-color` and `$border-color`.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-chip] - The schema used as basis for styling the component.
 /// @param {List} $border-radius [null] - The chip border-radius.
 ///
 /// @param {Color} $background [null] - The default (non-outlined) chip background color.
@@ -90,7 +90,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chip-theme);
 @function chip-theme(
-    $schema: light-material-component-schema('chip', $material-chip),
+    $schema: $material-chip,
     $border-radius: null,
 
     $text-color: null,
@@ -148,14 +148,7 @@
     $size: null
 ) {
     $selector: (#{config.element-prefix() + '-' + 'chip'}, '.igx-chip__ghost');
-    $chip-schema: ();
-
-    @if map.has-key($schema, 'chip') {
-        $chip-schema: map.get($schema, 'chip');
-    } @else {
-        $chip-schema: $schema;
-    }
-
+    $chip-schema: component-schema($schema, 'chip');
     $theme: digest-schema($chip-schema);
     $variant: map.get($theme, '_meta', 'theme');
 

@@ -22,7 +22,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-time-picker] - The schema used as basis for styling the component.
 /// @param {Color} $text-color [null] - The text color of a open time picker. Auto-derived from background-color.
 /// @param {Color} $hover-text-color [null] - The hover text color of a open time picker. Auto-derived from text-color.
 /// @param {Color} $selected-text-color [null] -  The text color of a selected item in time picker. Auto-derived from background-color or active-item-background.
@@ -48,7 +48,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-time-picker-theme);
 @function time-picker-theme(
-    $schema: light-material-component-schema('time-picker', $material-time-picker),
+    $schema: $material-time-picker,
 
     $border-radius: null,
     $active-item-border-radius: null,
@@ -73,14 +73,7 @@
         #{config.element-prefix() + '-' + 'time-picker'},
         #{'.' + config.element-prefix() + '-' + 'time-picker'}
     );
-    $time-picker-schema: ();
-
-    @if map.has-key($schema, 'time-picker') {
-        $time-picker-schema: map.get($schema, 'time-picker');
-    } @else {
-        $time-picker-schema: $schema;
-    }
-
+    $time-picker-schema: component-schema($schema, 'time-picker');
     $theme: digest-schema($time-picker-schema);
 
     @if not($text-color) and $background-color {

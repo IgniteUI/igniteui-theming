@@ -21,7 +21,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-chat] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color of the chat component.
 /// @param {Color} $header-background [null] - The background color of the chat header.
 /// @param {Color} $header-color [null] - The text color of the chat header. Auto-derived from header-background.
@@ -48,7 +48,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chat-theme);
 @function chat-theme(
-    $schema: light-material-component-schema('chat', $material-chat),
+    $schema: $material-chat,
 
     $background: null,
 
@@ -80,15 +80,7 @@
     $code-border: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'chat'};
-    $chat-schema: ();
-
-    @if map.has-key($schema, 'chat') {
-        $chat-schema: map.get($schema, 'chat');
-    } @else {
-        $chat-schema: $schema;
-    }
-
-    $theme: digest-schema($chat-schema);
+    $theme: digest-schema(component-schema($schema, 'chat'));
     $variant: map.get($theme, '_meta', 'theme');
 
     @if not($header-color) and $header-background {

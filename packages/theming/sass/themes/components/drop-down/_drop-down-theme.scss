@@ -22,7 +22,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-drop-down] - The schema used as basis for styling the component.
 /// @param {Color} $background-color [null] - The drop-down background color. PRIMARY - derives item, hover, focus, selected, disabled colors.
 /// @param {Color} $header-text-color [null] - The drop-down header text color. Auto-derived from background-color.
 /// @param {Color} $item-text-color [null] - The drop-down item text color. Auto-derived from background-color.
@@ -53,7 +53,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-dropdown-theme);
 @function drop-down-theme(
-    $schema: light-material-component-schema('drop-down', $material-drop-down),
+    $schema: $material-drop-down,
 
     $border-radius: null,
     $item-border-radius: null,
@@ -91,14 +91,7 @@
     $size: null
 ) {
     $selector: (#{config.element-prefix() + '-' + 'drop-down'}, '.igx-drop-down__list, .igx-grid-toolbar__dd-list');
-    $drop-down-schema: ();
-
-    @if map.has-key($schema, 'drop-down') {
-        $drop-down-schema: map.get($schema, 'drop-down');
-    } @else {
-        $drop-down-schema: $schema;
-    }
-
+    $drop-down-schema: component-schema($schema, 'drop-down');
     $theme: digest-schema($drop-down-schema);
     $variant: map.get($theme, '_meta', 'theme');
 

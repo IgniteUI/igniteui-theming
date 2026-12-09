@@ -21,7 +21,7 @@
 ///
 /// Setting just `$background-color` will create a complete badge theme with proper text/icon contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-badge] - The schema used as basis for styling the component.
 /// @param {Color} $icon-color [null] - The icon color used. Auto-derived from background-color.
 /// @param {Color} $text-color [null] - The text color used. Auto-derived from background-color.
 /// @param {Color} $border-color [null] - The border color used.
@@ -36,7 +36,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-badge-theme);
 @function badge-theme(
-    $schema: light-material-component-schema('badge', $material-badge),
+    $schema: $material-badge,
 
     $icon-color: null,
     $text-color: null,
@@ -50,14 +50,7 @@
     $dot-size: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'badge'};
-    $badge-schema: ();
-
-    @if map.has-key($schema, 'badge') {
-        $badge-schema: map.get($schema, 'badge');
-    } @else {
-        $badge-schema: $schema;
-    }
-
+    $badge-schema: component-schema($schema, 'badge');
     $theme: digest-schema($badge-schema);
 
     @if not($icon-color) and $background-color {

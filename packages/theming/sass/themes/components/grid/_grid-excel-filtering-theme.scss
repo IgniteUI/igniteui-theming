@@ -18,7 +18,7 @@
 /// - `$foreground` — The foreground/text color for the excel filtering area.
 /// - `$accent-color` — The accent color for the excel filtering area and its internal components.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-excel-filtering] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color for the excel filtering area.
 /// @param {Color} $foreground [null] - The foreground/text color for the excel filtering area.
 /// @param {Color} $accent-color [null] - The accent color for the excel filtering and its internal components.
@@ -37,7 +37,7 @@
 ///   $my-excel-filtering-theme: excel-filtering-theme($background: blue, $accent-color: orange);
 ///   @include tokens($my-excel-filtering-theme);
 @function excel-filtering-theme(
-    $schema: light-material-component-schema('grid-excel-filtering', $material-excel-filtering),
+    $schema: $material-excel-filtering,
     $background: null,
     $foreground: null,
     $accent-color: null,
@@ -54,15 +54,7 @@
     $border-color: null
 ) {
     $selector: (#{config.element-prefix() + '-' + 'grid-excel-style-filtering'}, '.igx-excel-filter__secondary');
-    $excel-filtering-schema: ();
-
-    @if map.has-key($schema, 'grid-excel-filtering') {
-        $excel-filtering-schema: map.get($schema, 'grid-excel-filtering');
-    } @else {
-        $excel-filtering-schema: $schema;
-    }
-
-    $theme: digest-schema($excel-filtering-schema);
+    $theme: digest-schema(component-schema($schema, 'grid-excel-filtering'));
 
     @if not($foreground) and $background {
         $foreground: adaptive-contrast(var(--background));

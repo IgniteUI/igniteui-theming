@@ -28,7 +28,7 @@
 ///
 /// Generates a theme map for the icon button component.
 /// @deprecated Use flat-icon-button-theme(), contained-icon-button-theme(), or outlined-icon-button-theme() instead.
-/// @param {Map} $schema [$light-material-schema] - The schema map or icon-button schema to use.
+/// @param {Map} $schema [$material-icon-button] - The schema map or icon-button schema to use.
 /// @param {Color} $background [null] - Background color for the icon button. PRIMARY - derives foreground.
 /// @param {Color} $foreground [null] - Foreground (icon) color. Auto-derived from background.
 /// @param {Color} $shadow-color [null] - Shadow color for the icon button.
@@ -52,7 +52,7 @@
 /// @see {function} contained-icon-button-theme
 /// @see {function} outlined-icon-button-theme
 @function icon-button-theme(
-    $schema: light-material-component-schema('icon-button', $material-icon-button),
+    $schema: $material-icon-button,
 
     $background: null,
     $foreground: null,
@@ -83,20 +83,13 @@
     @warn 'icon-button-theme() is deprecated. Use the variant-specific theme functions instead: flat-icon-button-theme(), contained-icon-button-theme(), outlined-icon-button-theme().';
 
     $selector: #{config.element-prefix() + '-' + 'icon-button'};
-    $icon-button-schema: ();
-
-    @if map.has-key($schema, 'icon-button') {
-        $icon-button-schema: map.get($schema, 'icon-button');
-    } @else {
-        $icon-button-schema: $schema;
-    }
-
+    $icon-button-schema: component-schema($schema, 'icon-button');
     $themes: ();
     $variant: null;
 
     @each $_name, $_schema in $icon-button-schema {
         @if not($variant) {
-            $variant: map.get($schema, '_meta', 'theme');
+            $variant: map.get($_schema, '_meta', 'theme');
         }
 
         @if not($foreground) and $background {

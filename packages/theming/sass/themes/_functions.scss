@@ -12,20 +12,19 @@
 /// @package theming
 ////
 
-/// Returns `$light-material-schema` with only one component, the default schema of the component themes.
-/// A theme that uses it loads only the schema of its component.
+/// Returns a component's schema from a full schema, such as `$light-material-schema`, or from the component's own schema.
 /// @access private
-/// @param {String} $name - The component's key in the schema.
-/// @param {Map} $schema - The component's light Material schema.
-/// @returns {Map} The schema.
-@function light-material-component-schema($name, $schema) {
-    @return (
-        $name: $schema,
-        _meta: (
-            theme: 'material',
-            variant: 'light',
-        )
-    );
+/// @param {Map} $schema - A full schema or a component schema.
+/// @param {String...} $keys - The component's keys in a full schema, such as `'button'` and `'flat'`.
+/// @returns {Map} The component's schema.
+@function component-schema($schema, $keys...) {
+    @each $key in $keys {
+        @if map.has-key($schema, $key) {
+            $schema: map.get($schema, $key);
+        }
+    }
+
+    @return $schema;
 }
 
 /// Digests a theme schema and returns a resolved theme map.

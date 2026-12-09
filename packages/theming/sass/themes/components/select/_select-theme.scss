@@ -21,7 +21,7 @@
 ///
 /// Toggle button colors cascade from toggle-button-background through focus states.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-select] - The schema used as basis for styling the component.
 /// @param {Color} $toggle-button-background [null] - The select toggle button background color. PRIMARY - derives all toggle button colors.
 /// @param {Color} $toggle-button-background-focus [null] - The select toggle button background color when the select is focused. Auto-derived from toggle-button-background (variant-dependent).
 /// @param {Color} $toggle-button-background-disabled [null] - The select toggle button background color when the select is disabled.
@@ -35,7 +35,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-select-theme);
 @function select-theme(
-    $schema: light-material-component-schema('select', $material-select),
+    $schema: $material-select,
     $toggle-button-background: null,
     $toggle-button-background-focus: null,
     $toggle-button-background-disabled: null,
@@ -46,15 +46,7 @@
     $toggle-button-background-focus--border: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'select'};
-    $select-schema: ();
-
-    @if map.has-key($schema, 'select') {
-        $select-schema: map.get($schema, 'select');
-    } @else {
-        $select-schema: $schema;
-    }
-
-    $theme: digest-schema($select-schema);
+    $theme: digest-schema(component-schema($schema, 'select'));
     $variant: map.get($theme, '_meta', 'theme');
 
     @if not($toggle-button-foreground-filled) and $toggle-button-foreground {

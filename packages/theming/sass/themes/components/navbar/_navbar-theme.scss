@@ -21,7 +21,7 @@
 ///
 /// Setting just `$background` will create a complete navbar theme with proper contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-navbar] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The navbar background color. PRIMARY - derives text-color and icon colors.
 /// @param {Color} $text-color [null] - The navbar text color. Auto-derived from background.
 /// @param {Color} $border-color [null] - The navbar border color. Auto-derived from background (indigo).
@@ -34,7 +34,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-navbar-theme);
 @function navbar-theme(
-    $schema: light-material-component-schema('navbar', $material-navbar),
+    $schema: $material-navbar,
     $background: null,
     $border-color: null,
     $text-color: null,
@@ -44,14 +44,7 @@
     $disable-shadow: false
 ) {
     $selector: #{config.element-prefix() + '-' + 'navbar'};
-    $navbar-schema: ();
-
-    @if map.has-key($schema, 'navbar') {
-        $navbar-schema: map.get($schema, 'navbar');
-    } @else {
-        $navbar-schema: $schema;
-    }
-
+    $navbar-schema: component-schema($schema, 'navbar');
     $theme: digest-schema($navbar-schema);
     $variant: map.get($theme, '_meta', 'theme');
 

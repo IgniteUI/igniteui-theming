@@ -15,7 +15,7 @@
 /// @author <a href="https://github.com/didimmova" target="_blank">Dilyana Dimova</a>
 ////
 
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-financial-chart] - The schema used as basis for styling the component.
 /// @param {Map} $target ['angular'] - The target platform to be used when scoping the theme variables.
 /// @param {List} $margin [null] - Sets the margin (top, right, bottom, left) of the chart content.
 /// @param {String} $title-alignment [null] - The horizontal alignment to use for the title.
@@ -82,7 +82,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chart-theme);
 @function financial-chart-theme(
-    $schema: light-material-component-schema('financial-chart', $material-financial-chart),
+    $schema: $material-financial-chart,
     $target: 'angular',
 
     $margin: null,
@@ -143,15 +143,7 @@
 ) {
     $name: 'financial-chart';
     $selector: #{element-prefix()}-#{$name};
-    $chart-schema: ();
-
-    @if map.has-key($schema, $name) {
-        $chart-schema: map.get($schema, $name);
-    } @else {
-        $chart-schema: $schema;
-    }
-
-    $theme: digest-schema($chart-schema);
+    $theme: digest-schema(component-schema($schema, $name));
     $title-margin-default: map.get($theme, 'title-margin');
     $subtitle-margin-default: map.get($theme, 'subtitle-margin');
     $x-axis-label-margin-default: map.get($theme, 'x-axis-label-margin');

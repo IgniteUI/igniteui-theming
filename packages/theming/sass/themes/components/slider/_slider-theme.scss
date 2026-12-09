@@ -23,7 +23,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-slider] - The schema used as basis for styling the component.
 /// @param {Color} $track-color [null] - The color of the track. PRIMARY - derives hover, label, and thumb colors.
 /// @param {Color} $track-step-color [null] - The color of the track steps. Auto-derived from base-track-color.
 /// @param {Number} $track-step-size [null] - The size of the track steps.
@@ -48,7 +48,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-slider-theme);
 @function slider-theme(
-    $schema: light-material-component-schema('slider', $material-slider),
+    $schema: $material-slider,
 
     $track-color: null,
     $track-step-color: null,
@@ -73,15 +73,7 @@
     $tick-color: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'slider'};
-    $slider-schema: ();
-
-    @if map.has-key($schema, 'slider') {
-        $slider-schema: map.get($schema, 'slider');
-    } @else {
-        $slider-schema: $schema;
-    }
-
-    $theme: digest-schema($slider-schema);
+    $theme: digest-schema(component-schema($schema, 'slider'));
     $variant: map.get($theme, '_meta', 'theme');
 
     @if $variant == 'fluent' or $variant == 'indigo' {

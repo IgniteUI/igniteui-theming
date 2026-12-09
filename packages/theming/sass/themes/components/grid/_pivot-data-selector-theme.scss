@@ -18,22 +18,11 @@
 /// NOTE: This component has no automatic token derivation.
 /// All tokens are directly passed to the schema without calculations.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-pivot-data-selector] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color of the pivot data selector.
-@function pivot-data-selector-theme(
-    $schema: light-material-component-schema('pivot-data-selector', $material-pivot-data-selector),
-    $background: null
-) {
+@function pivot-data-selector-theme($schema: $material-pivot-data-selector, $background: null) {
     $selector: '.igx-pivot-data-selector';
-    $pivot-data-selector-schema: ();
-
-    @if map.has-key($schema, 'pivot-data-selector') {
-        $pivot-data-selector-schema: map.get($schema, 'pivot-data-selector');
-    } @else {
-        $pivot-data-selector-schema: $schema;
-    }
-
-    $theme: digest-schema($pivot-data-selector-schema);
+    $theme: digest-schema(component-schema($schema, 'pivot-data-selector'));
 
     @return extend(
         $theme,

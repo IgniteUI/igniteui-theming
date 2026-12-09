@@ -18,7 +18,7 @@
 ///
 /// This theme has no automatic token derivation. All tokens are independent.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-icon] - The schema used as basis for styling the component.
 /// @param {Color} $color [null] - The icon color.
 /// @param {String} $size [null] - The icon size.
 /// @param {Color} $disabled-color [null] - The disabled icon color.
@@ -27,22 +27,14 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-icon-theme);
 @function icon-theme(
-    $schema: light-material-component-schema('icon', $material-icon),
+    $schema: $material-icon,
 
     $color: null,
     $size: null,
     $disabled-color: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'icon'};
-    $icon-schema: ();
-
-    @if map.has-key($schema, 'icon') {
-        $icon-schema: map.get($schema, 'icon');
-    } @else {
-        $icon-schema: $schema;
-    }
-
-    $theme: digest-schema($icon-schema);
+    $theme: digest-schema(component-schema($schema, 'icon'));
 
     @return extend(
         $theme,

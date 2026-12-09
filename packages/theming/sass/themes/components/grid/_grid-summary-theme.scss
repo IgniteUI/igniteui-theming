@@ -22,7 +22,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-grid-summary] - The schema used as basis for styling the component.
 /// @param {Color} $background-color [null] - The summaries background color. PRIMARY - derives label-color, result-color, border-color, pinned-border-color.
 /// @param {Color} $label-color [null] - The summaries label color. PRIMARY - derives label-hover-color. Auto-derived from background-color.
 /// @param {Color} $result-color [null] - The summaries value/result color. Auto-derived from background-color.
@@ -39,7 +39,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-summary-theme);
 @function grid-summary-theme(
-    $schema: light-material-component-schema('grid-summary', $material-grid-summary),
+    $schema: $material-grid-summary,
 
     $background-color: null,
     $label-color: null,
@@ -51,15 +51,7 @@
     $label-hover-color: null
 ) {
     $selector: #{'.' + config.element-prefix() + '-' + 'grid-summary'};
-    $grid-summary-schema: ();
-
-    @if map.has-key($schema, 'grid-summary') {
-        $grid-summary-schema: map.get($schema, 'grid-summary');
-    } @else {
-        $grid-summary-schema: $schema;
-    }
-
-    $theme: digest-schema($grid-summary-schema);
+    $theme: digest-schema(component-schema($schema, 'grid-summary'));
 
     @if not($label-color) and $background-color {
         $label-color: adaptive-contrast(var(--background-color));

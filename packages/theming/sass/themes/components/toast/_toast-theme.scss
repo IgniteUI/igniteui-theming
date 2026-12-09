@@ -21,7 +21,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-toast] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color used for the toast. PRIMARY - derives text-color, border-color.
 /// @param {Color} $text-color [null] - The text-color used for the toast. Auto-derived from background.
 /// @param {Color} $border-color [null] - The border-color used for the toast. Auto-derived from text-color.
@@ -33,7 +33,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-toast-theme);
 @function toast-theme(
-    $schema: light-material-component-schema('toast', $material-toast),
+    $schema: $material-toast,
 
     $border-radius: null,
     $border-color: null,
@@ -42,14 +42,7 @@
     $shadow: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'toast'};
-    $toast-schema: ();
-
-    @if map.has-key($schema, 'toast') {
-        $toast-schema: map.get($schema, 'toast');
-    } @else {
-        $toast-schema: $schema;
-    }
-
+    $toast-schema: component-schema($schema, 'toast');
     $theme: digest-schema($toast-schema);
 
     @if not($text-color) and $background {

@@ -26,7 +26,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-grid-toolbar] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The toolbar background and drop-down background color. PRIMARY - derives title-text-color and dropdown-background.
 /// @param {Color} $foreground [null] - The toolbar title and drop-down item text color. PRIMARY - derives title-text-color and item-text-color.
 /// @param {Color} $accent-color [null] - The accent color used to derive interactive item backgrounds.
@@ -46,7 +46,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-toolbar-theme);
 @function grid-toolbar-theme(
-    $schema: light-material-component-schema('grid-toolbar', $material-grid-toolbar),
+    $schema: $material-grid-toolbar,
 
     $background: null,
     $foreground: null,
@@ -63,15 +63,7 @@
     $border-color: null
 ) {
     $selector: (#{config.element-prefix() + '-' + 'grid-toolbar'}, '.igx-grid-toolbar__dd-list');
-    $grid-toolbar-schema: ();
-
-    @if map.has-key($schema, 'grid-toolbar') {
-        $grid-toolbar-schema: map.get($schema, 'grid-toolbar');
-    } @else {
-        $grid-toolbar-schema: $schema;
-    }
-
-    $theme: digest-schema($grid-toolbar-schema);
+    $theme: digest-schema(component-schema($schema, 'grid-toolbar'));
 
     @if not($foreground) and $background {
         $foreground: adaptive-contrast(var(--background));

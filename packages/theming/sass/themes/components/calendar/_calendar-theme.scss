@@ -22,7 +22,7 @@
 ///
 /// Text and icon colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-calendar] - The schema used as basis for styling the component.
 ///
 /// @param {Number} $size [null] - Size of days, months, and years views.
 /// @param {Number} $inner-size [null] - Inner size for calendar elements.
@@ -160,7 +160,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-calendar-theme);
 @function calendar-theme(
-    $schema: light-material-component-schema('calendar', $material-calendar),
+    $schema: $material-calendar,
 
     $size: null,
     $inner-size: null,
@@ -361,16 +361,8 @@
         '.igx-days-view--standalone',
         '.igx-calendar-view--standalone'
     );
-    $calendar-schema: ();
-
-    @if map.has-key($schema, 'calendar') {
-        $calendar-schema: map.get($schema, 'calendar');
-    } @else {
-        $calendar-schema: $schema;
-    }
-
-    $theme: digest-schema($calendar-schema);
-    $variant: map.get($schema, '_meta', 'theme');
+    $theme: digest-schema(component-schema($schema, 'calendar'));
+    $variant: map.get($theme, '_meta', 'theme');
 
     @if not($date-range-border-radius) and $date-border-radius {
         $date-range-border-radius: $date-border-radius;

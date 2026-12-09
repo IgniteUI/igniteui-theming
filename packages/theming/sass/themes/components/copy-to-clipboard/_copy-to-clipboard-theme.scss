@@ -18,7 +18,7 @@
 /// - `$background` — The background color of the copy button. Primary in the Material theme.
 /// - `$foreground` — The icon color of the copy button. Primary in the Fluent, Bootstrap and Indigo themes.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-copy-to-clipboard] - The schema used as basis for styling the component.
 /// @param {Color} $foreground [null] - Icon color. Auto-derived from background (Material).
 /// @param {Color} $background [null] - Background color.
 /// @param {Color} $border-color [null] - Border color. Auto-derived from foreground. Only used in the Fluent, Bootstrap and Indigo themes.
@@ -49,7 +49,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-copy-to-clipboard-theme);
 @function copy-to-clipboard-theme(
-    $schema: light-material-component-schema('copy-to-clipboard', $material-copy-to-clipboard),
+    $schema: $material-copy-to-clipboard,
 
     $foreground: null,
     $background: null,
@@ -74,15 +74,7 @@
     $error-border-color: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'copy-to-clipboard'};
-    $copy-to-clipboard-schema: ();
-
-    @if map.has-key($schema, 'copy-to-clipboard') {
-        $copy-to-clipboard-schema: map.get($schema, 'copy-to-clipboard');
-    } @else {
-        $copy-to-clipboard-schema: $schema;
-    }
-
-    $theme: digest-schema($copy-to-clipboard-schema);
+    $theme: digest-schema(component-schema($schema, 'copy-to-clipboard'));
     $variant: map.get($theme, '_meta', 'theme');
 
     // Material derives like the contained icon button (from the background),

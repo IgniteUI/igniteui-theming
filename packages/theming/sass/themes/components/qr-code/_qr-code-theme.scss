@@ -20,7 +20,7 @@
 /// reference in the schema, so they automatically track `$dark-color` - including plain CSS
 /// custom property overrides at runtime - unless a caller sets a corner color explicitly.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-qr-code] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color of the QR code. PRIMARY.
 /// @param {Color} $dark-color [null] - The color used for the dark (data) modules of the QR code. PRIMARY - falls back for corner-square-color, corner-dot-color.
 /// @param {Color} $corner-square-color [null] - The fill color for the outer corner (finder-pattern) squares. Falls back to dark-color.
@@ -31,22 +31,14 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-qr-code-theme);
 @function qr-code-theme(
-    $schema: light-material-component-schema('qr-code', $material-qr-code),
+    $schema: $material-qr-code,
     $background: null,
     $dark-color: null,
     $corner-square-color: null,
     $corner-dot-color: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'qr-code'};
-    $qr-code-schema: ();
-
-    @if map.has-key($schema, 'qr-code') {
-        $qr-code-schema: map.get($schema, 'qr-code');
-    } @else {
-        $qr-code-schema: $schema;
-    }
-
-    $theme: digest-schema($qr-code-schema);
+    $theme: digest-schema(component-schema($schema, 'qr-code'));
 
     @return extend(
         $theme,

@@ -21,7 +21,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-expansion-panel] - The schema used as basis for styling the component.
 /// @param {Color} $header-background [null] - The panel header background color. PRIMARY - derives header colors, focus, disabled.
 /// @param {Color} $header-focus-background [null] - The panel header focus background color. Auto-derived from header-background.
 /// @param {Color} $header-title-color [null] - The panel header title text color. Auto-derived from header-background.
@@ -38,7 +38,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-expansion-panel-theme);
 @function expansion-panel-theme(
-    $schema: light-material-component-schema('expansion-panel', $material-expansion-panel),
+    $schema: $material-expansion-panel,
 
     $border-radius: null,
     $header-background: null,
@@ -53,15 +53,7 @@
     $expanded-margin: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'expansion-panel'};
-    $expansion-panel-schema: ();
-
-    @if map.has-key($schema, 'expansion-panel') {
-        $expansion-panel-schema: map.get($schema, 'expansion-panel');
-    } @else {
-        $expansion-panel-schema: $schema;
-    }
-
-    $theme: digest-schema($expansion-panel-schema);
+    $theme: digest-schema(component-schema($schema, 'expansion-panel'));
 
     @if not($header-title-color) and $header-background {
         $header-title-color: adaptive-contrast(var(--header-background));

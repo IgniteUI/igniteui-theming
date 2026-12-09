@@ -23,7 +23,7 @@ $_sb-size-warned: false;
 /// This theme has no automatic token derivation. All tokens are independent.
 /// Configure thumb, track, and corner elements separately.
 ///
-/// @param {Color} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Color} $schema [$material-scrollbar] - The schema used as basis for styling the component.
 /// @param {String | Number} $sb-size [null] - Deprecated. The size of the scrollbar. `scrollbar-width` takes no length, so nothing applies it. Use `$sb-width`.
 /// @param {String | Number} $sb-thumb-min-height [null] - The min-height of the thumb.
 /// @param {Color} $sb-thumb-bg-color [null] - The background color of the thumb.
@@ -46,7 +46,7 @@ $_sb-size-warned: false;
 /// @example scss - Use thin scrollbars
 ///   $my-scrollbar-theme: scrollbar-theme($sb-width: thin);
 @function scrollbar-theme(
-    $schema: light-material-component-schema('scrollbar', $material-scrollbar),
+    $schema: $material-scrollbar,
     $sb-size: null,
 
     $sb-thumb-min-height: null,
@@ -77,15 +77,7 @@ $_sb-size-warned: false;
     }
 
     $selector: '.ig-scrollbar';
-    $scrollbar-schema: ();
-
-    @if map.has-key($schema, 'scrollbar') {
-        $scrollbar-schema: map.get($schema, 'scrollbar');
-    } @else {
-        $scrollbar-schema: $schema;
-    }
-
-    $theme: digest-schema($scrollbar-schema);
+    $theme: digest-schema(component-schema($schema, 'scrollbar'));
 
     @if not($sb-thumb-bg-color-hover) and $sb-thumb-bg-color {
         $sb-thumb-bg-color-hover: var(--sb-thumb-bg-color);

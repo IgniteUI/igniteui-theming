@@ -20,7 +20,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-watermark] - The schema used as basis for styling the component.
 /// @param {Color} $base-color [null] - The base color for all elements of the watermark.
 /// @param {Color} $image-color [null] - The color used for the stamp image.
 /// @param {Number} $image-opacity [null] - The opacity of the stamp image.
@@ -31,7 +31,7 @@
 ///
 /// @example scss - Change the watermark link background
 @function watermark-theme(
-    $schema: light-material-component-schema('watermark', $material-watermark),
+    $schema: $material-watermark,
     $base-color: null,
     $image-color: null,
     $image-opacity: null,
@@ -41,15 +41,7 @@
     $border-radius: null
 ) {
     $selector: 'igc-trial-watermark';
-    $watermark-schema: ();
-
-    @if map.has-key($schema, 'watermark') {
-        $watermark-schema: map.get($schema, 'watermark');
-    } @else {
-        $watermark-schema: $schema;
-    }
-
-    $theme: digest-schema($watermark-schema);
+    $theme: digest-schema(component-schema($schema, 'watermark'));
 
     @if not($color) and $link-background {
         $color: adaptive-contrast($link-background);

@@ -20,7 +20,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-banner] - The schema used as basis for styling the component.
 /// @param {Color} $banner-background [null] - The color used for the banner background. PRIMARY - derives message and illustration colors.
 /// @param {Color} $banner-message-color [null] - The color used for the banner label. Auto-derived from banner-background.
 /// @param {Color} $banner-border-color [null] - The color used for the banner border.
@@ -33,7 +33,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-banner-theme);
 @function banner-theme(
-    $schema: light-material-component-schema('banner', $material-banner),
+    $schema: $material-banner,
     $banner-background: null,
     $banner-message-color: null,
     $banner-border-color: null,
@@ -41,15 +41,7 @@
     $border-radius: null
 ) {
     $selector: (#{config.element-prefix() + '-' + 'banner'}, #{'.' + config.element-prefix() + '-' + 'banner'});
-    $banner-schema: ();
-
-    @if map.has-key($schema, 'banner') {
-        $banner-schema: map.get($schema, 'banner');
-    } @else {
-        $banner-schema: $schema;
-    }
-
-    $theme: digest-schema($banner-schema);
+    $theme: digest-schema(component-schema($schema, 'banner'));
 
     @if not($banner-message-color) and $banner-background {
         $banner-message-color: adaptive-contrast(var(--banner-background));

@@ -17,7 +17,7 @@
 /// PRIMARY TOKENS:
 /// - `$shape-color` — The fill color of the skeleton shapes.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-skeleton] - The schema used as basis for styling the component.
 /// @param {Color} $shape-color [null] - The fill color of the skeleton shapes.
 /// @param {Number} $border-radius [null] - The border radius of the shapes whose source element has no radius of its own.
 ///
@@ -25,21 +25,9 @@
 ///   $my-skeleton-theme: skeleton-theme($shape-color: orange);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-skeleton-theme);
-@function skeleton-theme(
-    $schema: light-material-component-schema('skeleton', $material-skeleton),
-    $shape-color: null,
-    $border-radius: null
-) {
+@function skeleton-theme($schema: $material-skeleton, $shape-color: null, $border-radius: null) {
     $selector: #{config.element-prefix() + '-' + 'skeleton'};
-    $skeleton-schema: ();
-
-    @if map.has-key($schema, 'skeleton') {
-        $skeleton-schema: map.get($schema, 'skeleton');
-    } @else {
-        $skeleton-schema: $schema;
-    }
-
-    $theme: digest-schema($skeleton-schema);
+    $theme: digest-schema(component-schema($schema, 'skeleton'));
 
     @return extend(
         $theme,

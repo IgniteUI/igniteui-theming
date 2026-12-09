@@ -23,7 +23,7 @@
 ///
 /// Setting just `$fill-color` will theme all checked states consistently.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-radio] - The schema used as basis for styling the component.
 ///
 /// @param {Color} $label-color [null]- The text color used for the label text.
 /// @param {Color} $label-color-hover [null]- The text color used for the label text on hover. Auto-derived from label-color.
@@ -50,7 +50,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-radio-theme);
 @function radio-theme(
-    $schema: light-material-component-schema('radio', $material-radio),
+    $schema: $material-radio,
 
     $label-color: null,
     $label-color-hover: null,
@@ -71,15 +71,7 @@
     $focus-outline-color-error: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'radio'};
-    $radio-schema: ();
-
-    @if map.has-key($schema, 'radio') {
-        $radio-schema: map.get($schema, 'radio');
-    } @else {
-        $radio-schema: $schema;
-    }
-
-    $theme: digest-schema($radio-schema);
+    $theme: digest-schema(component-schema($schema, 'radio'));
     $variant: map.get($theme, '_meta', 'theme');
 
     @if not($hover-color) and $empty-color {

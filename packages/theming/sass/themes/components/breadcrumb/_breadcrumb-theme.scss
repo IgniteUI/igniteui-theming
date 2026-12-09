@@ -18,7 +18,7 @@
 /// PRIMARY TOKENS:
 /// - `$text-color` — The text color of the breadcrumb.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-breadcrumb] - The schema used as basis for styling the component.
 /// @param {Color} $text-color [null] - The text color of the breadcrumb.
 /// @param {Color} $icon-color [null] - The color of the breadcrumb icon. Auto-derived from text-color.
 /// @param {Color} $current-text-color [null] - The text color of the currently selected breadcrumb item.
@@ -50,7 +50,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-breadcrumb-theme);
 @function breadcrumb-theme(
-    $schema: light-material-component-schema('breadcrumb', $material-breadcrumb),
+    $schema: $material-breadcrumb,
 
     $text-color: null,
     $icon-color: null,
@@ -75,15 +75,7 @@
     $separator-color: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'breadcrumb'};
-    $breadcrumb-schema: ();
-
-    @if map.has-key($schema, 'breadcrumb') {
-        $breadcrumb-schema: map.get($schema, 'breadcrumb');
-    } @else {
-        $breadcrumb-schema: $schema;
-    }
-
-    $theme: digest-schema($breadcrumb-schema);
+    $theme: digest-schema(component-schema($schema, 'breadcrumb'));
     $variant: map.get($theme, '_meta', 'theme');
 
     @if not($icon-color) and $text-color {

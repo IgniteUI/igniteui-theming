@@ -19,7 +19,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-tile-manager] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color of the tile manager component.
 /// @param {Color} $tile-background [null] - The background color of the tile component. PRIMARY - derives header/content backgrounds and text colors.
 /// @param {Color} $title-color [null] - The title color of the tile component. Auto-derived from header-background.
@@ -41,7 +41,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-tile-manager-theme);
 @function tile-manager-theme(
-    $schema: light-material-component-schema('tile-manager', $material-tile-manager),
+    $schema: $material-tile-manager,
 
     $background: null,
     $tile-background: null,
@@ -60,14 +60,7 @@
     $drag-shadow: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'tile-manager'};
-    $tile-manager-schema: ();
-
-    @if map.has-key($schema, 'tile-manager') {
-        $tile-manager-schema: map.get($schema, 'tile-manager');
-    } @else {
-        $tile-manager-schema: $schema;
-    }
-
+    $tile-manager-schema: component-schema($schema, 'tile-manager');
     $theme: digest-schema($tile-manager-schema);
 
     @if not($header-background) and $tile-background {

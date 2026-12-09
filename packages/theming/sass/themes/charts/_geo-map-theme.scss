@@ -15,7 +15,7 @@
 /// @author <a href="https://github.com/didimmova" target="_blank">Dilyana Dimova</a>
 ////
 
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-geo-map] - The schema used as basis for styling the component.
 /// @param {String} $plot-area-background [null]- Gets or sets the brush used as the background for the current Map object's plot area.
 /// @requires {function} extend
 ///
@@ -23,22 +23,10 @@
 ///   $my-map-theme: geo-map-theme($width: 550px);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-map-theme);
-@function geo-map-theme(
-    $schema: light-material-component-schema('geo-map', $material-geo-map),
-    $target: 'angular',
-    $plot-area-background: null
-) {
+@function geo-map-theme($schema: $material-geo-map, $target: 'angular', $plot-area-background: null) {
     $name: 'geo-map';
     $selector: #{element-prefix()}-#{$name};
-    $chart-schema: ();
-
-    @if map.has-key($schema, $name) {
-        $chart-schema: map.get($schema, $name);
-    } @else {
-        $chart-schema: $schema;
-    }
-
-    $theme: digest-schema($chart-schema);
+    $theme: digest-schema(component-schema($schema, $name));
 
     @return extend(
         $theme,

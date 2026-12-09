@@ -16,7 +16,7 @@
 /// @author <a href="https://github.com/SisIvanova" target="_blank">Silvia Ivanova</a>
 ////
 
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-linear-gauge] - The schema used as basis for styling the component.
 /// @param {Color} $backing-brush [null] - Sets the color to use to fill the backing of the linear gauge.
 /// @param {Color} $backing-outline [null] - Sets the color to use for the outline of the backing.
 /// @param {Number} $backing-stroke-thickness [null] - Sets the stroke thickness of the backing outline.
@@ -43,22 +43,10 @@
 ///   $custom-gauge-theme: linear-gauge-theme($brushes: (red, green, blue));
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($custom-gauge-theme);
-@function linear-gauge-theme(
-    $schema: light-material-component-schema('linear-gauge', $material-linear-gauge),
-    $target: 'angular',
-    $rest...
-) {
+@function linear-gauge-theme($schema: $material-linear-gauge, $target: 'angular', $rest...) {
     $name: 'linear-gauge';
     $selector: #{element-prefix()}-#{$name};
-    $chart-schema: ();
-
-    @if map.has-key($schema, $name) {
-        $chart-schema: map.get($schema, $name);
-    } @else {
-        $chart-schema: $schema;
-    }
-
-    $theme: digest-schema($chart-schema);
+    $theme: digest-schema(component-schema($schema, $name));
 
     @return extend(
         $theme,
@@ -70,7 +58,7 @@
     );
 }
 
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-radial-gauge] - The schema used as basis for styling the component.
 /// @param {Map} $target ['angular'] - The target platform to be used when scoping the theme variables.
 /// @param {Map} $width [null] - The width of the gauge in pixels, string (px) or percentage (%).
 /// @param {Map} $height [null] - The height of the gauge in pixels, string (px) or percentage (%).
@@ -95,21 +83,10 @@
 ///   $custom-gauge-theme: radial-gauge-theme($brushes: (red, green, blue));
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($custom-gauge-theme);
-@function radial-gauge-theme(
-    $schema: light-material-component-schema('radial-gauge', $material-radial-gauge),
-    $target: 'angular',
-    $rest...
-) {
+@function radial-gauge-theme($schema: $material-radial-gauge, $target: 'angular', $rest...) {
     $name: 'radial-gauge';
     $selector: #{element-prefix()}-#{$name};
-    $chart-schema: ();
-
-    @if map.has-key($schema, $name) {
-        $chart-schema: map.get($schema, $name);
-    } @else {
-        $chart-schema: $schema;
-    }
-
+    $chart-schema: component-schema($schema, $name);
     $theme: digest-schema($chart-schema);
 
     @return extend(

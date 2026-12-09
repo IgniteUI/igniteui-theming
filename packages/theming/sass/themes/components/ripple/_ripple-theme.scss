@@ -17,23 +17,15 @@
 ///
 /// This theme has no automatic token derivation. Only one token: color.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-ripple] - The schema used as basis for styling the component.
 /// @param {Color} $color [null] - The color of the ripple.
 /// @example scss - Change the color
 ///   $my-ripple-theme: igx-ripple-theme($color: yellow);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-ripple-theme);
-@function ripple-theme($schema: light-material-component-schema('ripple', $material-ripple), $color: null) {
+@function ripple-theme($schema: $material-ripple, $color: null) {
     $selector: (#{config.element-prefix() + '-' + 'ripple'}, #{'[' + config.element-prefix() + 'Ripple]'});
-    $ripple-schema: ();
-
-    @if map.has-key($schema, 'ripple') {
-        $ripple-schema: map.get($schema, 'ripple');
-    } @else {
-        $ripple-schema: $schema;
-    }
-
-    $theme: digest-schema($ripple-schema);
+    $theme: digest-schema(component-schema($schema, 'ripple'));
 
     @return extend(
         $theme,

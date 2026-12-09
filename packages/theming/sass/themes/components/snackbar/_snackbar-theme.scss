@@ -21,7 +21,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-snackbar] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color used in the snackbar. PRIMARY - derives text-color, button-color.
 /// @param {Color} $text-color [null] - The text color used in the snackbar. Auto-derived from background.
 /// @param {Color} $button-color [null] - The button color used in the snackbar. Auto-derived from background.
@@ -32,7 +32,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-snackbar-theme);
 @function snackbar-theme(
-    $schema: light-material-component-schema('snackbar', $material-snackbar),
+    $schema: $material-snackbar,
 
     $border-radius: null,
     $background: null,
@@ -41,14 +41,7 @@
     $shadow: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'snackbar'};
-    $snackbar-schema: ();
-
-    @if map.has-key($schema, 'snackbar') {
-        $snackbar-schema: map.get($schema, 'snackbar');
-    } @else {
-        $snackbar-schema: $schema;
-    }
-
+    $snackbar-schema: component-schema($schema, 'snackbar');
     $theme: digest-schema($snackbar-schema);
 
     @if not($button-color) and $background {

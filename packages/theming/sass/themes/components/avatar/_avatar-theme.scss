@@ -21,7 +21,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-avatar] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color used of the avatar. PRIMARY - derives color, icon-color.
 /// @param {Color} $color [null] - The text color used of the avatar. Auto-derived from background.
 /// @param {Color} $icon-color [null] - The icon color used of the avatar. Auto-derived from background.
@@ -33,7 +33,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-avatar-theme);
 @function avatar-theme(
-    $schema: light-material-component-schema('avatar', $material-avatar),
+    $schema: $material-avatar,
     $background: null,
     $color: null,
     $icon-color: null,
@@ -41,15 +41,7 @@
     $size: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'avatar'};
-    $avatar-schema: ();
-
-    @if map.has-key($schema, 'avatar') {
-        $avatar-schema: map.get($schema, 'avatar');
-    } @else {
-        $avatar-schema: $schema;
-    }
-
-    $theme: digest-schema($avatar-schema);
+    $theme: digest-schema(component-schema($schema, 'avatar'));
 
     @if not($color) and $background {
         $color: adaptive-contrast(var(--background));
