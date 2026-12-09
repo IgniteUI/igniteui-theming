@@ -8,8 +8,11 @@ import type { FileImporter } from "sass-embedded";
 import * as sass from "sass-embedded";
 import {
   appendShadeArgs,
+  componentSchemaVariable,
+  componentThemeStatements,
+  componentThemeUses,
   generateCustomPaletteCode,
-  generateThemeCompileSass,
+  generateThemeSass,
   quoteFontFamily,
   toVariableName,
 } from "../utils/sass.js";
@@ -242,12 +245,8 @@ export async function generateComponentThemeCss(
   options: ComponentThemeCssOptions,
 ): Promise<CssComponentThemeResult> {
   // Import functions we need (dynamic import to avoid circular dependencies)
-  const {
-    COMPONENT_METADATA,
-    getComponentTheme,
-    getThemingSelector,
-    SCHEMA_PRESETS,
-  } = await import("../knowledge/index.js");
+  const { COMPONENT_METADATA, getComponentTheme, getThemingSelector } =
+    await import("../knowledge/index.js");
 
   // Validate component exists
   const theme = getComponentTheme(options.component);
@@ -256,30 +255,15 @@ export async function generateComponentThemeCss(
     throw new Error(`Unknown component: ${options.component}`);
   }
 
-  const designSystem =
-    options.designSystem ?? defaultDesignSystem(options.platform);
-  const variant = options.variant ?? "light";
-  const themeFn = theme.themeFunctionName;
+  const designSystem = (options.designSystem ??
+    defaultDesignSystem(options.platform)) as DesignSystem;
+  const variant = (options.variant ?? "light") as ThemeVariant;
   // For child components, derive variable name from parent
   const themeComponentName =
     COMPONENT_METADATA[options.component]?.childOf ?? options.component;
   const themeName = options.name
     ? `$${toVariableName(options.name)}`
     : `$custom-${themeComponentName}-theme`;
-
-  // Get the schema variable based on design system and variant
-  const schemaVar =
-    SCHEMA_PRESETS[variant as "light" | "dark"][
-      designSystem as "material" | "indigo" | "bootstrap" | "fluent"
-    ];
-
-  // Build token arguments - schema comes first
-  const tokenArgs: string[] = [`$schema: ${schemaVar}`];
-
-  for (const [tokenName, value] of Object.entries(options.tokens)) {
-    const stringValue = typeof value === "number" ? String(value) : value;
-    tokenArgs.push(`$${tokenName}: ${stringValue}`);
-  }
 
   // Determine selector - use platform-specific theming selector as default
   // For child components, this resolves to the parent's selector
@@ -291,21 +275,19 @@ export async function generateComponentThemeCss(
     options.selector ||
     (defaultSelectors.length > 0 ? defaultSelectors[0] : options.component);
 
-  // Generate Sass code
-  const sassCode = `
-@use 'igniteui-theming/sass/themes' as *;
-@use 'igniteui-theming/sass/themes/schemas' as *;
-
-// Custom ${themeComponentName} theme
-${themeName}: ${themeFn}(
-  ${tokenArgs.join(",\n  ")}
-);
-
-// Apply the theme to ${selector}
-${selector} {
-  @include tokens(${themeName});
-}
-`;
+  // The same statements the Sass output has, on igniteui-theming for every platform
+  const sassCode = [
+    ...componentThemeUses(theme, variant),
+    "",
+    ...componentThemeStatements({
+      themeName,
+      themeFunction: theme.themeFunctionName,
+      schema: componentSchemaVariable(theme, designSystem, variant),
+      tokens: options.tokens,
+      selector,
+      label: themeComponentName,
+    }),
+  ].join("\n");
 
   try {
     const importers = options._importers ?? [themingImporter];
@@ -480,7 +462,7 @@ export async function generateThemeCss(
   const designSystem =
     options.designSystem ?? defaultDesignSystem(options.platform);
   const variant = options.variant ?? "light";
-  const code = generateThemeCompileSass({
+  const { code } = generateThemeSass({
     designSystem,
     variant,
     platform: options.platform,

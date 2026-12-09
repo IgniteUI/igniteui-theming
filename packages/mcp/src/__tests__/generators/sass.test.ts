@@ -340,7 +340,7 @@ describe("generateTheme", () => {
   ] as const;
 
   describe.each(targets)("platform %s", (platform, name) => {
-    it("uses typography() and theme() from the theme entry point", () => {
+    it("uses typography() and theme() without the theme entry point", () => {
       const result = generateTheme({
         platform,
         primaryColor: "#2ab759",
@@ -349,8 +349,9 @@ describe("generateTheme", () => {
       });
 
       expect(result.code).toContain(
-        "@use 'igniteui-theming/sass/themes/theme' as *;",
+        "@use 'igniteui-theming/sass/themes/global-theme' as *;",
       );
+      expect(result.code).not.toContain("sass/themes/theme'");
       expect(result.code).toContain("@include typography(");
       expect(result.code).toContain(
         "@include theme($palette: $custom-dark-palette, $schema: $dark-indigo-schema);",
@@ -475,16 +476,26 @@ describe("generateComponentTheme", () => {
     "webcomponents",
     "react",
     "blazor",
-  ] as const)("imports schemas for %s (not forwarded by igniteui-theming)", (platform) => {
+  ] as const)("imports only the theme function and schema of the component for %s", (platform) => {
     const result = generateComponentTheme({
       platform,
       component: "avatar",
+      designSystem: "fluent",
+      variant: "dark",
       tokens: { background: "#ff0000" },
     });
 
     expect(result.code).toContain(
-      "@use 'igniteui-theming/sass/themes/schemas' as *;",
+      "@use 'igniteui-theming/sass/themes/mixins' as *;",
     );
+    expect(result.code).toContain(
+      "@use 'igniteui-theming/sass/themes/components/avatar/avatar-theme' as *;",
+    );
+    expect(result.code).toContain(
+      "@use 'igniteui-theming/sass/themes/schemas/components/dark/avatar' as *;",
+    );
+    expect(result.code).toContain("$schema: $dark-fluent-avatar");
+    expect(result.code).not.toContain("@use 'igniteui-theming' as *;");
   });
 
   it("does not import schemas for Angular (forwarded by igniteui-angular/theming)", () => {

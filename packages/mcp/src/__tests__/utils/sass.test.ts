@@ -8,13 +8,11 @@ import {
   GLOBAL_THEME_MODULE,
   generateHeader,
   generatePaletteCode,
-  generateThemeCompileSass,
   generateThemeExample,
   generateThemeSass,
   generateUseStatement,
   quoteFontFamily,
   scopeSelector,
-  THEME_ENTRY_POINT,
   toVariableName,
 } from "../../utils/sass.js";
 
@@ -245,7 +243,10 @@ describe("generateThemeSass", () => {
       platform: "webcomponents",
     });
 
-    expect(code).toContain(`@use '${THEME_ENTRY_POINT}' as *;`);
+    expect(code).toContain(`@use '${GLOBAL_THEME_MODULE}' as *;`);
+    expect(code).toContain(
+      "@use 'igniteui-theming/sass/color/presets/dark' as *;",
+    );
     expect(code).toContain(
       "@include typography($font-family: $indigo-typeface, $type-scale: $indigo-type-scale, $allow-exclusion: true);",
     );
@@ -344,44 +345,39 @@ describe("generateThemeExample", () => {
   });
 });
 
-describe("generateThemeCompileSass", () => {
-  it("loads theme() without the entry point and its color presets", () => {
-    const code = generateThemeCompileSass({
+describe("theme modules", () => {
+  it("loads theme() and the palette function for a custom palette, not the theme entry point", () => {
+    const { code } = generateThemeSass({
       designSystem: "material",
       variant: "light",
       primaryColor: "#2ab759",
     });
 
     expect(code).toContain(`@use '${GLOBAL_THEME_MODULE}' as *;`);
-    expect(code).not.toContain(THEME_ENTRY_POINT);
+    expect(code).toContain("@use 'igniteui-theming/sass/color' as *;");
+    expect(code).not.toContain("themes/theme'");
     expect(code).not.toContain("color/presets");
   });
 
-  it("loads the color presets for a preset palette", () => {
-    const code = generateThemeCompileSass({
+  it("loads only the color presets of the variant for a preset palette", () => {
+    const { code } = generateThemeSass({
       designSystem: "material",
       variant: "light",
     });
 
-    expect(code).toContain("@use 'igniteui-theming/sass/color/presets' as *;");
+    expect(code).toContain(
+      "@use 'igniteui-theming/sass/color/presets/light' as *;",
+    );
+    expect(code).not.toContain("@use 'igniteui-theming/sass/color' as *;");
   });
 
-  it("has the statements of the Sass output", () => {
-    const options = {
-      designSystem: "fluent",
-      variant: "dark",
-      platform: "react",
-      primaryColor: "#2ab759",
-    } as const;
-    const statements = (code: string) =>
-      code
-        .split("\n")
-        .filter(
-          (line) => line && !line.startsWith("@use") && !line.startsWith("//"),
-        );
+  it("loads no typography modules without typography", () => {
+    const { code } = generateThemeSass({
+      designSystem: "material",
+      variant: "light",
+      includeTypography: false,
+    });
 
-    expect(statements(generateThemeCompileSass(options))).toEqual(
-      statements(generateThemeSass(options).code),
-    );
+    expect(code).not.toContain("sass/typography");
   });
 });

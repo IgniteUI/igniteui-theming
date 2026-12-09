@@ -17,6 +17,9 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import * as sass from "sass-embedded";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { generateComponentTheme } from "../../generators/sass.js";
+import { hasVariants } from "../../knowledge/component-metadata.js";
+import { COMPONENT_THEMES } from "../../knowledge/component-themes.js";
 import { createServer } from "../../server.js";
 import {
   createComponentThemeSchema,
@@ -440,6 +443,33 @@ describe("tool output compiles", () => {
         ...scopeArgs(scope),
       });
     });
+  });
+});
+
+// The modules and schema variables of a component theme come from the theme data.
+// Components with variants, such as button, are themed through a variant.
+describe.concurrent("every component theme compiles", () => {
+  it.each(
+    Object.keys(COMPONENT_THEMES).filter((name) => !hasVariants(name)),
+  )("%s in every design system and variant", async (component) => {
+    for (const { designSystem, variant } of cartesian({
+      designSystem: DESIGN_SYSTEMS,
+      variant: VARIANTS,
+    })) {
+      const { code } = generateComponentTheme({
+        platform: "webcomponents",
+        component,
+        designSystem,
+        variant,
+        tokens: {},
+      });
+
+      await compileBlock({ lang: "scss", code }).catch((error: Error) => {
+        throw new Error(
+          `${designSystem} ${variant}:\n${code}\n\n${error.message}`,
+        );
+      });
+    }
   });
 });
 

@@ -519,9 +519,10 @@ export const TOOL_DESCRIPTIONS = {
   3. Applies the theme using the theme() mixin, with the elevations of the design system
      (if includeElevations: true)
 
-  For Web Components, React, Blazor and standalone use, typography() and theme() come from the
-  igniteui-theming theme entry point. theme() also declares the spacing, the theme markers and
-  the size and progress properties, and styles the .ig-scrollbar class with the schema's scrollbar.
+  For Web Components, React, Blazor and standalone use, the output loads only the igniteui-theming
+  modules it uses, such as themes/global-theme for theme(). theme() also declares the spacing, the
+  theme markers and the size and progress properties, and styles the .ig-scrollbar class with the
+  schema's scrollbar.
 </workflow>
 
 <important_notes>
@@ -993,12 +994,14 @@ export const TOOL_DESCRIPTIONS = {
     }
   }
 
-  Generates:
+  Generates (it loads only tokens(), the theme function and the component's schemas):
   \`\`\`scss
-  @use 'igniteui-theming' as *;
+  @use 'igniteui-theming/sass/themes/mixins' as *;
+  @use 'igniteui-theming/sass/themes/components/avatar/avatar-theme' as *;
+  @use 'igniteui-theming/sass/themes/schemas/components/dark/avatar' as *;
 
   $custom-avatar-theme: avatar-theme(
-    $schema: $dark-bootstrap-schema,
+    $schema: $dark-bootstrap-avatar,
     $background: #ff5722
   );
 
