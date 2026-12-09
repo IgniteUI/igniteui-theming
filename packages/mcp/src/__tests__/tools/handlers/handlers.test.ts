@@ -7,6 +7,7 @@
  * 3. Handle validation and warnings correctly
  */
 
+import * as sass from "sass-embedded";
 import { describe, expect, it } from "vitest";
 import { handleCreateComponentTheme } from "../../../tools/handlers/component-theme.js";
 import { handleCreateCustomPalette } from "../../../tools/handlers/custom-palette.js";
@@ -23,6 +24,7 @@ import {
   SASS_USE_ASSEMBLY_NOTE,
   SASS_USE_INLINE_COMMENT,
 } from "../../../utils/sass.js";
+import { themingImporter } from "../../../utils/theming-resolve.js";
 
 describe("handleCreatePalette", () => {
   it("returns MCP response format", async () => {
@@ -148,17 +150,28 @@ describe("handleCreatePalette", () => {
       expect(text).toContain("hsl(from var(--ig-primary-500)");
     });
 
-    it("applies scales in CSS output", async () => {
+    it("applies the requested scale in CSS output", async () => {
       const fitted = await handleCreatePalette({ ...colors, output: "css" });
       const scaled = await handleCreatePalette({
         ...colors,
         output: "css",
         scales: "carbon",
       });
+      const { css: carbon } = await sass.compileStringAsync(
+        `@use 'igniteui-theming/sass/color' as *;
+        :root {
+          @include palette(palette(${colors.primary}, ${colors.secondary}, ${colors.surface}, $scales: 'carbon'));
+        }`,
+        { importers: [themingImporter], style: "expanded" },
+      );
 
-      const fittedShade = shade(fitted.content[0].text, "primary-50");
-      expect(fittedShade).toBeDefined();
-      expect(shade(scaled.content[0].text, "primary-50")).not.toBe(fittedShade);
+      for (const name of ["primary-50", "primary-900", "gray-100"]) {
+        const expected = shade(carbon, name);
+
+        expect(expected).toBeDefined();
+        expect(expected).not.toBe(shade(fitted.content[0].text, name));
+        expect(shade(scaled.content[0].text, name)).toBe(expected);
+      }
     });
 
     it("passes generator and scales to palette() in Sass output", async () => {
