@@ -55,11 +55,29 @@ const errors = [];
 const byFile = new Map(results.map((result) => [result.file, result]));
 const emitting = new Set();
 
-// CSS is blamed on the file that wrote it when that file emits on its own, and otherwise on the module that included it.
-for (const { file, emits, sources } of results) {
-  if (emits) {
-    for (const source of sources.length ? sources : [file]) {
-      emitting.add(byFile.get(source)?.emits ? source : file);
+/**
+ * Returns the file to blame for CSS written in `source`: `source` itself when it emits on its own,
+ * and otherwise the smallest emitting module that includes it, such as the one including a mixin.
+ */
+function blame(result, source) {
+  if (byFile.get(source)?.emits) {
+    return source;
+  }
+
+  const includers = result.loaded
+    .map((file) => byFile.get(file))
+    .filter((dep) => dep?.emits && dep.sources.includes(source))
+    .sort((a, b) => a.loaded.length - b.loaded.length);
+
+  return includers[0]?.file ?? result.file;
+}
+
+for (const result of results) {
+  if (result.emits) {
+    for (const source of result.sources.length
+      ? result.sources
+      : [result.file]) {
+      emitting.add(blame(result, source));
     }
   }
 }
