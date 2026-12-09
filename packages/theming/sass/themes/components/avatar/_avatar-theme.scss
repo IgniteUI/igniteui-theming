@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/avatar' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -27,14 +27,13 @@
 /// @param {Color} $icon-color [null] - The icon color used of the avatar. Auto-derived from background.
 /// @param {Number} $border-radius [null] - The border-radius used of the avatar.
 /// @param {Number} $size [null] - The size of the avatar.
-/// @requires {variable} $light-material-schema
 ///
 /// @example scss - Change the background and icon colors in icon avatars
 ///   $my-avatar-theme: avatar-theme($icon-background: black, $icon-color: white);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-avatar-theme);
 @function avatar-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('avatar', $material-avatar),
     $background: null,
     $color: null,
     $icon-color: null,

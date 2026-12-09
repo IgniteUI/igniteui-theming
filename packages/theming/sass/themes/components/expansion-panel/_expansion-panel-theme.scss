@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/expansion-panel' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -33,13 +33,12 @@
 /// @param {Color} $disabled-description-color [null] - The panel disabled header description text color. Auto-derived from header-background.
 /// @param {Number} $expanded-margin [null] - The expansion panel margin in expanded state when positioned inside accordion. Used only in Ignite UI for Angular.
 /// @param {List} $border-radius [null] - The border radius used for expansion-panel component.
-/// @requires $light-material-schema
 /// @example scss - Change the header background color
 ///   $my-expansion-panel-theme: expansion-panel-theme($header-background: black);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-expansion-panel-theme);
 @function expansion-panel-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('expansion-panel', $material-expansion-panel),
 
     $border-radius: null,
     $header-background: null,

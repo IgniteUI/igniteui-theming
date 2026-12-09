@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/breadcrumb' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -41,7 +41,6 @@
 /// @param {Color} $disabled-icon-color [null] - The color of the breadcrumb icon when disabled. Auto-derived from disabled-text-color.
 /// @param {Color} $separator-color [null] - The color of the breadcrumb separator.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the text and icon color of the breadcrumb:
 ///   $my-breadcrumb-theme: breadcrumb-theme(
@@ -51,7 +50,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-breadcrumb-theme);
 @function breadcrumb-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('breadcrumb', $material-breadcrumb),
 
     $text-color: null,
     $icon-color: null,

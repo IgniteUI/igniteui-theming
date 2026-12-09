@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/chat' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -42,14 +42,13 @@
 /// @param {Color} $progress-indicator-color [null] - The color of the progress indicator in the chat component.
 /// @param {Color} $code-background [null] - The background color of the code snippets in the chat component.
 /// @param {Color} $code-border [null] - The border color of the code snippets in the chat component.
-/// @requires $light-material-schema
 ///
 /// @example scss - Change background color
 ///   $my-chat-theme: chat-theme($background: blue);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chat-theme);
 @function chat-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('chat', $material-chat),
 
     $background: null,
 

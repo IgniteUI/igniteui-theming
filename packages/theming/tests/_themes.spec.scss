@@ -1426,3 +1426,98 @@ $schema: (
         }
     }
 }
+
+// The theme functions whose default schema is light-material-component-schema().
+$_default-schema-themes: (
+    'action-strip-theme',
+    'avatar-theme',
+    'badge-theme',
+    'banner-theme',
+    'bottom-nav-theme',
+    'breadcrumb-theme',
+    'bullet-graph-theme',
+    'button-group-theme',
+    'button-theme',
+    'calendar-theme',
+    'card-theme',
+    'carousel-theme',
+    'category-chart-theme',
+    'chat-theme',
+    'checkbox-theme',
+    'chip-theme',
+    'color-picker-theme',
+    'column-actions-theme',
+    'combo-theme',
+    'contained-button-theme',
+    'contained-icon-button-theme',
+    'copy-to-clipboard-theme',
+    'data-chart-theme',
+    'date-range-picker-theme',
+    'dialog-theme',
+    'divider-theme',
+    'dock-manager-theme',
+    'doughnut-chart-theme',
+    'drop-down-theme',
+    'excel-filtering-theme',
+    'expansion-panel-theme',
+    'fab-button-theme',
+    'file-input-theme',
+    'financial-chart-theme',
+    'flat-button-theme',
+    'flat-icon-button-theme',
+    'funnel-chart-theme',
+    'geo-map-theme',
+    'grid-summary-theme',
+    'grid-theme',
+    'grid-toolbar-theme',
+    'highlight-theme',
+    'icon-button-theme',
+    'icon-theme',
+    'input-group-theme',
+    'label-theme',
+    'linear-gauge-theme',
+    'list-theme',
+    'navbar-theme',
+    'navdrawer-theme',
+    'outlined-button-theme',
+    'outlined-icon-button-theme',
+    'overlay-theme',
+    'paginator-theme',
+    'pie-chart-theme',
+    'pivot-data-selector-theme',
+    'progress-circular-theme',
+    'progress-linear-theme',
+    'qr-code-theme',
+    'query-builder-theme',
+    'radial-gauge-theme',
+    'radio-theme',
+    'rating-theme',
+    'ripple-theme',
+    'scrollbar-theme',
+    'select-theme',
+    'shape-chart-theme',
+    'skeleton-theme',
+    'slider-theme',
+    'snackbar-theme',
+    'sparkline-theme',
+    'splitter-theme',
+    'stepper-theme',
+    'switch-theme',
+    'tabs-theme',
+    'tile-manager-theme',
+    'time-picker-theme',
+    'toast-theme',
+    'tooltip-theme',
+    'tree-theme',
+    'watermark-theme'
+);
+
+@include describe('Default schema') {
+    @each $name in $_default-schema-themes {
+        @include it('#{$name}() defaults to $light-material-schema') {
+            $function: meta.get-function($name);
+
+            @include assert-equal(meta.call($function), meta.call($function, $schema: schemas.$light-material-schema));
+        }
+    }
+}

@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/input-group' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -82,7 +82,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-input-group-theme);
 @function input-group-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('input-group', $material-input-group),
 
     $box-background: null,
     $box-background-hover: null,

@@ -3,7 +3,7 @@
 @use '../mixins' as *;
 @use '../functions' as *;
 @use '../config' as *;
-@use '../schemas/charts' as *;
+@use '../schemas/charts/light/financial-chart' as *;
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
@@ -82,7 +82,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chart-theme);
 @function financial-chart-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('financial-chart', $material-financial-chart),
     $target: 'angular',
 
     $margin: null,

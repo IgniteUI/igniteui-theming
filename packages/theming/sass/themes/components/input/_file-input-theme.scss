@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/file-input' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -42,7 +42,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-file-input-theme);
 @function file-input-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('file-input', $material-file-input),
     $file-names-background: null,
     $file-names-background--focused: null,
     $file-names-background--filled: null,

@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/tile-manager' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -35,14 +35,13 @@
 /// @param {Number} $border-radius [null] - The border radius of the tile component.
 /// @param {List} $resting-shadow [null] - The shadow of the tile component in its resting state.
 /// @param {List} $drag-shadow [null] - The shadow of the tile component while being dragged.
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the tile manager and tile backgrounds
 ///   $my-tile-manager-theme: tile-manager-theme($background: #eee, $tile-background: white);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-tile-manager-theme);
 @function tile-manager-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('tile-manager', $material-tile-manager),
 
     $background: null,
     $tile-background: null,

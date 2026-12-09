@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/column-actions' as *;
 @use '../../../color/functions' as *;
 @use '../../../utils/map' as *;
 
@@ -26,7 +26,6 @@
 /// @param {Color} $foreground [null] - The foreground color for content and icons in the panel. Auto-derived from background.
 /// @param {Color} $accent-color [null] - The accent color used for highlights or active states in the panel.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the title color
 ///   $column-actions-theme: igx-column-actions-theme($title-color: black);
@@ -34,7 +33,7 @@
 ///   @include tokens($column-actions-theme);
 ////
 @function column-actions-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('column-actions', $material-column-actions),
 
     $title-color: null,
     $background: null,

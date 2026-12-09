@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/action-strip' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 
@@ -32,7 +32,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-action-strip-theme);
 @function action-strip-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('action-strip', $material-action-strip),
 
     $background: null,
     $actions-background: null,

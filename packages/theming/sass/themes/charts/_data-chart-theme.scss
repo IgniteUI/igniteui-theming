@@ -3,7 +3,7 @@
 @use '../mixins' as *;
 @use '../functions' as *;
 @use '../config' as *;
-@use '../schemas/charts' as *;
+@use '../schemas/charts/light/data-chart' as *;
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
@@ -53,7 +53,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chart-theme);
 @function data-chart-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('data-chart', $material-data-chart),
     $target: 'angular',
 
     $margin: null,

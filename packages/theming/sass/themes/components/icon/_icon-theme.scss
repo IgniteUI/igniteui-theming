@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/icon' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -22,13 +22,12 @@
 /// @param {Color} $color [null] - The icon color.
 /// @param {String} $size [null] - The icon size.
 /// @param {Color} $disabled-color [null] - The disabled icon color.
-/// @requires $light-material-schema
 /// @example scss - Change the icon color
 ///   $my-icon-theme: icon-theme($color: orange);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-icon-theme);
 @function icon-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('icon', $material-icon),
 
     $color: null,
     $size: null,

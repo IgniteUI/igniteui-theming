@@ -3,7 +3,7 @@
 @use '../mixins' as *;
 @use '../functions' as *;
 @use '../config' as *;
-@use '../schemas/charts' as *;
+@use '../schemas/charts/light/geo-map' as *;
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
@@ -23,7 +23,11 @@
 ///   $my-map-theme: geo-map-theme($width: 550px);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-map-theme);
-@function geo-map-theme($schema: $light-material-schema, $target: 'angular', $plot-area-background: null) {
+@function geo-map-theme(
+    $schema: light-material-component-schema('geo-map', $material-geo-map),
+    $target: 'angular',
+    $plot-area-background: null
+) {
     $name: 'geo-map';
     $selector: #{element-prefix()}-#{$name};
     $chart-schema: ();

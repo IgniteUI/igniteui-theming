@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/progress' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -29,7 +29,6 @@
 /// @param {List} $track-border-radius [null] - The border radius fraction, between 0 - 8 to be used fot the progress bar track
 /// @param {Number} $track-height [null] - The linear progress track height.
 /// @param {Number} $strip-size [null] - The linear progress bar strip width.
-/// @requires $light-material-schema
 /// @example scss - Change the stripes color
 ///   $my-progress-linear-theme: progress-linear-theme(
 ///     $stripes-color: orange
@@ -37,7 +36,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-progress-linear-theme);
 @function progress-linear-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('linear-bar', $material-progress-linear),
     $track-color: null,
     $fill-color-default: null,
     $fill-color-danger: null,

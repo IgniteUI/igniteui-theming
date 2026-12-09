@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/color-picker' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -52,14 +52,13 @@
 /// @param {Number} $marker-size [null] - The size of the color picker canvas marker.
 /// @param {List} $marker-shadow [null] - The shadow used for the color picker canvas marker.
 /// @param {Color} $marker-color [null] - The color of the color picker canvas marker.
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the anchor and picker background colors
 ///   $my-color-picker-theme: color-picker-theme($anchor-background: magenta, $picker-background: cyan);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-color-picker-theme);
 @function color-picker-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('color-picker', $material-color-picker),
 
     $label-color: null,
     $label-color-disabled: null,

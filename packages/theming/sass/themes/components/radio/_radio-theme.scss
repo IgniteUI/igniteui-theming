@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/radio' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -43,7 +43,6 @@
 /// @param {Color} $error-color-hover [null] - The label, border and dot color in invalid state on hover. Auto-derived from error-color.
 /// @param {Color} $focus-outline-color-error [null] - The focus outline color in invalid state. Auto-derived from error-color.
 ///
-/// @requires $light-material-schema
 ///
 /// Set light to true when the surrounding area is dark.
 /// @example scss - Change the checked dot and border colors
@@ -51,7 +50,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-radio-theme);
 @function radio-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('radio', $material-radio),
 
     $label-color: null,
     $label-color-hover: null,

@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/copy-to-clipboard' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 
@@ -41,7 +41,6 @@
 /// @param {Color} $error-foreground [null] - Icon color after a failed copy. Defaults to foreground.
 /// @param {Color} $error-border-color [null] - Border color after a failed copy. Defaults to border-color. Only used in the Fluent, Bootstrap and Indigo themes.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the icon color of the copy button:
 ///   $my-copy-to-clipboard-theme: copy-to-clipboard-theme(
@@ -50,7 +49,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-copy-to-clipboard-theme);
 @function copy-to-clipboard-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('copy-to-clipboard', $material-copy-to-clipboard),
 
     $foreground: null,
     $background: null,

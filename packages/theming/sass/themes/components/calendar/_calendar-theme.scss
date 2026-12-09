@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/calendar' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -151,7 +151,6 @@
 /// @param {Color} $date-special-range-focus-background [null] - :Focus background for special date in range.
 /// @param {Color} $date-disabled-foreground [null] - Foreground for disabled dates.
 /// @param {Color} $date-disabled-range-foreground [null] - Foreground for disabled dates in selected range.
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the header and content background colors
 ///   $my-calendar-theme: calendar-theme(
@@ -161,7 +160,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-calendar-theme);
 @function calendar-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('calendar', $material-calendar),
 
     $size: null,
     $inner-size: null,

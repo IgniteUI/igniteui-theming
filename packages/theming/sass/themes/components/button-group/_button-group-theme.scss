@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/button-group' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -69,7 +69,6 @@
 ///
 /// @param {List} $border-radius [null] - The border radius used for button-group component.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the background, text, and border colors
 ///   $my-button-group-theme: button-group-theme(
@@ -80,7 +79,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-button-group-theme);
 @function button-group-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('button-group', $material-button-group),
     $shadow: null,
 
     $item-text-color: null,

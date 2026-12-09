@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/grid-summary' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -31,7 +31,6 @@
 /// @param {String} $pinned-border-style [null] - The border style of the summary panel.
 /// @param {Color} $pinned-border-color [null] - The border color of the summary panel. Auto-derived from background-color.
 /// @param {Color} $label-hover-color [null] - The summaries hover label color. Auto-derived from label-color.
-/// @requires $light-material-schema
 /// @example scss - Change the summaries background and labels color
 ///   $my-summary-theme: grid-summary-theme(
 ///     $background-color: black,
@@ -40,7 +39,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-summary-theme);
 @function grid-summary-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('grid-summary', $material-grid-summary),
 
     $background-color: null,
     $label-color: null,

@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/select' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -22,7 +22,6 @@
 /// Toggle button colors cascade from toggle-button-background through focus states.
 ///
 /// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
-/// @requires $light-material-schema
 /// @param {Color} $toggle-button-background [null] - The select toggle button background color. PRIMARY - derives all toggle button colors.
 /// @param {Color} $toggle-button-background-focus [null] - The select toggle button background color when the select is focused. Auto-derived from toggle-button-background (variant-dependent).
 /// @param {Color} $toggle-button-background-disabled [null] - The select toggle button background color when the select is disabled.
@@ -36,7 +35,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-select-theme);
 @function select-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('select', $material-select),
     $toggle-button-background: null,
     $toggle-button-background-focus: null,
     $toggle-button-background-disabled: null,

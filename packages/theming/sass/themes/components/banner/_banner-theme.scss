@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/banner' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -27,14 +27,13 @@
 /// @param {Color} $banner-illustration-color [null] - The color used for the banner illustration. Auto-derived from banner-background.
 /// @param {Number} $border-radius [null] - The border-radius for the banner.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the background in banner
 ///   $my-banner-theme: banner-theme($banner-background: #000);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-banner-theme);
 @function banner-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('banner', $material-banner),
     $banner-background: null,
     $banner-message-color: null,
     $banner-border-color: null,

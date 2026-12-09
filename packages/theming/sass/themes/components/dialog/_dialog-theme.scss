@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/dialog' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -28,13 +28,12 @@
 /// @param {List} $shadow [null] - The shadow used for the dialog.
 /// @param {List} $border-radius [null] - The border radius used for dialog component.
 /// @param {Color} $border-color [null] - The border color used for dialog component. Auto-derived from background.
-/// @requires $light-material-schema
 /// @example scss - Change the background color
 ///   $my-dialog-theme: dialog-theme($background: black);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-dialog-theme);
 @function dialog-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('dialog', $material-dialog),
 
     $border-radius: null,
     $border-color: null,

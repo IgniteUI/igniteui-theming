@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/chip' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -84,14 +84,13 @@
 /// @param {Color} $remove-icon-color [null] - The remove icon color for the chip.
 /// @param {Color} $remove-icon-color-focus [null] - The remove icon color on focus for the chip.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the background color
 ///   $my-chip-theme: igx-chip-theme($background: black);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chip-theme);
 @function chip-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('chip', $material-chip),
     $border-radius: null,
 
     $text-color: null,

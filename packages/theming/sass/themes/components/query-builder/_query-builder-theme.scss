@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/query-builder' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -46,7 +46,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-query-builder-theme);
 @function query-builder-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('query-builder', $material-query-builder),
     $background: null,
     $foreground: null,
     $accent-color: null,

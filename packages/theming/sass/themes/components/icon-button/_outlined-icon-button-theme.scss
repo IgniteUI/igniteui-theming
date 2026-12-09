@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/icon-button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -42,10 +42,9 @@
 /// @param {Color} $disabled-foreground [null] - Foreground color when disabled. Auto-derived from foreground (bootstrap/indigo).
 /// @param {Color} $disabled-border-color [null] - Border color when disabled. Auto-derived from border-color (bootstrap/indigo).
 /// @param {Length} $size [null] - Size of the icon button.
-/// @requires $light-material-schema
 /// @return {Map} A map containing the theme name, selector, and theme values for the outlined icon button.
 @function outlined-icon-button-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('icon-button', $material-icon-button),
 
     $background: null,
     $foreground: null,

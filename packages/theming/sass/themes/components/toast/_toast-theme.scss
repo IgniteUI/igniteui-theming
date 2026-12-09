@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/toast' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -27,14 +27,13 @@
 /// @param {Color} $border-color [null] - The border-color used for the toast. Auto-derived from text-color.
 /// @param {List} $border-radius [null] - The border radius used for the toast component.
 /// @param {List} $shadow [null] - Sets a shadow to be used for the toast.
-/// @requires $light-material-schema
 ///
 /// @example scss - Set a custom background color
 ///   $my-toast-theme: toast-theme($background: green);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-toast-theme);
 @function toast-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('toast', $material-toast),
 
     $border-radius: null,
     $border-color: null,

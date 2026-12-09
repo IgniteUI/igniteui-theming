@@ -3,7 +3,7 @@
 @use 'sass:list';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/progress' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -29,7 +29,6 @@
 /// @param {Color} $text-color [null] - The value text color.
 /// @param {Number} $diameter [null] - The progress circle diameter.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the circle progress color
 ///   $my-progress-circular-theme: progress-circular-theme(
@@ -38,7 +37,7 @@
 ///   // Pass the theme to the igx-progress-circular component mixin
 ///   @include igx-progress-circular($my-progress-circle-theme);
 @function progress-circular-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('circular-bar', $material-progress-circular),
     $track-color: null,
     $fill-color-default: null,
     $fill-color-danger: null,

@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/watermark' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -30,9 +30,8 @@
 /// @param {List} $border-radius [null] - The border radius used for the link.
 ///
 /// @example scss - Change the watermark link background
-/// @requires $light-material-schema
 @function watermark-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('watermark', $material-watermark),
     $base-color: null,
     $image-color: null,
     $image-opacity: null,

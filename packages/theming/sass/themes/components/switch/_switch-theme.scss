@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/switch' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -51,14 +51,13 @@
 /// @param {Color} $focus-outline-color-focused [null] - The focus outlined color for focused state. Auto-derived from border-on-color (indigo).
 /// @param {Color} $focus-fill-color [null] - The focus fill color. Auto-derived from track-on-color (bootstrap).
 /// @param {Color} $focus-fill-hover-color [null] - The focus fill color on hover. Auto-derived from focus-fill-color.
-/// @requires $light-material-schema
 ///
 /// @example scss - Set custom track and thumb on colors
 ///   $my-switch-theme: switch-theme($thumb-on-color: black, $track-on-color: yellow);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-switch-theme);
 @function switch-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('switch', $material-switch),
 
     $thumb-on-color: null,
     $track-on-color: null,

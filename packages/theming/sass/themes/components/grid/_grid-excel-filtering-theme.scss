@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/grid-excel-filtering' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 
@@ -33,12 +33,11 @@
 /// @param {Color} $actions-hover-background [null] - The excel filtering actions hover background color.
 /// @param {Color} $actions-disabled-foreground [null] - The excel filtering actions disabled text color.
 /// @param {Color} $border-color [null] - The border color used in the excel style filter.
-/// @requires $light-material-schema
 /// @example scss - Change excel filtering header color
 ///   $my-excel-filtering-theme: excel-filtering-theme($background: blue, $accent-color: orange);
 ///   @include tokens($my-excel-filtering-theme);
 @function excel-filtering-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('grid-excel-filtering', $material-excel-filtering),
     $background: null,
     $foreground: null,
     $accent-color: null,

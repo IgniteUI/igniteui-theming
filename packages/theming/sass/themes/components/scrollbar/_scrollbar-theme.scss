@@ -4,7 +4,7 @@
 @use 'sass:string';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/scrollbar' as *;
 @use '../../../utils/map' as *;
 @use '../../../elevations/' as *;
 
@@ -39,7 +39,6 @@ $_sb-size-warned: false;
 /// @param {Color} $sb-corner-border-color [null] - The border color of the corner.
 /// @param {String | Number} $sb-corner-border-size [null] - The border size of the corner.
 /// @param {String} $sb-width [null] - The `scrollbar-width` of the scrollbar: `auto`, `thin` or `none`.
-/// @requires $light-material-schema
 /// @example scss - Change the background and track colors
 ///   $my-scrollbar-theme: scrollbar-theme($sb-thumb-bg-color: black, $sb-track-bg-color: gray);
 ///   // Pass the theme to the tokens() mixin
@@ -47,7 +46,7 @@ $_sb-size-warned: false;
 /// @example scss - Use thin scrollbars
 ///   $my-scrollbar-theme: scrollbar-theme($sb-width: thin);
 @function scrollbar-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('scrollbar', $material-scrollbar),
     $sb-size: null,
 
     $sb-thumb-min-height: null,

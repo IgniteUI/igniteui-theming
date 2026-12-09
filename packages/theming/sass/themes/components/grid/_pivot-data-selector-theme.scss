@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/pivot-data-selector' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -20,7 +20,10 @@
 ///
 /// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color of the pivot data selector.
-@function pivot-data-selector-theme($schema: $light-material-schema, $background: null) {
+@function pivot-data-selector-theme(
+    $schema: light-material-component-schema('pivot-data-selector', $material-pivot-data-selector),
+    $background: null
+) {
     $selector: '.igx-pivot-data-selector';
     $pivot-data-selector-schema: ();
 

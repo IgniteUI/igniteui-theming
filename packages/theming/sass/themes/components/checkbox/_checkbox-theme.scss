@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/checkbox' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -49,14 +49,13 @@
 /// @param {Color} $focus-outline-color-error [null] - The focus outline error color. Auto-derived from error-color.
 /// Set to light when the surrounding area is dark.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the checked fill color
 ///   $my-checkbox-theme: igx-checkbox-theme($fill-color: magenta);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-checkbox-theme);
 @function checkbox-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('checkbox', $material-checkbox),
 
     $border-radius: null,
     $label-color: null,

@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -51,7 +51,6 @@
 /// @param {Color} $disabled-icon-color [null] - The disabled icon color of the button. Auto-derived from disabled-foreground.
 /// @param {Color} $disabled-border-color [null] - The disabled border color of the button.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the text colors in flat buttons
 ///   $my-button-theme: flat-button-theme(
@@ -60,7 +59,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-button-theme);
 @function flat-button-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('button', $material-button),
 
     $background: null,
     $foreground: null,

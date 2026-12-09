@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/slider' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -43,13 +43,12 @@
 /// @param {Color} $disabled-fill-track-color [null] - The base background color of the fill track when is disabled. Auto-derived from track-color.
 /// @param {Color} $tick-label-color [null] - The color of the tick label.
 /// @param {Color} $tick-color [null] - The background-color of the tick.
-/// @requires $light-material-schema
 /// @example scss - Set custom track and thumb on colors
 ///   $my-slider-theme: slider-theme($thumb-color: black, $track-color: yellow);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-slider-theme);
 @function slider-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('slider', $material-slider),
 
     $track-color: null,
     $track-step-color: null,

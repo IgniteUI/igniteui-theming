@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/badge' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -30,14 +30,13 @@
 /// @param {Number} $border-radius [null] - The border radius used for badge component.
 /// @param {Number} $size [null] - The size of the badge component.
 /// @param {Number} $dot-size [null] - The size of the dot type badge.
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the text and icon colors in a badge
 ///   $my-badge-theme: badge-theme($icon-color: black, $background-color: white);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-badge-theme);
 @function badge-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('badge', $material-badge),
 
     $icon-color: null,
     $text-color: null,

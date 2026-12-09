@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/qr-code' as *;
 @use '../../../utils/map' as *;
 
 ////
@@ -25,14 +25,13 @@
 /// @param {Color} $dark-color [null] - The color used for the dark (data) modules of the QR code. PRIMARY - falls back for corner-square-color, corner-dot-color.
 /// @param {Color} $corner-square-color [null] - The fill color for the outer corner (finder-pattern) squares. Falls back to dark-color.
 /// @param {Color} $corner-dot-color [null] - The fill color for the inner corner (finder-pattern) dots. Falls back to dark-color.
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the data module and background colors
 ///   $my-qr-code-theme: qr-code-theme($background: white, $dark-color: black);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-qr-code-theme);
 @function qr-code-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('qr-code', $material-qr-code),
     $background: null,
     $dark-color: null,
     $corner-square-color: null,

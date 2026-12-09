@@ -2,7 +2,7 @@
 @use '../mixins' as *;
 @use '../functions' as *;
 @use '../config' as *;
-@use '../schemas/charts' as *;
+@use '../schemas/charts/light/doughnut-chart' as *;
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
@@ -30,7 +30,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chart-theme);
 @function doughnut-chart-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('doughnut-chart', $material-doughnut-chart),
     $target: 'angular',
 
     $brushes: null,

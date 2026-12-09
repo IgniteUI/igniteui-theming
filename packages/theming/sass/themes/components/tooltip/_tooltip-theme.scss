@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/tooltip' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -26,13 +26,12 @@
 /// @param {Color} $text-color [null] - The text color of the tooltip. Auto-derived from background.
 /// @param {List} $border-radius [null] - The border radius used for the tooltip component.
 /// @param {List} $shadow [null] - Sets a shadow to be used for the tooltip component.
-/// @requires $light-material-schema
 /// @example scss - Change the tooltip background
 ///   $my-tooltip-theme: tooltip-theme($background: magenta);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-tooltip-theme);
 @function tooltip-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('tooltip', $material-tooltip),
 
     $border-radius: null,
     $shadow: null,

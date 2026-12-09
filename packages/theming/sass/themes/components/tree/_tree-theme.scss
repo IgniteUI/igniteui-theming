@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/tree' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -38,14 +38,13 @@
 /// @param {Color} $border-color [null] - The outline shadow color used for tree node in focus state.
 /// @param {Color} $hover-color [null] - The background color used for the tree node on hover. Auto-derived from background.
 /// @param {Color} $hover-selected-color [null] - The background color used for the selected tree node on hover. Auto-derived from background-selected.
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the tree background
 ///   $my-tree-theme: tree-theme($background: magenta);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-tree-theme);
 @function tree-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('tree', $material-tree),
     $background: null,
     $background-selected: null,
     $background-active: null,

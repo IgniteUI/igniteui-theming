@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/grid-toolbar' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -39,7 +39,6 @@
 /// @param {Color} $item-focus-text-color [null] - The toolbar drop-down item focus text color. Auto-derived from dropdown-background or item-focus-background.
 /// @param {List} $size [null] - The size used for the grid toolbar min-height.
 /// @param {Color} $border-color [null] - The toolbar border-bottom color.
-/// @requires $light-material-schema
 /// @example scss - Change the toolbar background color
 ///   $my-toolbar-theme: grid-toolbar-theme(
 ///     $background: black
@@ -47,7 +46,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-toolbar-theme);
 @function grid-toolbar-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('grid-toolbar', $material-grid-toolbar),
 
     $background: null,
     $foreground: null,

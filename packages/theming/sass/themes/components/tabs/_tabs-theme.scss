@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/tabs' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -49,7 +49,6 @@
 /// @param {Color} $border-color--hover [null] - The border color of the tabs on hover. Auto-derived from border-color.
 /// @param {Color} $tab-ripple-color [null] - The color used for the tab ripple effect. Auto-derived from item-active-background or item-background. Used only in Ignite UI for Angular.
 /// @param {Color} $button-ripple-color [null] - The color used for the button ripple effect. Auto-derived from button-color. Used only in Ignite UI for Angular.
-/// @requires $light-material-schema
 /// @example scss - Set a custom background color
 ///   $my-tabs-theme: tabs-theme(
 ///      $item-background: orange
@@ -57,7 +56,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-tabs-theme);
 @function tabs-theme(
-    $schema: $light-material-schema,
+    $schema: light-material-component-schema('tabs', $material-tabs),
     $item-text-color: null,
     $item-background: null,
     $header-background: null,
