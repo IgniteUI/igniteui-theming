@@ -17,9 +17,9 @@ import { themingImporter } from "../utils/theming-resolve.js";
 import {
   type ColorDefinition,
   type DesignSystem,
-  defaultDesignSystem,
   type GrayDefinition,
   type PLATFORMS,
+  resolveDesignSystem,
   type ShadeOptions,
   type SurfaceDefinition,
   type ThemeVariant,
@@ -200,7 +200,7 @@ export function formatCssOutput(css: string, description: string): string {
  */
 export interface ComponentThemeCssOptions {
   platform: (typeof PLATFORMS)[number];
-  /** Design system (defaults to the platform's, see `defaultDesignSystem()`) */
+  /** Design system. Defaults to the platform's, see `resolveDesignSystem()`. */
   designSystem?: string;
   /** Theme variant - light or dark (defaults to 'light') */
   variant?: string;
@@ -251,8 +251,7 @@ export async function generateComponentThemeCss(
     throw new Error(`Unknown component: ${options.component}`);
   }
 
-  const designSystem =
-    options.designSystem ?? defaultDesignSystem(options.platform);
+  const designSystem = resolveDesignSystem(options);
   const variant = options.variant ?? "light";
   const themeFn = theme.themeFunctionName;
   // For child components, derive variable name from parent
@@ -440,7 +439,7 @@ export interface ThemeCssOptions extends ShadeOptions {
   includeTypography?: boolean;
   includeElevations?: boolean;
   name?: string;
-  /** A selector for a theme island */
+  /** Theme island selector. */
   scope?: string;
   /** Internal testing parameter for Sass importers */
   _importers?: FileImporter[];
@@ -470,8 +469,7 @@ export interface CssThemeResult {
 export async function generateThemeCss(
   options: ThemeCssOptions,
 ): Promise<CssThemeResult> {
-  const designSystem =
-    options.designSystem ?? defaultDesignSystem(options.platform);
+  const designSystem = resolveDesignSystem(options);
   const variant = options.variant ?? "light";
   const code = generateThemeCompileSass({
     designSystem,
