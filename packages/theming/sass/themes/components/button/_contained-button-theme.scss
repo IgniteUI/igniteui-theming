@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -22,7 +22,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-button] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color of the button. PRIMARY - derives foreground, icon-color, hover-background, focus-background, active-background.
 /// @param {Color} $foreground [null] - The text color of the button. Auto-derived from background. PRIMARY for foreground inheritance.
 /// @param {Color} $icon-color [null] - The icon color in the button. Auto-derived from background.
@@ -53,7 +53,6 @@
 /// @param {Color} $disabled-icon-color [null] - The disabled icon color. Auto-derived from disabled-foreground.
 /// @param {Color} $disabled-border-color [null] - The disabled border color of the button.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the background and text colors in contained buttons
 ///   $my-button-theme: contained-button-theme(
@@ -63,7 +62,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-button-theme);
 @function contained-button-theme(
-    $schema: $light-material-schema,
+    $schema: $material-button,
 
     $background: null,
     $foreground: null,
@@ -111,20 +110,9 @@
         #{config.element-prefix() + '-' + 'button[variant="contained"]'},
         #{'.' + config.element-prefix() + '-' + 'button--contained'}
     );
-    $button-schema: ();
-
-    @if map.has-key($schema, 'button') {
-        $button-schema: map.get($schema, 'button');
-
-        @if map.has-key($button-schema, 'contained') {
-            $button-schema: map.get($button-schema, 'contained');
-        } @else {
-            $button-schema: $schema;
-        }
-    }
-
+    $button-schema: component-schema($schema, 'button', 'contained');
     $theme: digest-schema($button-schema);
-    $variant: map.get($schema, '_meta', 'theme');
+    $variant: map.get($theme, '_meta', 'theme');
 
     @if not($hover-foreground) and $foreground {
         $hover-foreground: var(--foreground);

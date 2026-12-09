@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -24,7 +24,7 @@
 ///
 /// For flat buttons, the foreground color is the primary token.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-button] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color of the button.
 /// @param {Color} $foreground [null] - The text color of the button. PRIMARY - derives hover/focus/active backgrounds and foregrounds.
 /// @param {Color} $icon-color [null] - The icon color in the button.
@@ -51,7 +51,6 @@
 /// @param {Color} $disabled-icon-color [null] - The disabled icon color of the button. Auto-derived from disabled-foreground.
 /// @param {Color} $disabled-border-color [null] - The disabled border color of the button.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the text colors in flat buttons
 ///   $my-button-theme: flat-button-theme(
@@ -60,7 +59,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-button-theme);
 @function flat-button-theme(
-    $schema: $light-material-schema,
+    $schema: $material-button,
 
     $background: null,
     $foreground: null,
@@ -103,20 +102,8 @@
         #{config.element-prefix() + '-' + 'button[variant="flat"]'},
         #{'.' + config.element-prefix() + '-' + 'button--flat'}
     );
-    $button-schema: ();
-
-    @if map.has-key($schema, 'button') {
-        $button-schema: map.get($schema, 'button');
-
-        @if map.has-key($button-schema, 'flat') {
-            $button-schema: map.get($button-schema, 'flat');
-        } @else {
-            $button-schema: $schema;
-        }
-    }
-
-    $theme: digest-schema($button-schema);
-    $variant: map.get($schema, '_meta', 'theme');
+    $theme: digest-schema(component-schema($schema, 'button', 'flat'));
+    $variant: map.get($theme, '_meta', 'theme');
 
     @if not($hover-foreground) and $hover-background {
         $hover-foreground: adaptive-contrast(var(--hover-background));

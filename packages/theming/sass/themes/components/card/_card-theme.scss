@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/card' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,7 +21,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-card] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The card background color. PRIMARY - derives all text colors.
 /// @param {Color} $outline-color [null] - The color of the outline for outlined type cards.
 /// @param {Color} $header-text-color [null] - The text color of the card title. Auto-derived from background.
@@ -32,14 +32,13 @@
 /// @param {List} $hover-shadow [null] - The shadow of the card in its hover state.
 /// @param {List} $border-radius [null] - The border radius used for card component.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the background and content text colors in card
 ///   $my-card-theme: card-theme($background: #fff);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-card-theme);
 @function card-theme(
-    $schema: $light-material-schema,
+    $schema: $material-card,
 
     $border-radius: null,
     $background: null,
@@ -52,14 +51,7 @@
     $hover-shadow: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'card'};
-    $card-schema: ();
-
-    @if map.has-key($schema, 'card') {
-        $card-schema: map.get($schema, 'card');
-    } @else {
-        $card-schema: $schema;
-    }
-
+    $card-schema: component-schema($schema, 'card');
     $theme: digest-schema($card-schema);
 
     @if not($header-text-color) and $background {

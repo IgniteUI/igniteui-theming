@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -28,7 +28,7 @@
 /// Setting just `$background` will create a properly contrasted button.
 ///
 /// @deprecated Use flat-button-theme(), contained-button-theme(), outlined-button-theme(), or fab-button-theme() instead.
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-button] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color of the button. PRIMARY - derives foreground and icon-color.
 /// @param {Color} $foreground [null] - The text color of the button. Auto-derived from background.
 /// @param {Color} $icon-color [null] - The icon color in the button. Auto-derived from background.
@@ -59,7 +59,6 @@
 /// @param {Color} $disabled-icon-color [null] - The disabled icon color of the button.
 /// @param {Color} $disabled-border-color [null] - The disabled border color of the button.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the background and text colors in contained buttons
 ///   $my-button-theme: contained-button-theme(
@@ -73,7 +72,7 @@
 /// @see {function} outlined-button-theme
 /// @see {function} fab-button-theme
 @function button-theme(
-    $schema: $light-material-schema,
+    $schema: $material-button,
 
     $background: null,
     $foreground: null,
@@ -119,14 +118,7 @@
     @warn 'button-theme() is deprecated. Use the variant-specific theme functions instead: flat-button-theme(), contained-button-theme(), outlined-button-theme(), fab-button-theme().';
 
     $selector: #{config.element-prefix() + '-' + 'button'};
-    $button-schema: ();
-
-    @if map.has-key($schema, 'button') {
-        $button-schema: map.get($schema, 'button');
-    } @else {
-        $button-schema: $schema;
-    }
-
+    $button-schema: component-schema($schema, 'button');
     $themes: ();
     $variant: null;
 
@@ -138,7 +130,7 @@
         $_border-radius: $border-radius;
 
         @if not($variant) {
-            $variant: map.get($schema, '_meta', 'theme');
+            $variant: map.get($_schema, '_meta', 'theme');
         }
 
         @if not($foreground) and $background {

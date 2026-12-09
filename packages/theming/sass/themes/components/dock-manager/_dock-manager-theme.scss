@@ -2,7 +2,7 @@
 @use 'sass:meta';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/dock-manager' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,7 +21,7 @@
 /// All tokens are directly passed to the schema without automatic derivation.
 /// Each token must be set individually for full customization.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-dock-manager] - The schema used as basis for styling the component.
 /// @param {Color} $accent-color [null] - Sets the pinned header background color, the joystick background and border colors, as well as the context menu background color.
 /// @param {Color} $active-color [null] - Sets the active text and border colors for tabs, panes, and menus.
 /// @param {Color} $border-color [null] - Sets the global border color in the dock manager. Also sets the pane content background and the context menu active background colors.
@@ -56,22 +56,13 @@
 /// @param {Color} $tab-text [null] - Sets the text color for tabs.
 /// @param {Color} $tab-text-active [null] - Sets the text color for active tabs.
 /// @param {Color} $text-color [null] - Sets the text color for most elements in the dock manager. Used as the default joystick icon color.
-/// @requires $light-material-schema
 /// @example scss - Change the background and icon colors in icon dock-managers
 ///   $my-dock-manager-theme: dock-manager-theme();
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-dock-manager-theme);
-@function dock-manager-theme($schema: $light-material-schema, $rest...) {
+@function dock-manager-theme($schema: $material-dock-manager, $rest...) {
     $selector: 'igc-dockmanager';
-    $dock-manager-schema: ();
-
-    @if map.has-key($schema, 'dockmanager') {
-        $dock-manager-schema: map.get($schema, 'dockmanager');
-    } @else {
-        $dock-manager-schema: $schema;
-    }
-
-    $theme: digest-schema($dock-manager-schema);
+    $theme: digest-schema(component-schema($schema, 'dockmanager'));
 
     @return extend(
         $theme,

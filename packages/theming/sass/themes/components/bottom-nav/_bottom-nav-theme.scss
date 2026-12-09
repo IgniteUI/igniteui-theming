@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/bottom-nav' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -23,7 +23,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-bottom-nav] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color used for the bar. PRIMARY - derives label-color, icon-color.
 /// @param {Color} $label-color [null] - The label color used in idle state. Auto-derived from background. Derives icon-color if not set.
 /// @param {Color} $icon-color [null] - The icon color used in idle state. Auto-derived from label-color if not set.
@@ -33,13 +33,12 @@
 /// @param {Color} $label-disabled-color [null] - The disabled color of the label. Auto-derived from label-color.
 /// @param {Color} $border-color [null] - The border color of the bottom navigation.
 /// @param {List | Number} $shadow [null] - Sets a shadow to be used for the bar.
-/// @requires $light-material-schema
 /// @example scss - Set a custom background color
 ///   $my-bottom-nav-theme: bottom-nav-theme($background: black);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-bottom-nav-theme);
 @function bottom-nav-theme(
-    $schema: $light-material-schema,
+    $schema: $material-bottom-nav,
     $background: null,
     $icon-color: null,
     $icon-selected-color: null,
@@ -51,14 +50,7 @@
     $shadow: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'bottom-nav'};
-    $bottom-nav-schema: ();
-
-    @if map.has-key($schema, 'bottom-nav') {
-        $bottom-nav-schema: map.get($schema, 'bottom-nav');
-    } @else {
-        $bottom-nav-schema: $schema;
-    }
-
+    $bottom-nav-schema: component-schema($schema, 'bottom-nav');
     $theme: digest-schema($bottom-nav-schema);
 
     @if not($label-color) and not($icon-color) and $background {

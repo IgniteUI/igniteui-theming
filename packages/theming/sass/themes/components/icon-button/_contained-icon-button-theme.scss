@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/icon-button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -22,7 +22,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema map or icon-button schema to use.
+/// @param {Map} $schema [$material-icon-button] - The schema map or icon-button schema to use.
 /// @param {Color} $background [null] - Background color for the contained icon button. PRIMARY - derives foreground, hover-background, focus-background, active-background.
 /// @param {Color} $foreground [null] - Foreground (icon) color. Auto-derived from background.
 /// @param {Color} $shadow-color [null] - Shadow color. Auto-derived from focus-background.
@@ -41,10 +41,9 @@
 /// @param {Color} $disabled-foreground [null] - Foreground color when disabled. Auto-derived from foreground or disabled-background.
 /// @param {Color} $disabled-border-color [null] - Border color when disabled.
 /// @param {Length} $size [null] - Size of the icon button.
-/// @requires $light-material-schema
 /// @return {Map} A map containing the theme name, selector, and theme values for the contained icon button.
 @function contained-icon-button-theme(
-    $schema: $light-material-schema,
+    $schema: $material-icon-button,
 
     $background: null,
     $foreground: null,
@@ -77,20 +76,8 @@
         #{config.element-prefix() + '-' + 'icon-button[variant="contained"]'},
         '.' + #{config.element-prefix() + '-' + 'icon-button--contained'}
     );
-    $icon-button-schema: ();
-
-    @if map.has-key($schema, 'icon-button') {
-        $icon-button-schema: map.get($schema, 'icon-button');
-
-        @if map.has-key($icon-button-schema, 'contained') {
-            $icon-button-schema: map.get($icon-button-schema, 'contained');
-        } @else {
-            $icon-button-schema: $schema;
-        }
-    }
-
-    $theme: digest-schema($icon-button-schema);
-    $variant: map.get($schema, '_meta', 'theme');
+    $theme: digest-schema(component-schema($schema, 'icon-button', 'contained'));
+    $variant: map.get($theme, '_meta', 'theme');
 
     @if not($hover-foreground) and $foreground {
         $hover-foreground: var(--foreground);
