@@ -26,34 +26,49 @@ function toModule(file) {
     .replace(/\/index$/, "");
 }
 
+/**
+ * Returns the paths of the `file:` URLs in a list.
+ * @param {Array<string | URL>} urls - The URLs.
+ */
+function toPaths(urls) {
+  return urls
+    .filter((url) => String(url).startsWith("file:"))
+    .map((url) => fileURLToPath(url));
+}
+
 const compiler = await sass.initAsyncCompiler();
 const results = [];
+const errors = [];
 
 try {
   for await (const file of glob("sass/**/*.scss", { cwd: PACKAGE_ROOT })) {
     const module = toModule(file);
-    const { css, loadedUrls, sourceMap } = await compiler.compileStringAsync(
-      `@use '${module}' as m;`,
-      { loadPaths: [PACKAGE_ROOT], quietDeps: true, sourceMap: true },
-    );
 
-    results.push({
-      file: path.join(PACKAGE_ROOT, file),
-      module,
-      emits: css.trim() !== "",
-      loaded: loadedUrls.map((url) => fileURLToPath(url)),
-      sources: sourceMap.sources
-        .filter((url) => url.startsWith("file:"))
-        .map((url) => fileURLToPath(url)),
-    });
+    try {
+      const { css, loadedUrls, sourceMap } = await compiler.compileStringAsync(
+        `@use '${module}';`,
+        { loadPaths: [PACKAGE_ROOT], quietDeps: true, sourceMap: true },
+      );
+
+      results.push({
+        file: path.join(PACKAGE_ROOT, file),
+        module,
+        emits: css.trim() !== "",
+        loaded: toPaths(loadedUrls),
+        sources: toPaths(sourceMap.sources),
+      });
+    } catch (error) {
+      errors.push(
+        `${module} doesn't compile on its own: ${error.sassMessage ?? error.message}`,
+      );
+    }
   }
 } finally {
   await compiler.dispose();
 }
 
-const errors = [];
 const byFile = new Map(results.map((result) => [result.file, result]));
-const emitting = new Set();
+const blamed = new Set();
 
 /**
  * Returns the file to blame for CSS written in `source`: `source` itself when it emits on its own,
@@ -66,7 +81,7 @@ function blame(result, source) {
 
   const includers = result.loaded
     .map((file) => byFile.get(file))
-    .filter((dep) => dep?.emits && dep.sources.includes(source))
+    .filter((includer) => includer?.emits && includer.sources.includes(source))
     .sort((a, b) => a.loaded.length - b.loaded.length);
 
   return includers[0]?.file ?? result.file;
@@ -77,19 +92,21 @@ for (const result of results) {
     for (const source of result.sources.length
       ? result.sources
       : [result.file]) {
-      emitting.add(blame(result, source));
+      blamed.add(blame(result, source));
     }
   }
 }
 
-for (const file of emitting) {
-  errors.push(`${byFile.get(file).module} emits CSS when it's used.`);
+for (const file of blamed) {
+  errors.push(
+    `${byFile.get(file).module} emits CSS or comments when it's used.`,
+  );
 }
 
 for (const { file, module, loaded } of results) {
   if (
     loaded.length > MAX_FILES &&
-    path.basename(file) !== "_index.scss" &&
+    !/^_?index\.scss$/.test(path.basename(file)) &&
     !AGGREGATES.has(module)
   ) {
     errors.push(
