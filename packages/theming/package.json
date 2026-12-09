@@ -27,11 +27,11 @@
     "preview:palette": "node .scripts/previewPalette.mjs",
     "serve:docs": "npx serve ./docs",
     "lint": "npm run lint:styles && npm run lint:prettier && npm run lint:sassdoc",
-    "lint:styles": "stylelint ./sass/**/*.scss --fix",
-    "lint:prettier": "prettier \"./sass/**/*.scss\" --check --ignore-path .gitignore",
+    "lint:styles": "stylelint \"./{sass,generators}/**/*.scss\" --fix",
+    "lint:prettier": "prettier \"./{sass,generators}/**/*.scss\" --check --ignore-path .gitignore",
     "lint:sassdoc": "ast-grep scan --error",
     "fix:sassdoc": "node .scripts/fixSassdoc.mjs",
-    "format": "stylelint \"./sass/**/*.{scss,css}\" --fix --allow-empty-input --ignore-path .gitignore && prettier \"./sass/**/*.{scss,css}\" --write --ignore-path .gitignore",
+    "format": "stylelint \"./{sass,generators}/**/*.{scss,css}\" --fix --allow-empty-input --ignore-path .gitignore && prettier \"./{sass,generators}/**/*.{scss,css}\" --write --ignore-path .gitignore",
     "prepack": "shx cp ../../README.md README.md && shx cp ../../LICENSE LICENSE",
     "postpack": "shx rm -f README.md LICENSE",
     "prepare": "node .scripts/setup-grammars.mjs",
@@ -41,7 +41,7 @@
     "*.{js,ts,cjs,mjs,jsx,tsx}": [
       "biome check --fix --no-errors-on-unmatched"
     ],
-    "sass/**/*.{scss,css}": [
+    "{sass,generators}/**/*.{scss,css}": [
       "npm run format",
       "npm run lint:sassdoc"
     ]
