@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/stepper' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -24,7 +24,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-stepper] - The schema used as basis for styling the component.
 ///
 /// @param {Color} $content-foreground [null] - The foreground of the step content.
 /// @param {Color} $step-background [null] - The background of the step header. PRIMARY - derives all step states.
@@ -94,13 +94,12 @@
 /// @param {List} $border-radius-indicator [null] - The border-radius of the step indicator.
 /// @param {List} $border-radius-step-header [null] - The border-radius of the step header.
 ///
-/// @requires $light-material-schema
 /// @example scss - Set custom stepper colors
 ///   $my-stepper-theme: stepper-theme($step-hover-background: red);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-stepper-theme);
 @function stepper-theme(
-    $schema: $light-material-schema,
+    $schema: $material-stepper,
 
     $content-foreground: null,
 
@@ -191,15 +190,7 @@
     $border-radius-step-header: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'stepper'};
-    $stepper-schema: ();
-
-    @if map.has-key($schema, 'stepper') {
-        $stepper-schema: map.get($schema, 'stepper');
-    } @else {
-        $stepper-schema: $schema;
-    }
-
-    $theme: digest-schema($stepper-schema);
+    $theme: digest-schema(component-schema($schema, 'stepper'));
 
     // default step
     @if not($step-hover-background) and $step-background {

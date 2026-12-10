@@ -3,7 +3,7 @@
 @use 'sass:list';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/progress' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -19,7 +19,7 @@
 /// This theme has no automatic token derivation. All fill colors are independent.
 /// The fill-color-default can accept a single color or a list of two colors for gradient effect.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-progress-circular] - The schema used as basis for styling the component.
 /// @param {Color} $track-color [null] - The base circle fill color.
 /// @param {Color | List<Color>} $fill-color-default [null] - The progress circle fill color. Can be a single color or list of two colors for gradient.
 /// @param {Color} $fill-color-danger [null] - The track danger fill color.
@@ -29,7 +29,6 @@
 /// @param {Color} $text-color [null] - The value text color.
 /// @param {Number} $diameter [null] - The progress circle diameter.
 ///
-/// @requires $light-material-schema
 ///
 /// @example scss - Change the circle progress color
 ///   $my-progress-circular-theme: progress-circular-theme(
@@ -38,7 +37,7 @@
 ///   // Pass the theme to the igx-progress-circular component mixin
 ///   @include igx-progress-circular($my-progress-circle-theme);
 @function progress-circular-theme(
-    $schema: $light-material-schema,
+    $schema: $material-progress-circular,
     $track-color: null,
     $fill-color-default: null,
     $fill-color-danger: null,
@@ -52,15 +51,7 @@
         #{config.element-prefix() + '-' + 'circular-bar'},
         #{config.element-prefix() + '-' + 'circular-progress'}
     );
-    $circular-bar-schema: ();
-
-    @if map.has-key($schema, 'circular-bar') {
-        $circular-bar-schema: map.get($schema, 'circular-bar');
-    } @else {
-        $circular-bar-schema: $schema;
-    }
-
-    $theme: digest-schema($circular-bar-schema);
+    $theme: digest-schema(component-schema($schema, 'circular-bar'));
     $fill-color-default-start: map.get($theme, 'fill-color-default');
     $fill-color-default-end: map.get($theme, 'fill-color-default');
 

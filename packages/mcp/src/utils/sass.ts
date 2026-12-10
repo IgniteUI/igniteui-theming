@@ -6,6 +6,7 @@
  * (standalone tools and platform-specific theme generators).
  */
 
+import type { ComponentTheme } from "../knowledge/component-themes.js";
 import {
   PALETTE_PRESETS,
   PALETTES_PRESETS,
@@ -153,11 +154,14 @@ export const SASS_USE_ASSEMBLY_NOTE =
  *
  * @param platform - Target platform (angular or webcomponents)
  * @param licensed - Whether to use the licensed @infragistics package (Angular only, defaults to false)
+ * @param module - The igniteui-theming module the code needs, such as `igniteui-theming/sass/color`.
+ *   Loading one module instead of the package root keeps the compilation fast. Not used for Angular.
  * @returns The inline placement comment + @use statement for the platform
  */
 export function generateUseStatement(
   platform?: Platform,
   licensed?: boolean,
+  module = "igniteui-theming",
 ): string {
   if (platform === "angular") {
     const packagePath = licensed
@@ -166,7 +170,7 @@ export function generateUseStatement(
     return `${SASS_USE_INLINE_COMMENT}\n@use "${packagePath}/theming" as *;`;
   }
   // Web Components, React, Blazor, or unspecified (always use igniteui-theming - it's free)
-  return `${SASS_USE_INLINE_COMMENT}\n@use 'igniteui-theming' as *;`;
+  return `${SASS_USE_INLINE_COMMENT}\n@use '${module}' as *;`;
 }
 
 /**
@@ -219,6 +223,97 @@ export function generatePresetImports(options: {
   }
 
   return lines;
+}
+
+// ============================================================================
+// COMPONENT THEME CODE GENERATION
+// ============================================================================
+
+/**
+ * The igniteui-theming modules every component theme loads: `tokens()` and the functions token
+ * values can use, such as `color()`, `elevation()` and `rem()`. That's everything the package
+ * root has, except the component and chart themes.
+ */
+export const COMPONENT_THEME_HELPERS = [
+  "igniteui-theming/sass/config",
+  "igniteui-theming/sass/themes/mixins",
+  "igniteui-theming/sass/themes/functions",
+  "igniteui-theming/sass/themes/config",
+  "igniteui-theming/sass/bem",
+  "igniteui-theming/sass/color",
+  "igniteui-theming/sass/elevations",
+  "igniteui-theming/sass/typography",
+  "igniteui-theming/sass/utils",
+];
+
+/**
+ * The `@use` rules of a component theme built on igniteui-theming: the helpers, the theme
+ * function and the component's schemas, instead of the whole package.
+ */
+export function componentThemeUses(
+  theme: ComponentTheme,
+  variant: ThemeVariant,
+): string[] {
+  return [...COMPONENT_THEME_HELPERS, theme.module, theme.schema[variant]].map(
+    (url) => `@use '${url}' as *;`,
+  );
+}
+
+/**
+ * The component schema of a design system and variant, such as `$dark-fluent-avatar`.
+ */
+export function componentSchemaVariable(
+  theme: ComponentTheme,
+  designSystem: DesignSystem,
+  variant: ThemeVariant,
+): string {
+  const prefix = variant === "dark" ? `dark-${designSystem}` : designSystem;
+
+  return `$${prefix}-${theme.schema.name}`;
+}
+
+/**
+ * Options for the statements of a component theme.
+ */
+export interface ComponentThemeStatementsOptions {
+  /** The theme variable, such as `$custom-avatar-theme` */
+  themeName: string;
+  /** The theme function, such as `avatar-theme` */
+  themeFunction: string;
+  /** The schema variable */
+  schema: string;
+  /** Token name-value pairs */
+  tokens: Record<string, string | number>;
+  /** The selector the theme applies to */
+  selector: string;
+  /** The component name in the comments */
+  label: string;
+}
+
+/**
+ * The statements that create a component theme and apply it to a selector with `tokens()`.
+ */
+export function componentThemeStatements(
+  options: ComponentThemeStatementsOptions,
+): string[] {
+  const args = [
+    `$schema: ${options.schema}`,
+    ...Object.entries(options.tokens).map(
+      ([name, value]) => `$${name}: ${value}`,
+    ),
+  ];
+
+  return [
+    `// Custom ${options.label} theme`,
+    `${options.themeName}: ${options.themeFunction}(`,
+    `  ${args.join(",\n  ")}`,
+    ");",
+    "",
+    `// Apply the theme to ${options.selector}`,
+    `${options.selector} {`,
+    `  @include tokens(${options.themeName});`,
+    "}",
+  ];
 }
 
 /**
@@ -433,17 +528,43 @@ export function appendShadeArgs(args: string[], input: ShadeOptions): void {
 }
 
 // ============================================================================
-// GLOBAL THEME CODE GENERATION
+// CHART THEME CODE GENERATION
 // ============================================================================
 
-/** The igniteui-theming module with `theme()`, the presets and the schemas. */
-export const THEME_ENTRY_POINT = "igniteui-theming/sass/themes/theme";
+/**
+ * Generates a chart theme that sets the given tokens to a brush list.
+ * @param themeFunctionName - The chart theme function, such as `category-chart-theme`.
+ * @param tokens - The list-valued tokens to set.
+ * @param brushes - The colors.
+ */
+export function generateChartThemeSass(
+  themeFunctionName: string,
+  tokens: string[],
+  brushes: string[],
+): string {
+  const args = tokens.map((token) => `  $${token}: (${brushes.join(", ")}),`);
+
+  return [
+    "@use 'igniteui-theming/sass/themes' as *;",
+    "@use 'igniteui-theming/sass/themes/charts' as *;",
+    "",
+    `$custom-theme: ${themeFunctionName}(`,
+    ...args,
+    ");",
+    "",
+    "@include tokens($custom-theme);",
+  ].join("\n");
+}
+
+// ============================================================================
+// GLOBAL THEME CODE GENERATION
+// ============================================================================
 
 /** The igniteui-theming module with `theme()` alone, without the presets. */
 export const GLOBAL_THEME_MODULE = "igniteui-theming/sass/themes/global-theme";
 
 /**
- * Options for a global theme built on the igniteui-theming theme entry point.
+ * Options for a global theme built on igniteui-theming.
  */
 export interface ThemeSassOptions extends ShadeOptions {
   designSystem: DesignSystem;
@@ -568,47 +689,46 @@ function generateThemeBody(options: ThemeSassOptions): ThemeBody {
 }
 
 /**
- * Generates a global theme: `typography()` and `theme()` from the theme entry point,
- * with the preset palette of the design system and variant, or a custom palette.
- * Angular apps use Angular's own `theme()` for Sass, so for Angular this is the
- * globals-only CSS output.
+ * The modules of a global theme: `theme()`, the schemas, and the palette and typography
+ * functions and presets the theme uses, instead of the theme entry point, which loads the
+ * whole package and every preset.
+ */
+function globalThemeModules(options: ThemeSassOptions, presetPalette: boolean) {
+  const modules = [GLOBAL_THEME_MODULE, "igniteui-theming/sass/themes/schemas"];
+
+  modules.push(
+    presetPalette
+      ? `igniteui-theming/sass/color/presets/${options.variant}`
+      : "igniteui-theming/sass/color",
+  );
+
+  if (options.includeTypography !== false) {
+    modules.push(
+      "igniteui-theming/sass/typography",
+      "igniteui-theming/sass/typography/presets",
+    );
+  }
+
+  return modules;
+}
+
+/**
+ * Generates a global theme: `typography()` and `theme()`, with the preset palette of the
+ * design system and variant, or a custom palette. Angular apps use Angular's own `theme()`
+ * for Sass, so for Angular this is the globals-only CSS output.
  */
 export function generateThemeSass(options: ThemeSassOptions): ThemeSassResult {
-  const { lines, variables } = generateThemeBody(options);
+  const { lines, variables, presetPalette } = generateThemeBody(options);
   const code = [
     SASS_USE_INLINE_COMMENT,
-    `@use '${THEME_ENTRY_POINT}' as *;`,
+    ...globalThemeModules(options, presetPalette).map(
+      (url) => `@use '${url}' as *;`,
+    ),
     "",
     ...lines,
   ];
 
   return { code: `${code.join("\n")}\n`, variables };
-}
-
-/**
- * Generates the theme of `generateThemeSass()` for compiling it to CSS. It loads `theme()`
- * and only the presets the theme uses, instead of the entry point, which also loads every
- * color preset. The compiled CSS is the same.
- */
-export function generateThemeCompileSass(options: ThemeSassOptions): string {
-  const { lines, presetPalette } = generateThemeBody(options);
-  const modules = [
-    "igniteui-theming/sass",
-    GLOBAL_THEME_MODULE,
-    "igniteui-theming/sass/themes/schemas",
-  ];
-
-  if (options.includeTypography !== false) {
-    modules.push("igniteui-theming/sass/typography/presets");
-  }
-
-  if (presetPalette) {
-    modules.push("igniteui-theming/sass/color/presets");
-  }
-
-  const code = [...modules.map((url) => `@use '${url}' as *;`), "", ...lines];
-
-  return `${code.join("\n")}\n`;
 }
 
 /**

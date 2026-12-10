@@ -263,7 +263,7 @@ function handleSassOutput(
   const varName = `$${paletteName}-palette`;
 
   const code = `${generateHeader(`Custom ${variant} palette with explicit shade control`)}
-${generateUseStatement(params.platform, params.licensed)}
+${generateUseStatement(params.platform, params.licensed, "igniteui-theming/sass/color")}
 
 ${paletteLines.join("\n")}
 

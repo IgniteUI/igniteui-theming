@@ -121,5 +121,5 @@ npm install igniteui-theming sass
 
 /**
  * Note: Blazor uses the same Sass as Web Components and React: typography() and theme() from the
- * igniteui-theming theme entry point. Only the build pipeline differs (npm + sass CLI vs Angular CLI).
+ * igniteui-theming modules the theme uses. Only the build pipeline differs (npm + sass CLI vs Angular CLI).
  */

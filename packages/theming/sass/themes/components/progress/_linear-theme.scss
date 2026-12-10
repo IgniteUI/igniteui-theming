@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/progress' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -17,7 +17,7 @@
 /// This theme has no automatic token derivation. All tokens are independent.
 /// Use the semantic fill colors (danger, warning, info, success) for status-based progress indicators.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-progress-linear] - The schema used as basis for styling the component.
 /// @param {Color} $track-color [null] - The main track color.
 /// @param {Color} $fill-color-default [null] - The track default fill color.
 /// @param {Color} $fill-color-danger [null] - The track danger fill color.
@@ -29,7 +29,6 @@
 /// @param {List} $track-border-radius [null] - The border radius fraction, between 0 - 8 to be used fot the progress bar track
 /// @param {Number} $track-height [null] - The linear progress track height.
 /// @param {Number} $strip-size [null] - The linear progress bar strip width.
-/// @requires $light-material-schema
 /// @example scss - Change the stripes color
 ///   $my-progress-linear-theme: progress-linear-theme(
 ///     $stripes-color: orange
@@ -37,7 +36,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-progress-linear-theme);
 @function progress-linear-theme(
-    $schema: $light-material-schema,
+    $schema: $material-progress-linear,
     $track-color: null,
     $fill-color-default: null,
     $fill-color-danger: null,
@@ -51,13 +50,7 @@
     $strip-size: null
 ) {
     $selector: (#{config.element-prefix() + '-' + 'linear-bar'}, #{config.element-prefix() + '-' + 'linear-progress'});
-    $linear-bar-schema: $schema;
-
-    @if map.has-key($schema, 'linear-bar') {
-        $linear-bar-schema: map.get($schema, 'linear-bar');
-    }
-
-    $theme: digest-schema($linear-bar-schema);
+    $theme: digest-schema(component-schema($schema, 'linear-bar'));
 
     @if not($track-border-radius) {
         $track-border-radius: map.get($theme, 'track-border-radius');

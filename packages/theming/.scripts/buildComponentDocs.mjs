@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import sassdoc from "sassdoc";
 import report from "./report.mjs";
 
@@ -112,6 +113,38 @@ function convertParamsToTokens(params = []) {
     }));
 }
 
+const COMPONENTS_DIR = "./sass/themes/components";
+const MODULE_ROOT = "igniteui-theming/sass/themes";
+
+/**
+ * Returns the modules a theme function needs: its own, and the light and dark modules
+ * of its component's schema, with the schema's name, such as `avatar` in `$material-avatar`.
+ */
+async function componentThemeModules(fn) {
+  const file = fn.file.path;
+  const source = await readFile(path.join(COMPONENTS_DIR, file), "utf8");
+  const schemaFile = source.match(
+    /@use '\.\.\/\.\.\/schemas\/components\/light\/([^']+)'/,
+  )?.[1];
+  const schemaDefault = fn.parameter?.find((p) => p.name === "schema")?.default;
+  const schemaName = schemaDefault?.match(/^\$material-(.+)$/)?.[1];
+
+  if (!schemaFile || !schemaName) {
+    throw new Error(
+      `${fn.context.name}: expected a schema module and a $material-* default $schema in ${file}.`,
+    );
+  }
+
+  return {
+    module: `${MODULE_ROOT}/components/${file.replace(/(^|\/)_([^/]+)\.scss$/, "$1$2")}`,
+    schema: {
+      name: schemaName,
+      light: `${MODULE_ROOT}/schemas/components/light/${schemaFile}`,
+      dark: `${MODULE_ROOT}/schemas/components/dark/${schemaFile}`,
+    },
+  };
+}
+
 async function extractComponentThemes() {
   const data = await sassdoc.parse("./sass/themes/components/**/*-theme.scss", {
     verbose: false,
@@ -147,6 +180,7 @@ async function extractComponentThemes() {
       primaryTokens: parsed.primaryTokens,
       primaryTokensSummary: parsed.summary || undefined,
       tokens: convertParamsToTokens(fn.parameter),
+      ...(await componentThemeModules(fn)),
     };
   }
 

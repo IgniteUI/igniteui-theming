@@ -2,7 +2,7 @@
 @use '../mixins' as *;
 @use '../functions' as *;
 @use '../config' as *;
-@use '../schemas/charts' as *;
+@use '../schemas/charts/light/doughnut-chart' as *;
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
@@ -14,7 +14,7 @@
 /// @author <a href="https://github.com/simeonoff" target="_blank">Simeon Simeonoff</a>
 ////
 
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-doughnut-chart] - The schema used as basis for styling the component.
 /// @param {Color} $others-category-fill [null] - Sets the fill color for others category.
 /// @param {Number} $others-category-opacity [null] - Sets the opacity for others category.
 /// @param {Color} $others-category-stroke [null] - Sets the others category stroke color.
@@ -30,7 +30,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chart-theme);
 @function doughnut-chart-theme(
-    $schema: $light-material-schema,
+    $schema: $material-doughnut-chart,
     $target: 'angular',
 
     $brushes: null,
@@ -46,15 +46,7 @@
 ) {
     $name: 'doughnut-chart';
     $selector: #{element-prefix()}-#{$name};
-    $chart-schema: ();
-
-    @if map.has-key($schema, $name) {
-        $chart-schema: map.get($schema, $name);
-    } @else {
-        $chart-schema: $schema;
-    }
-
-    $theme: digest-schema($chart-schema);
+    $theme: digest-schema(component-schema($schema, $name));
 
     @return extend(
         $theme,

@@ -240,7 +240,7 @@ function buildOutputFormatNotes(hasThemingPackage: boolean): string[] {
       "The `igniteui-theming` package is installed in this project.",
       "",
       "- **CSS output** is compiled server-side by the MCP — no Sass toolchain needed.",
-      "- **Sass output** uses `@use 'igniteui-theming' as *;` and requires the `loadPaths` configuration described above.",
+      "- **Sass output** loads only the `igniteui-theming` modules it uses, such as `@use 'igniteui-theming/sass/themes/global-theme' as *;`, and requires the `loadPaths` configuration described above.",
     );
   }
 

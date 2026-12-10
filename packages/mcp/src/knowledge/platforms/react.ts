@@ -118,5 +118,5 @@ module.exports = {
 
 /**
  * Note: React uses the same Sass as Web Components: typography() and theme() from the
- * igniteui-theming theme entry point. Only the bundling differs (Vite vs Angular CLI).
+ * igniteui-theming modules the theme uses. Only the bundling differs (Vite vs Angular CLI).
  */

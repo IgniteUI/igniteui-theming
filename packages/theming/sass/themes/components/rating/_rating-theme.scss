@@ -2,7 +2,7 @@
 @use 'sass:meta';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/rating' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -20,7 +20,7 @@
 /// Use symbol-empty-color and symbol-full-color for text-based symbols.
 /// Use symbol-empty-filter and symbol-full-filter for image/SVG-based symbols.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-rating] - The schema used as basis for styling the component.
 /// @param {Color} $label-color [null] - sets the color for the label.
 /// @param {Color} $value-label [null] - sets the color for the value label.
 /// @param {Number} $symbol-size [null] - the size of the symbols.
@@ -32,22 +32,13 @@
 /// @param {Color} $disabled-value-label [null] - sets the color for the value label in disabled state.
 /// @param {Color} $disabled-empty-symbol-color [null] - sets the idle color for the symbol in disabled state when it is a plane text.
 /// @param {Color} $disabled-full-symbol-color [null] - sets the color for the symbol in selected/disabled state when it is a plane text.
-/// @requires $light-material-schema
 /// @example scss - Change the rating filled symbol color
 ///   $my-rating-theme: rating-theme($symbol-full-color: red);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-rating-theme);
-@function rating-theme($schema: $light-material-schema, $rest...) {
+@function rating-theme($schema: $material-rating, $rest...) {
     $selector: 'igc-rating';
-    $rating-schema: ();
-
-    @if map.has-key($schema, 'rating') {
-        $rating-schema: map.get($schema, 'rating');
-    } @else {
-        $rating-schema: $schema;
-    }
-
-    $theme: digest-schema($rating-schema);
+    $theme: digest-schema(component-schema($schema, 'rating'));
 
     @return extend(
         $theme,

@@ -5,7 +5,7 @@
  * valid Sass theme code for Ignite UI for Web Components applications.
  *
  * Key differences from Angular:
- * - Uses `typography()` and `theme()` from the igniteui-theming theme entry point
+ * - Uses `typography()` and `theme()` from the igniteui-theming modules the theme uses
  * - Ships precompiled CSS themes, but users can install igniteui-theming for custom Sass themes
  * - Components use ThemingController for runtime theme switching via CSS variables
  * - Generated CSS variables follow --ig-* naming convention
