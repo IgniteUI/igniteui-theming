@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { BLAZOR_USAGE_EXAMPLES } from "../../knowledge/platforms/blazor.js";
 import { REACT_USAGE_EXAMPLES } from "../../knowledge/platforms/react.js";
 import { WEBCOMPONENTS_USAGE_EXAMPLES } from "../../knowledge/platforms/webcomponents.js";
-import { generateThemeSass, THEME_ENTRY_POINT } from "../../utils/sass.js";
+import { GLOBAL_THEME_MODULE, generateThemeSass } from "../../utils/sass.js";
 
 const examples = {
   webcomponents: [
@@ -30,9 +30,9 @@ const examples = {
 describe("theme examples", () => {
   it.each(
     Object.entries(examples),
-  )("builds the %s examples on typography() and theme() from the entry point", (_, list) => {
+  )("builds the %s examples on typography() and theme()", (_, list) => {
     for (const example of list) {
-      expect(example).toContain(`@use '${THEME_ENTRY_POINT}' as *;`);
+      expect(example).toContain(`@use '${GLOBAL_THEME_MODULE}' as *;`);
       expect(example).toContain("@include theme($palette: ");
       expect(example).not.toMatch(
         /@include (palette|elevations|sizing|spacing)\(/,

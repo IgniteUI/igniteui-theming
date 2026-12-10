@@ -937,7 +937,7 @@ describe("handleCreateComponentTheme", () => {
     });
 
     const text = result.content[0].text;
-    expect(text).toContain("$schema: $light-bootstrap-schema");
+    expect(text).toContain("$schema: $bootstrap-avatar");
   });
 
   // ===== Child Component Tests =====
