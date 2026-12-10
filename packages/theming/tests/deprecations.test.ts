@@ -12,10 +12,12 @@ describe("deprecations", () => {
     await sass.compileAsync(path.join(__dirname, "e2e", "theme.scss"), {
       verbose: true,
       logger: {
-        warn(message, { deprecation, deprecationType, span }) {
-          if (deprecation) {
+        warn(message, options) {
+          if (options.deprecation) {
+            const { deprecationType, span } = options;
+
             deprecations.push(
-              `[${deprecationType?.id}] ${span?.url?.pathname}:${span?.start.line} ${message}`,
+              `[${deprecationType.id}] ${span?.url?.pathname}:${span?.start.line} ${message}`,
             );
           }
         },
