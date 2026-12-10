@@ -294,7 +294,7 @@ $_design-systems: ('material', 'fluent', 'bootstrap', 'indigo');
         @return #{$self};
     }
 
-    $alpha: math.percentage(color.alpha(map.get($shade, 'raw')));
+    $alpha: math.percentage(color.channel(map.get($shade, 'raw'), 'alpha'));
 
     @return string.unquote('color-mix(in srgb, rgb(from #{$self} r g b) #{$alpha}, var(--ig-#{$name}-#{$backdrop}))');
 }
