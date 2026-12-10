@@ -179,31 +179,38 @@ const probe = (
   );
 };
 
+/** A sample left out of a partial table. */
+export const SKIPPED = "------";
+
 /** The sampled rows of one subject's table, and the most contrast they reach. */
 const tableOf = (
   payloads: Map<string, string[]>,
   prefix: string,
   key: string,
   anchor: string,
+  keep: (k: number) => boolean,
 ) => {
   const rows = SHADES.map(() => [] as string[]);
+  const reference = toRgb(anchor);
+  let ceiling = 0;
 
   for (let k = 0; k < SAMPLES; k++) {
+    if (!keep(k)) {
+      for (const row of rows) row.push(SKIPPED);
+      continue;
+    }
+
     const literals = payloads.get(`${prefix}_${k}`);
     if (!literals)
       throw new Error(`scales: missing rule for ${key} sample ${k}`);
 
     literals.forEach((literal, position) => {
-      rows[position].push(hex(toRgb(literal)).slice(1));
+      const h = hex(toRgb(literal)).slice(1);
+
+      rows[position].push(h);
+      ceiling = Math.max(ceiling, contrast(toRgb(`#${h}`), reference));
     });
   }
-
-  const reference = toRgb(anchor);
-  const ceiling = Math.max(
-    ...rows.flatMap((row) =>
-      row.map((h) => contrast(toRgb(`#${h}`), reference)),
-    ),
-  );
 
   return {
     ceiling: Number(ceiling.toFixed(3)),
@@ -215,55 +222,65 @@ const tableOf = (
   };
 };
 
+/**
+ * Builds every subject's tables, compiling only the samples `keep` accepts. The others
+ * are left as `SKIPPED`, and the ceiling is read from the samples compiled.
+ */
+export const buildScales = async (
+  keep: (k: number) => boolean = () => true,
+): Promise<ScaleData> => {
+  const subjects = await definitions();
+  const targets = sampled()
+    .map((target, k) => ({ target, k }))
+    .filter(({ k }) => keep(k));
+  const rules = subjects.flatMap((subject, s) => [
+    ...targets.map(({ target, k }) =>
+      probe(`${s}s_${k}`, subject, target, "surface"),
+    ),
+    ...(subject.family === "gray"
+      ? targets.map(({ target, k }) =>
+          probe(`${s}w_${k}`, subject, target, "white"),
+        )
+      : []),
+  ]);
+  const { css, warnings } = await compile(
+    `@use 'sass:map';\n@use 'sass/color' as *;\n@use 'sass/color/types' as types;\n` +
+      HEX_USE +
+      HEX_FN +
+      rules.join("\n"),
+    {
+      // Sampling deliberately runs past what a subject can reach, so the generator's
+      // "wanted X but only reaches Y" is the probe working, not a problem. `ceiling`
+      // carries the same information, per subject.
+      expected: /wanted [\d.]+:1 but its hue only reaches/,
+    },
+  );
+
+  const payloads = new Map<string, string[]>();
+  for (const [, index, payload] of css.matchAll(
+    /o(\d+[sw]_\d+)\s*\{\s*v:\s*"([^"]+)"/g,
+  )) {
+    payloads.set(index, payload.split("|"));
+  }
+
+  return {
+    warnings,
+    subjects: subjects.map((subject, s) => ({
+      ...subject,
+      ...tableOf(payloads, `${s}s`, subject.key, subject.anchor, keep),
+      white:
+        subject.family === "gray"
+          ? tableOf(payloads, `${s}w`, subject.key, "#ffffff", keep)
+          : undefined,
+    })),
+  };
+};
+
 export const scaleData = defineProvider<ScaleData>({
   id: "color.scales",
   module: import.meta.url,
   deps: [COLOR_SASS],
-  async build() {
-    const subjects = await definitions();
-    const targets = sampled();
-    const rules = subjects.flatMap((subject, s) => [
-      ...targets.map((target, k) =>
-        probe(`${s}s_${k}`, subject, target, "surface"),
-      ),
-      ...(subject.family === "gray"
-        ? targets.map((target, k) =>
-            probe(`${s}w_${k}`, subject, target, "white"),
-          )
-        : []),
-    ]);
-    const { css, warnings } = await compile(
-      `@use 'sass:map';\n@use 'sass/color' as *;\n@use 'sass/color/types' as types;\n` +
-        HEX_USE +
-        HEX_FN +
-        rules.join("\n"),
-      {
-        // Sampling deliberately runs past what a subject can reach, so the generator's
-        // "wanted X but only reaches Y" is the probe working, not a problem. `ceiling`
-        // carries the same information, per subject.
-        expected: /wanted [\d.]+:1 but its hue only reaches/,
-      },
-    );
-
-    const payloads = new Map<string, string[]>();
-    for (const [, index, payload] of css.matchAll(
-      /o(\d+[sw]_\d+)\s*\{\s*v:\s*"([^"]+)"/g,
-    )) {
-      payloads.set(index, payload.split("|"));
-    }
-
-    return {
-      warnings,
-      subjects: subjects.map((subject, s) => ({
-        ...subject,
-        ...tableOf(payloads, `${s}s`, subject.key, subject.anchor),
-        white:
-          subject.family === "gray"
-            ? tableOf(payloads, `${s}w`, subject.key, "#ffffff")
-            : undefined,
-      })),
-    };
-  },
+  build: () => buildScales(),
 });
 
 register(scaleData);
