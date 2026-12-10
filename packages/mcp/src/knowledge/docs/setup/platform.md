@@ -32,7 +32,7 @@ When `platform` is `"generic"`:
 
 - No Ignite UI product framework was found. The project can still use `igniteui-theming` directly.
 - Use `platform: "generic"` in all subsequent tool calls.
-- The Sass import is `@use 'igniteui-theming' as *;`.
+- Sass output loads only the `igniteui-theming` modules it uses. See [Sass imports for non-Angular platforms](#sass-imports-for-non-angular-platforms).
 
 **Tool eligibility in generic mode:**
 
@@ -223,28 +223,21 @@ The size steps (`--ig-size-small/medium/large`) and the spacing are always decla
 - Layout tools target the root selector or a custom `scope`.
 - Read `theming://platforms/generic` for presets available in this mode.
 
-### Preset imports for non-Angular platforms
+### Sass imports for non-Angular platforms
 
-`create_theme` uses the theme entry point, which forwards the root module, all the presets and the schemas, like Angular's `igniteui-angular/theming`:
+For Web Components, React, Blazor and Generic, the generated Sass loads only the `igniteui-theming` modules it uses, not the package root (`@use 'igniteui-theming' as *;`), which loads the whole package. A stylesheet compiles in milliseconds instead of hundreds of milliseconds.
 
-```scss
-@use 'igniteui-theming/sass/themes/theme' as *;
-```
+| Tool | Modules |
+| --- | --- |
+| `create_theme` | `themes/global-theme` for `theme()`, `themes/schemas`, `color` for a custom palette or `color/presets/<variant>` for a preset one, and `typography` with `typography/presets` |
+| `create_component_theme` | `themes/mixins` for `tokens()`, `color`, `typography` and `utils` for functions such as `color()` and `rem()` in token values, the component's theme module, such as `themes/components/avatar/avatar-theme`, and its schemas, such as `themes/schemas/components/light/avatar` |
+| `create_palette`, `create_custom_palette` | `color` |
+| `create_typography` | `typography` and `typography/presets` |
+| `create_elevations` | `elevations` and `elevations/presets` |
 
-With the root module alone, for all non-Angular platforms (Web Components, React, Blazor, Generic), using preset variables such as `$material-type-scale`, `$indigo-type-scale`, `$material-elevations`, or `$indigo-elevations` requires additional `@use` imports beyond the base `@use 'igniteui-theming' as *;`:
+All the paths start with `igniteui-theming/sass/`. A component theme takes the component's schema, such as `$bootstrap-avatar` or `$dark-bootstrap-avatar`, instead of a full schema.
 
-```scss
-// Base module (always required)
-@use 'igniteui-theming' as *;
-
-// Typography presets (required for $<designSystem>-type-scale variables)
-@use 'igniteui-theming/sass/typography/presets' as *;
-
-// Elevation presets (required for $material-elevations / $indigo-elevations)
-@use 'igniteui-theming/sass/elevations/presets' as *;
-```
-
-The MCP tools `create_typography` and `create_elevations` include these imports in their generated Sass output. Angular is not affected — its `igniteui-angular/theming` module re-exports all presets.
+Angular uses `igniteui-angular/theming`, which forwards the theming functions, the presets and the schemas.
 
 ---
 

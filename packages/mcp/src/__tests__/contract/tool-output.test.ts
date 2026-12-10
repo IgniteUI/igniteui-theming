@@ -17,6 +17,9 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import * as sass from "sass-embedded";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { generateComponentTheme } from "../../generators/sass.js";
+import { hasVariants } from "../../knowledge/component-metadata.js";
+import { COMPONENT_THEMES } from "../../knowledge/component-themes.js";
 import { createServer } from "../../server.js";
 import {
   createComponentThemeSchema,
@@ -35,6 +38,7 @@ import {
   setSizeSchema,
   setSpacingInputSchema,
 } from "../../tools/index.js";
+import { COMPONENT_THEME_HELPERS } from "../../utils/sass.js";
 
 type Platform = "angular" | "webcomponents" | "react" | "blazor" | "generic";
 
@@ -304,6 +308,24 @@ describe("tool output compiles", () => {
         tokens: { background: "#7b2cbf" },
       });
     });
+
+    it.each(
+      cartesian({ platform: PRODUCT_PLATFORMS, output: OUTPUTS }),
+    )("avatar / $platform / $output with functions in token values", async ({
+      platform,
+      output,
+    }) => {
+      await expectCompiles("create_component_theme", {
+        platform,
+        output,
+        component: "avatar",
+        tokens: {
+          background: "color($color: primary, $variant: 500)",
+          color: "contrast-color($color: primary, $variant: 500)",
+          "border-radius": "rem(4px)",
+        },
+      });
+    });
   });
 
   describe("create_palette", () => {
@@ -440,6 +462,99 @@ describe("tool output compiles", () => {
         ...scopeArgs(scope),
       });
     });
+  });
+});
+
+// A function a component theme doesn't load passes through to the CSS as text, so nothing fails.
+describe("component theme helpers", () => {
+  it("have every function and variable of the package root, except the component and chart themes", async () => {
+    const modules = [
+      "igniteui-theming/sass/themes/components",
+      "igniteui-theming/sass/themes/charts",
+      ...COMPONENT_THEME_HELPERS,
+    ];
+
+    await compileBlock({
+      lang: "scss",
+      code: `
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:meta';
+@use 'igniteui-theming' as root;
+${modules.map((url, i) => `@use '${url}' as m${i};`).join("\n")}
+
+$functions: ();
+$variables: ();
+@each $module in (${modules.map((_, i) => `'m${i}'`).join(", ")}) {
+  $functions: map.merge($functions, meta.module-functions($module));
+  $variables: map.merge($variables, meta.module-variables($module));
+}
+
+$missing: ();
+@each $name, $_ in meta.module-functions('root') {
+  @if not map.has-key($functions, $name) {
+    $missing: list.append($missing, $name, comma);
+  }
+}
+@each $name, $_ in meta.module-variables('root') {
+  @if not map.has-key($variables, $name) {
+    $missing: list.append($missing, '$#{$name}', comma);
+  }
+}
+
+@if list.length($missing) > 0 {
+  @error 'Missing: #{$missing}';
+}
+`,
+    });
+  });
+
+  it.each(
+    OUTPUTS,
+  )("resolve in the token values of the CSS output (%s)", async (output) => {
+    const { text } = await callTool("create_component_theme", {
+      platform: "webcomponents",
+      output,
+      component: "card",
+      tokens: {
+        "resting-shadow": "elevation(5)",
+        "border-radius": "border-radius(rem(4px))",
+      },
+    });
+    const [block] = extractBlocks(text);
+    const css = block.lang === "css" ? block.code : await compileBlock(block);
+
+    expect(css).toContain(
+      "--ig-card-resting-elevation: var(--ig-elevation-5);",
+    );
+    expect(css).not.toMatch(/\b(elevation|border-radius|rem)\(/);
+  });
+});
+
+// The modules and schema variables of a component theme come from the theme data.
+// Components with variants, such as button, are themed through a variant.
+describe.concurrent("every component theme compiles", () => {
+  it.each(
+    Object.keys(COMPONENT_THEMES).filter((name) => !hasVariants(name)),
+  )("%s in every design system and variant", async (component) => {
+    for (const { designSystem, variant } of cartesian({
+      designSystem: DESIGN_SYSTEMS,
+      variant: VARIANTS,
+    })) {
+      const { code } = generateComponentTheme({
+        platform: "webcomponents",
+        component,
+        designSystem,
+        variant,
+        tokens: {},
+      });
+
+      await compileBlock({ lang: "scss", code }).catch((error: Error) => {
+        throw new Error(
+          `${designSystem} ${variant}:\n${code}\n\n${error.message}`,
+        );
+      });
+    }
   });
 });
 

@@ -521,10 +521,11 @@ export const TOOL_DESCRIPTIONS = {
   3. Applies the theme using the theme() mixin, with the elevations of the design system
      (if includeElevations: true)
 
-  For Web Components, React, Blazor and standalone use, typography() and theme() come from
-  igniteui-theming/sass/themes/theme. theme() also declares the spacing, size steps and theme
-  markers, registers the core properties and styles the .ig-scrollbar class. Its $exclude omits
-  parts: core, palette, elevations, markers, scrollbar (see "theming://guidance/platform-setup").
+  For Web Components, React, Blazor and standalone use, the output loads only the igniteui-theming
+  modules it uses, such as themes/global-theme for theme(). theme() also declares the spacing, size
+  steps and theme markers, registers the core properties and styles the .ig-scrollbar class. Its
+  $exclude omits parts: core, palette, elevations, markers, scrollbar (see
+  "theming://guidance/platform-setup").
 </workflow>
 
 <important_notes>
@@ -990,12 +991,18 @@ export const TOOL_DESCRIPTIONS = {
     }
   }
 
-  Generates:
+  Generates (it loads only tokens(), the color, typography and utility functions, the theme
+  function and the component's schemas):
   \`\`\`scss
-  @use 'igniteui-theming' as *;
+  @use 'igniteui-theming/sass/themes/mixins' as *;
+  @use 'igniteui-theming/sass/color' as *;
+  @use 'igniteui-theming/sass/typography' as *;
+  @use 'igniteui-theming/sass/utils' as *;
+  @use 'igniteui-theming/sass/themes/components/avatar/avatar-theme' as *;
+  @use 'igniteui-theming/sass/themes/schemas/components/dark/avatar' as *;
 
   $custom-avatar-theme: avatar-theme(
-    $schema: $dark-bootstrap-schema,
+    $schema: $dark-bootstrap-avatar,
     $background: #ff5722
   );
 
