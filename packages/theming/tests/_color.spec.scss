@@ -41,6 +41,21 @@ $_palette: palette(
     $error: $_error,
     $theme: 'material',
 );
+$_sky-on-white: palette(
+    $primary: #09f,
+    $secondary: #09f,
+    $surface: #fff,
+);
+$_sky-on-dark: palette(
+    $primary: #09f,
+    $secondary: #09f,
+    $surface: #222,
+);
+$_sky-on-ink: palette(
+    $primary: #09f,
+    $secondary: #09f,
+    $surface: #1a1a24,
+);
 // The original multiplier-based generator, still reachable as an escape hatch.
 $_legacy-palette: palette(
     $primary: $_primary,
@@ -522,11 +537,7 @@ $_legacy-palette: palette(
             }
 
             @include it('emits concrete colors, not runtime expressions') {
-                $p: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #fff,
-                );
+                $p: $_sky-on-white;
 
                 @each $v in $_numbered {
                     @include assert-equal(meta.type-of(map.get($p, 'primary', $v)), 'color');
@@ -553,21 +564,13 @@ $_legacy-palette: palette(
                 // sunken goes toward black and raised/overlay toward white, so a page at
                 // either extreme resolves the roles it has no room for onto itself —
                 // elevation is carried by shadow there, the way light themes really work.
-                $white: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #fff,
-                );
+                $white: $_sky-on-white;
                 $black: palette(
                     $primary: #09f,
                     $secondary: #09f,
                     $surface: #000,
                 );
-                $mid: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #1a1a24,
-                );
+                $mid: $_sky-on-ink;
 
                 // white page: nothing lighter exists
                 @include assert-equal(color($white, surface, 'raised'), #fff);
@@ -589,16 +592,8 @@ $_legacy-palette: palette(
             }
 
             @include it('keeps translucent containers translucent') {
-                $p: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #fff,
-                );
-                $dark: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #1a1a24,
-                );
+                $p: $_sky-on-white;
+                $dark: $_sky-on-ink;
 
                 @include assert-equal(color($p, surface, 'container'), rgba(#000, 0.03));
                 @include assert-equal(color($dark, surface, 'container'), rgba(#fff, 0.03));
@@ -607,11 +602,7 @@ $_legacy-palette: palette(
             @include it('carries a tinted background through its layers') {
                 // A cool dark and a warm dark are a deliberate choice, and the tint sits
                 // well below the threshold that rounds a near-gray seed to neutral.
-                $p: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #1a1a24,
-                );
+                $p: $_sky-on-ink;
                 $raised: color($p, surface, 'raised');
 
                 @include assert-true(
@@ -683,11 +674,7 @@ $_legacy-palette: palette(
             }
 
             @include it('follows the grayscale rhythm the component schemas expect') {
-                $p: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #fff,
-                );
+                $p: $_sky-on-white;
                 // The eased scale reproduces the original grayscale to within ~1 JND,
                 // so existing schemas keep their intended weight.
                 $expected: (
@@ -703,11 +690,7 @@ $_legacy-palette: palette(
             }
 
             @include it('follows the original dark grayscale on a dark surface') {
-                $p: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #222,
-                );
+                $p: $_sky-on-dark;
                 // The legacy dark grays: the light lightness table read the other way.
                 $expected: (
                     '50': 13%,
@@ -731,11 +714,7 @@ $_legacy-palette: palette(
             }
 
             @include it('keeps a white-anchored gray fixed and reverses it on a dark surface') {
-                $light: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #fff,
-                );
+                $light: $_sky-on-white;
                 $dark: palette(
                     $primary: #09f,
                     $secondary: #09f,
@@ -757,23 +736,19 @@ $_legacy-palette: palette(
                 $p: palette(
                     $primary: #09f,
                     $secondary: #09f,
-                    $surface: #222,
+                    $surface: #181818,
                     $scales: (
                         'gray': 'even',
                     ),
                 );
 
                 // shade 50 sits nearest the page, and the range is read from it
-                @include assert-true(contrast(color($p, gray, 50), #222) < 1.25);
-                @include assert-true(contrast(color($p, gray, 400), #222) < 4);
+                @include assert-true(contrast(color($p, gray, 50), #181818) < 1.25);
+                @include assert-true(contrast(color($p, gray, 400), #181818) < 4);
             }
 
             @include it('takes an anchor on an inline scale') {
-                $preset: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #222,
-                );
+                $preset: $_sky-on-dark;
                 $inline: palette(
                     $primary: #09f,
                     $secondary: #09f,
@@ -786,11 +761,7 @@ $_legacy-palette: palette(
                         ),
                     ),
                 );
-                $light: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #fff,
-                );
+                $light: $_sky-on-white;
 
                 @include assert-equal(color($inline, gray, 300), color($preset, gray, 300));
                 // chromatic families are measured against white either way
@@ -798,11 +769,7 @@ $_legacy-palette: palette(
             }
 
             @include it('accepts an unquoted white anchor') {
-                $preset: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #222,
-                );
+                $preset: $_sky-on-dark;
                 $unquoted: palette(
                     $primary: #09f,
                     $secondary: #09f,
@@ -840,11 +807,7 @@ $_legacy-palette: palette(
                         ),
                     ),
                 );
-                $preset: palette(
-                    $primary: #09f,
-                    $secondary: #09f,
-                    $surface: #222,
-                );
+                $preset: $_sky-on-dark;
 
                 @include assert-equal(color($top-level, gray, 300), color($per-family, gray, 300));
                 @include assert-unequal(color($top-level, gray, 300), color($preset, gray, 300));

@@ -35,8 +35,8 @@ import type { DetectPlatformParams } from "../schemas.js";
  * Only validates the fields we need for platform detection.
  */
 const packageJsonSchema = z.object({
-  dependencies: z.record(z.string()).optional(),
-  devDependencies: z.record(z.string()).optional(),
+  dependencies: z.record(z.string(), z.string()).optional(),
+  devDependencies: z.record(z.string(), z.string()).optional(),
 });
 
 /**

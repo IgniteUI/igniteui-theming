@@ -50,7 +50,7 @@ const scalesSchema = z
         return scales;
       }
 
-      const fail = (message: string, path: (string | number)[] = []) =>
+      const fail = (message: string, path: PropertyKey[] = []) =>
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message,
@@ -235,7 +235,7 @@ export const createTypographySchema = z.object({
   fontFamily: z.string().describe(PARAM_DESCRIPTIONS.fontFamily),
   designSystem: designSystemSchema.describe(PARAM_DESCRIPTIONS.designSystem),
   customScale: z
-    .record(typeStyleSchema)
+    .record(z.string(), typeStyleSchema)
     .optional()
     .describe(PARAM_DESCRIPTIONS.customScale),
   name: z.string().optional().describe(PARAM_DESCRIPTIONS.name),

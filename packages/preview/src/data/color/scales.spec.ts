@@ -9,11 +9,18 @@ import {
   readingFor,
   SCALE_PRESETS,
   type ScalePreset,
+  sampleIndex,
+  targets,
 } from "../../scale-math.js";
 import { SHADES, type Theme } from "../../variants.js";
-import { resolve } from "../cache.js";
 import { compile } from "./sass-util.js";
-import { type ScaleSubject, scaleData } from "./scales.js";
+import {
+  buildScales,
+  SAMPLES,
+  type ScaleSubject,
+  SKIPPED,
+  SPAN,
+} from "./scales.js";
 
 /** What the generator itself produces for a subject under a shipped scale. */
 const rampFromSass = async (subject: ScaleSubject, preset: ScalePreset) => {
@@ -52,9 +59,16 @@ const record = (subject: ScaleSubject, name: string) => {
   return clear;
 };
 
-// The real cache: the provider compiles thousands of Sass rules and the result is keyed
-// by its inputs, so a warm run here is the same data the dev server serves.
-const data = await resolve(scaleData);
+// The samples the shipped presets read, and the last one, which holds the ceiling.
+const read = new Set([
+  ...SCALE_PRESETS.flatMap((preset) =>
+    targets(preset).map((t) =>
+      sampleIndex({ samples: SAMPLES, span: SPAN }, t),
+    ),
+  ),
+  SAMPLES - 1,
+]);
+const data = await buildScales((k) => read.has(k));
 
 /**
  * Subjects are derived from the shipped palettes, so they are addressed by what they
@@ -94,9 +108,9 @@ describe("the scale lookup table", () => {
       const anchor = toRgb(subject.anchor);
       const { samples, rows } = subject.table;
       const reached = rows.flatMap((row) =>
-        Array.from({ length: samples }, (_, k) =>
-          contrast(toRgb(`#${row.slice(k * 6, k * 6 + 6)}`), anchor),
-        ),
+        Array.from({ length: samples }, (_, k) => row.slice(k * 6, k * 6 + 6))
+          .filter((h) => h !== SKIPPED)
+          .map((h) => contrast(toRgb(`#${h}`), anchor)),
       );
 
       expect(Math.max(...reached)).toBeLessThanOrEqual(subject.ceiling + 0.001);

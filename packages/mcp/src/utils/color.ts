@@ -3,7 +3,7 @@
  * Calls the actual Sass luminance() and contrast() functions for accurate validation.
  */
 
-import * as sass from "sass-embedded";
+import { compileString } from "./compiler.js";
 import { themingImporter } from "./theming-resolve.js";
 
 /**
@@ -77,7 +77,7 @@ $lum: color.luminance(${color});
 `;
 
   try {
-    const result = await sass.compileStringAsync(sassCode, {
+    const result = await compileString(sassCode, {
       importers: [themingImporter],
     });
 
@@ -126,7 +126,7 @@ $ratio: color.contrast(${color1}, ${color2});
 `;
 
   try {
-    const result = await sass.compileStringAsync(sassCode, {
+    const result = await compileString(sassCode, {
       importers: [themingImporter],
     });
 
@@ -191,7 +191,7 @@ export async function analyzeSurfaceGrayColors(params: {
   const sassCode = sassLines.join("\n");
 
   try {
-    const result = await sass.compileStringAsync(sassCode, {
+    const result = await compileString(sassCode, {
       importers: [themingImporter],
     });
 
@@ -291,7 +291,7 @@ export async function validateColorsInBatch(
   const sassCode = sassLines.join("\n");
 
   try {
-    const result = await sass.compileStringAsync(sassCode, {
+    const result = await compileString(sassCode, {
       importers: [themingImporter],
     });
 
@@ -342,7 +342,7 @@ $hue: color.channel(${color}, "hue", $space: hsl);
 `;
 
   try {
-    const result = await sass.compileStringAsync(sassCode, {
+    const result = await compileString(sassCode, {
       importers: [themingImporter],
     });
 
@@ -423,7 +423,7 @@ export async function analyzeColorsWithHue(
   const sassCode = sassLines.join("\n");
 
   try {
-    const result = await sass.compileStringAsync(sassCode, {
+    const result = await compileString(sassCode, {
       importers: [themingImporter],
     });
 

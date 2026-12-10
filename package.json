@@ -24,6 +24,7 @@
     "test": "vitest run",
     "lint": "npm run lint:biome && npm run lint --workspaces --if-present",
     "lint:biome": "biome check",
+    "typecheck": "npm run typecheck --workspaces --if-present",
     "format": "biome check --fix && npm run format --workspaces --if-present",
     "prepare": "husky install && npm run prepare --workspaces --if-present",
     "coverage": "vitest run --coverage",
@@ -41,7 +42,7 @@
     "tsx": "^4.23.15",
     "typescript": "^6.0.0",
     "vite": "^8.3.4",
-    "vite-plugin-dts": "^4.5.4",
+    "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.0.4"
   }
 }

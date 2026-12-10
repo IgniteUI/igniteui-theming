@@ -7,7 +7,6 @@
  * 3. Handle validation and warnings correctly
  */
 
-import * as sass from "sass-embedded";
 import { describe, expect, it } from "vitest";
 import { handleCreateComponentTheme } from "../../../tools/handlers/component-theme.js";
 import { handleCreateCustomPalette } from "../../../tools/handlers/custom-palette.js";
@@ -20,6 +19,7 @@ import {
 import { handleCreatePalette } from "../../../tools/handlers/palette.js";
 import { handleCreateTheme } from "../../../tools/handlers/theme.js";
 import { handleCreateTypography } from "../../../tools/handlers/typography.js";
+import { compileString } from "../../../utils/compiler.js";
 import {
   SASS_USE_ASSEMBLY_NOTE,
   SASS_USE_INLINE_COMMENT,
@@ -157,7 +157,7 @@ describe("handleCreatePalette", () => {
         output: "css",
         scales: "carbon",
       });
-      const { css: carbon } = await sass.compileStringAsync(
+      const { css: carbon } = await compileString(
         `@use 'igniteui-theming/sass/color' as *;
         :root {
           @include palette(palette(${colors.primary}, ${colors.secondary}, ${colors.surface}, $scales: 'carbon'));

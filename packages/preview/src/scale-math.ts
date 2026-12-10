@@ -140,20 +140,28 @@ export interface ScaleTable {
   rows: string[];
 }
 
+/** The index of the sample nearest to `contrast`. */
+export const sampleIndex = (
+  { samples, span }: Pick<ScaleTable, "samples" | "span">,
+  contrast: number,
+) => {
+  const fraction = Math.log(contrast / span[0]) / Math.log(span[1] / span[0]);
+
+  return Math.min(
+    samples - 1,
+    Math.max(0, Math.round(fraction * (samples - 1))),
+  );
+};
+
 /** The hex at `position` nearest to `contrast`, by index into the sampled span. */
 export const lookup = (
   table: ScaleTable,
   position: number,
   contrast: number,
 ) => {
-  const { samples, span, rows } = table;
-  const fraction = Math.log(contrast / span[0]) / Math.log(span[1] / span[0]);
-  const k = Math.min(
-    samples - 1,
-    Math.max(0, Math.round(fraction * (samples - 1))),
-  );
+  const k = sampleIndex(table, contrast);
 
-  return rows[position].slice(k * 6, k * 6 + 6);
+  return table.rows[position].slice(k * 6, k * 6 + 6);
 };
 
 /** The ten hexes a scale produces from a table. */

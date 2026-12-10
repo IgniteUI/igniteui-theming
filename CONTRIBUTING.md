@@ -6,10 +6,11 @@
 npm ci
 npm run build
 npm run lint
+npm run typecheck
 npm test
 ```
 
-`npm run lint` checks the Sass sources with Stylelint and Prettier, the repo's own rules with ast-grep, and the TypeScript sources with Biome. It also checks that each Sass module emits no CSS and loads no more than 40 files when it's used.
+`npm run lint` checks the Sass sources with Stylelint and Prettier, the repo's own rules with ast-grep, and the TypeScript sources with Biome. It also checks that each Sass module emits no CSS and loads no more than 40 files when it's used. `npm run typecheck` runs the TypeScript compiler over each package, its tests included.
 
 ## Supported Sass versions
 

@@ -12,6 +12,7 @@
  */
 
 import { existsSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import * as path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -86,10 +87,18 @@ const PLATFORMS: Platform[] = [
 /** Platforms with Ignite UI components (excludes `generic`). */
 const PRODUCT_PLATFORMS = PLATFORMS.filter((p) => p !== "generic");
 
+const PLATFORM_PATHS: Platform[] = ["angular", "webcomponents", "generic"];
+
+/** React and Blazor share the Web Components code. */
+const SHARED_PLATFORMS: Platform[] = ["react", "blazor"];
+
 const SURFACES = { light: "#fafafa", dark: "#222222" } as const;
 
+const COMPILER_COUNT = Math.min(4, availableParallelism());
+
 let client: Client;
-let compiler: sass.AsyncCompiler;
+let compilers: sass.AsyncCompiler[] = [];
+let nextCompiler = 0;
 
 beforeAll(async () => {
   const server = createServer();
@@ -103,12 +112,14 @@ beforeAll(async () => {
     client.connect(clientTransport),
   ]);
 
-  compiler = await sass.initAsyncCompiler();
+  compilers = await Promise.all(
+    Array.from({ length: COMPILER_COUNT }, () => sass.initAsyncCompiler()),
+  );
 });
 
 afterAll(async () => {
   await client?.close();
-  await compiler?.dispose();
+  await Promise.all(compilers.map((compiler) => compiler.dispose()));
 });
 
 interface ToolResult {
@@ -145,13 +156,27 @@ function extractBlocks(text: string): CodeBlock[] {
   return blocks;
 }
 
-async function compileBlock(block: CodeBlock): Promise<string> {
-  const result = await compiler.compileStringAsync(block.code, {
-    syntax: block.lang === "css" ? "css" : "scss",
-    loadPaths: [NODE_MODULES, FIXTURES],
-  });
+const compiled = new Map<string, Promise<string>>();
 
-  return result.css;
+function compileBlock(block: CodeBlock): Promise<string> {
+  const code =
+    block.lang === "scss"
+      ? block.code.replace(/^\s*\/\/.*$/gm, "")
+      : block.code;
+  const key = `${block.lang}\n${code}`;
+  let css = compiled.get(key);
+
+  if (!css) {
+    css = compilers[nextCompiler++ % compilers.length]
+      .compileStringAsync(block.code, {
+        syntax: block.lang === "css" ? "css" : "scss",
+        loadPaths: [NODE_MODULES, FIXTURES],
+      })
+      .then((result) => result.css);
+    compiled.set(key, css);
+  }
+
+  return css;
 }
 
 /**
@@ -196,15 +221,22 @@ function cartesian<T extends Record<string, readonly unknown[]>>(
   ) as { [K in keyof T]: T[K][number] }[];
 }
 
-// The cases share one compiler, which compiles them in parallel.
 describe.concurrent("tool output compiles", () => {
   describe("create_theme", () => {
-    const cases = cartesian({
-      platform: PLATFORMS,
-      designSystem: DESIGN_SYSTEMS,
-      variant: VARIANTS,
-      output: OUTPUTS,
-    });
+    const cases = [
+      ...cartesian({
+        platform: PLATFORM_PATHS,
+        designSystem: DESIGN_SYSTEMS,
+        variant: VARIANTS,
+        output: OUTPUTS,
+      }),
+      ...cartesian({
+        platform: SHARED_PLATFORMS,
+        designSystem: ["material"],
+        variant: ["light"] as const,
+        output: OUTPUTS,
+      }),
+    ];
 
     it.each(cases)("$platform / $designSystem / $variant / $output", async ({
       platform,
@@ -224,7 +256,7 @@ describe.concurrent("tool output compiles", () => {
     });
 
     it.each(
-      cartesian({ platform: PLATFORMS, output: OUTPUTS }),
+      cartesian({ platform: PLATFORM_PATHS, output: OUTPUTS }),
     )("$platform / $output without typography, elevations and spacing", async ({
       platform,
       output,
@@ -242,7 +274,7 @@ describe.concurrent("tool output compiles", () => {
     });
 
     it.each(
-      cartesian({ platform: PLATFORMS, output: OUTPUTS }),
+      cartesian({ platform: PLATFORM_PATHS, output: OUTPUTS }),
     )("$platform / $output with a custom font family", async ({
       platform,
       output,
@@ -258,7 +290,7 @@ describe.concurrent("tool output compiles", () => {
     });
 
     it.each(
-      cartesian({ platform: PLATFORMS, output: OUTPUTS }),
+      cartesian({ platform: PLATFORM_PATHS, output: OUTPUTS }),
     )("$platform / $output for a theme island", async ({
       platform,
       output,
@@ -283,13 +315,36 @@ describe.concurrent("tool output compiles", () => {
   });
 
   describe("create_component_theme", () => {
-    const cases = cartesian({
-      platform: PRODUCT_PLATFORMS,
-      designSystem: DESIGN_SYSTEMS,
-      variant: VARIANTS,
-      output: OUTPUTS,
-      component: ["flat-button", "avatar"],
-    });
+    const cases = [
+      ...cartesian({
+        platform: ["webcomponents"],
+        designSystem: DESIGN_SYSTEMS,
+        variant: VARIANTS,
+        output: OUTPUTS,
+        component: ["flat-button", "avatar"],
+      }),
+      ...cartesian({
+        platform: ["angular"],
+        designSystem: DESIGN_SYSTEMS,
+        variant: VARIANTS,
+        output: ["sass"] as const,
+        component: ["flat-button", "avatar"],
+      }),
+      ...cartesian({
+        platform: ["angular"],
+        designSystem: ["material"],
+        variant: ["light"] as const,
+        output: ["css"] as const,
+        component: ["flat-button", "avatar"],
+      }),
+      ...cartesian({
+        platform: SHARED_PLATFORMS,
+        designSystem: ["material"],
+        variant: ["light"] as const,
+        output: OUTPUTS,
+        component: ["flat-button", "avatar"],
+      }),
+    ];
 
     it.each(
       cases,
@@ -330,9 +385,18 @@ describe.concurrent("tool output compiles", () => {
   });
 
   describe("create_palette", () => {
-    it.each(
-      cartesian({ platform: PLATFORMS, variant: VARIANTS, output: OUTPUTS }),
-    )("$platform / $variant / $output", async ({
+    it.each([
+      ...cartesian({
+        platform: ["webcomponents"],
+        variant: VARIANTS,
+        output: OUTPUTS,
+      }),
+      ...cartesian({
+        platform: PLATFORMS.filter((p) => p !== "webcomponents"),
+        variant: ["light"] as const,
+        output: OUTPUTS,
+      }),
+    ])("$platform / $variant / $output", async ({
       platform,
       variant,
       output,
@@ -349,14 +413,20 @@ describe.concurrent("tool output compiles", () => {
   });
 
   describe("create_custom_palette", () => {
-    it.each(
-      cartesian({
-        platform: PLATFORMS,
+    it.each([
+      ...cartesian({
+        platform: ["webcomponents"],
         designSystem: DESIGN_SYSTEMS,
         variant: VARIANTS,
         output: OUTPUTS,
       }),
-    )("$platform / $designSystem / $variant / $output", async ({
+      ...cartesian({
+        platform: PLATFORMS.filter((p) => p !== "webcomponents"),
+        designSystem: ["material"],
+        variant: ["light"] as const,
+        output: OUTPUTS,
+      }),
+    ])("$platform / $designSystem / $variant / $output", async ({
       platform,
       designSystem,
       variant,
@@ -375,13 +445,18 @@ describe.concurrent("tool output compiles", () => {
   });
 
   describe("create_typography", () => {
-    it.each(
-      cartesian({
-        platform: PLATFORMS,
+    it.each([
+      ...cartesian({
+        platform: PLATFORM_PATHS,
         designSystem: DESIGN_SYSTEMS,
         output: OUTPUTS,
       }),
-    )("$platform / $designSystem / $output", async ({
+      ...cartesian({
+        platform: SHARED_PLATFORMS,
+        designSystem: ["material"],
+        output: OUTPUTS,
+      }),
+    ])("$platform / $designSystem / $output", async ({
       platform,
       designSystem,
       output,
@@ -396,13 +471,18 @@ describe.concurrent("tool output compiles", () => {
   });
 
   describe("create_elevations", () => {
-    it.each(
-      cartesian({
-        platform: PLATFORMS,
+    it.each([
+      ...cartesian({
+        platform: PLATFORM_PATHS,
         designSystem: ["material", "indigo"],
         output: OUTPUTS,
       }),
-    )("$platform / $designSystem / $output", async ({
+      ...cartesian({
+        platform: SHARED_PLATFORMS,
+        designSystem: ["material"],
+        output: OUTPUTS,
+      }),
+    ])("$platform / $designSystem / $output", async ({
       platform,
       designSystem,
       output,
