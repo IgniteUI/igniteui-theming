@@ -1,11 +1,11 @@
 @use 'sass:map';
-@use '../../themes/schemas';
-@use '../../themes/mixins' as *;
-@use '../../themes/functions' as *;
+@use '../../../sass/themes/schemas';
+@use '../../../sass/themes/mixins' as *;
+@use '../../../sass/themes/functions' as *;
 @use '../mixins' as * with (
     $theme-schemas: (
-        light: schemas.$light-bootstrap-schema,
-        dark: schemas.$dark-bootstrap-schema,
+        light: schemas.$light-fluent-schema,
+        dark: schemas.$dark-fluent-schema,
     )
 );
 @use 'common' as *;
@@ -18,7 +18,7 @@
 @include tailwind-theme(
     $component: slider,
     $props: (
-        thumb-color,
+        track-color,
         base-track-color,
     )
 );

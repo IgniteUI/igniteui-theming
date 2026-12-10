@@ -9,7 +9,7 @@ npm run lint
 npm test
 ```
 
-`npm run lint` checks the Sass sources with Stylelint and Prettier, and the TypeScript sources with Biome.
+`npm run lint` checks the Sass sources with Stylelint and Prettier, the repo's own rules with ast-grep, and the TypeScript sources with Biome. It also checks that each Sass module emits no CSS and loads no more than 40 files when it's used.
 
 ## Supported Sass versions
 
@@ -39,7 +39,7 @@ Return early from a function with `@if` blocks:
 Use the CSS-style `if()` only for a short assignment that fits on one line:
 
 ```scss
-$scope: if(sass(is-root()): ':root'; else: '&');
+$elem: if(sass($elem): ' ' + $elem; else: '');
 ```
 
 Use `@if` / `@else` instead when:

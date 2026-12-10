@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/copy-to-clipboard' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 
@@ -15,42 +15,41 @@
 /// Copy to Clipboard Theme
 ///
 /// PRIMARY TOKENS:
-/// - `$background` — The background color of the copy button. Primary in the Material theme.
-/// - `$foreground` — The icon color of the copy button. Primary in the Fluent, Bootstrap and Indigo themes.
+/// - `$background` — Primary in Material.
+/// - `$foreground` — Primary in Fluent, Bootstrap and Indigo.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
-/// @param {Color} $foreground [null] - Icon color. Auto-derived from background (Material).
+/// @param {Map} $schema [$material-copy-to-clipboard] - The schema used as basis for styling the component.
+/// @param {Color} $foreground [null] - Icon color.
 /// @param {Color} $background [null] - Background color.
-/// @param {Color} $border-color [null] - Border color. Auto-derived from foreground. Only used in the Fluent, Bootstrap and Indigo themes.
-/// @param {Color} $hover-background [null] - Background color on hover. Auto-derived from background (Material) or foreground.
-/// @param {Color} $hover-foreground [null] - Icon color on hover. Auto-derived from hover-background (Material, Bootstrap) or foreground.
-/// @param {Color} $focus-background [null] - Background color on focus. Auto-derived from background (Material) or foreground (Bootstrap).
-/// @param {Color} $focus-foreground [null] - Icon color on focus. Auto-derived from focus-background (Material, Bootstrap) or foreground.
-/// @param {Color} $focus-border-color [null] - Inner border color on focus (Fluent) or focus ring color (Indigo). Auto-derived from foreground. Only used in the Fluent and Indigo themes.
-/// @param {Color} $focus-hover-background [null] - Background color on focus and hover. Auto-derived from focus-background, or hover-background (Fluent).
-/// @param {Color} $focus-hover-foreground [null] - Icon color on focus and hover. Auto-derived from focus-hover-background (Material, Bootstrap), foreground (Fluent) or hover-foreground (Indigo).
-/// @param {Color} $active-background [null] - Background color when pressed. Auto-derived from background (Material) or foreground.
-/// @param {Color} $active-foreground [null] - Icon color when pressed. Auto-derived from active-background (Material, Bootstrap), foreground (Fluent) or hover-foreground (Indigo).
-/// @param {Color} $focus-active-background [null] - Background color on focus when pressed. Auto-derived from active-background.
-/// @param {Color} $focus-active-foreground [null] - Icon color on focus when pressed. Auto-derived from active-foreground.
-/// @param {Color} $shadow-color [null] - Focus ring color. Auto-derived from focus-background. Only used in the Bootstrap theme.
-/// @param {Color} $success-background [null] - Background color after a successful copy. Defaults to background.
-/// @param {Color} $success-foreground [null] - Icon color after a successful copy. Defaults to foreground.
-/// @param {Color} $success-border-color [null] - Border color after a successful copy. Defaults to border-color. Only used in the Fluent, Bootstrap and Indigo themes.
-/// @param {Color} $error-background [null] - Background color after a failed copy. Defaults to background.
-/// @param {Color} $error-foreground [null] - Icon color after a failed copy. Defaults to foreground.
-/// @param {Color} $error-border-color [null] - Border color after a failed copy. Defaults to border-color. Only used in the Fluent, Bootstrap and Indigo themes.
+/// @param {Color} $border-color [null] - Border color (Fluent, Bootstrap, Indigo).
+/// @param {Color} $hover-background [null] - Background color on hover.
+/// @param {Color} $hover-foreground [null] - Icon color on hover.
+/// @param {Color} $focus-background [null] - Background color on focus.
+/// @param {Color} $focus-foreground [null] - Icon color on focus.
+/// @param {Color} $focus-border-color [null] - Focus border color (Fluent) or focus ring color (Indigo).
+/// @param {Color} $focus-hover-background [null] - Background color on focus and hover.
+/// @param {Color} $focus-hover-foreground [null] - Icon color on focus and hover.
+/// @param {Color} $active-background [null] - Background color when pressed.
+/// @param {Color} $active-foreground [null] - Icon color when pressed.
+/// @param {Color} $focus-active-background [null] - Background color on focus when pressed.
+/// @param {Color} $focus-active-foreground [null] - Icon color on focus when pressed.
+/// @param {Color} $shadow-color [null] - Focus ring color (Bootstrap).
+/// @param {Color} $success-background [null] - Background color after a successful copy.
+/// @param {Color} $success-foreground [null] - Icon color after a successful copy.
+/// @param {Color} $success-border-color [null] - Border color after a successful copy (Fluent, Bootstrap, Indigo).
+/// @param {Color} $error-background [null] - Background color after a failed copy.
+/// @param {Color} $error-foreground [null] - Icon color after a failed copy.
+/// @param {Color} $error-border-color [null] - Border color after a failed copy (Fluent, Bootstrap, Indigo).
 ///
-/// @requires $light-material-schema
 ///
-/// @example scss - Change the icon color of the copy button:
+/// @example scss - Change the icon color
 ///   $my-copy-to-clipboard-theme: copy-to-clipboard-theme(
 ///       $foreground: orange
 ///   );
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-copy-to-clipboard-theme);
 @function copy-to-clipboard-theme(
-    $schema: $light-material-schema,
+    $schema: $material-copy-to-clipboard,
 
     $foreground: null,
     $background: null,
@@ -75,19 +74,10 @@
     $error-border-color: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'copy-to-clipboard'};
-    $copy-to-clipboard-schema: ();
-
-    @if map.has-key($schema, 'copy-to-clipboard') {
-        $copy-to-clipboard-schema: map.get($schema, 'copy-to-clipboard');
-    } @else {
-        $copy-to-clipboard-schema: $schema;
-    }
-
-    $theme: digest-schema($copy-to-clipboard-schema);
+    $theme: digest-schema(component-schema($schema, 'copy-to-clipboard'));
     $variant: map.get($theme, '_meta', 'theme');
 
-    // Material derives like the contained icon button (from the background),
-    // Fluent, Bootstrap and Indigo like the outlined icon button (from the icon color).
+    // Material derives from the background; Fluent, Bootstrap and Indigo from the foreground.
     @if $variant == 'material' {
         @if not($hover-foreground) and $foreground {
             $hover-foreground: var(--foreground);
@@ -123,6 +113,32 @@
 
         @if not($active-background) and $background {
             $active-background: dynamic-shade(var(--background), $offset: 10);
+        }
+    }
+
+    @if $variant == 'bootstrap' {
+        @if not($border-color) and $foreground {
+            $border-color: var(--foreground);
+        }
+
+        @if not($hover-background) and $foreground {
+            $hover-background: var(--foreground);
+        }
+
+        @if not($focus-background) and $foreground {
+            $focus-background: var(--foreground);
+        }
+
+        @if not($focus-hover-background) and $focus-background {
+            $focus-hover-background: dynamic-shade(var(--focus-background));
+        }
+
+        @if not($active-background) and $foreground {
+            $active-background: dynamic-shade(var(--foreground), $offset: 10);
+        }
+
+        @if not($shadow-color) and $focus-background {
+            $shadow-color: hsl(from var(--focus-background) h s l / 0.5);
         }
     }
 
@@ -207,48 +223,6 @@
 
         @if not($active-foreground) and $hover-foreground {
             $active-foreground: var(--hover-foreground);
-        }
-    }
-
-    @if $variant == 'bootstrap' {
-        @if not($border-color) and $foreground {
-            $border-color: var(--foreground);
-        }
-
-        @if not($hover-background) and $foreground {
-            $hover-background: var(--foreground);
-        }
-
-        @if not($hover-foreground) and $hover-background {
-            $hover-foreground: adaptive-contrast(var(--hover-background));
-        }
-
-        @if not($focus-background) and $foreground {
-            $focus-background: var(--foreground);
-        }
-
-        @if not($focus-foreground) and $focus-background {
-            $focus-foreground: adaptive-contrast(var(--focus-background));
-        }
-
-        @if not($focus-hover-background) and $focus-background {
-            $focus-hover-background: dynamic-shade(var(--focus-background));
-        }
-
-        @if not($focus-hover-foreground) and $focus-hover-background {
-            $focus-hover-foreground: adaptive-contrast(var(--focus-hover-background));
-        }
-
-        @if not($active-background) and $foreground {
-            $active-background: dynamic-shade(var(--foreground), $offset: 10);
-        }
-
-        @if not($active-foreground) and $active-background {
-            $active-foreground: adaptive-contrast(var(--active-background));
-        }
-
-        @if not($shadow-color) and $focus-background {
-            $shadow-color: hsl(from var(--focus-background) h s l / 0.5);
         }
     }
 

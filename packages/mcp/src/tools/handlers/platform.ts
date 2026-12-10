@@ -27,6 +27,7 @@ import {
   PLATFORM_METADATA,
   type PlatformDetectionResult,
 } from "../../knowledge/platforms/index.js";
+import { ROOT_SELECTOR } from "../../utils/types.js";
 import type { DetectPlatformParams } from "../schemas.js";
 
 /**
@@ -177,7 +178,7 @@ function buildToolEligibilitySection(): string[] {
     "- `create_typography` — Set up typography/type scales",
     "- `create_elevations` — Configure shadow/elevation system",
     "- `create_theme` — Generate a complete theme",
-    "- `set_size` / `set_spacing` / `set_roundness` — Layout tokens (use `scope` with a custom CSS selector or omit for `:root, :scope, :host`; do **not** use `component` as it targets Ignite UI component selectors)",
+    `- \`set_size\` / \`set_spacing\` / \`set_roundness\` — Layout tokens (use \`scope\` with a custom CSS selector or omit for \`${ROOT_SELECTOR}\`; do **not** use \`component\` as it targets Ignite UI component selectors)`,
     "- `get_color` — Get CSS variable references for palette colors",
     "- `read_resource` — Read theming reference data",
     "",
@@ -239,7 +240,7 @@ function buildOutputFormatNotes(hasThemingPackage: boolean): string[] {
       "The `igniteui-theming` package is installed in this project.",
       "",
       "- **CSS output** is compiled server-side by the MCP — no Sass toolchain needed.",
-      "- **Sass output** uses `@use 'igniteui-theming' as *;` and requires the `loadPaths` configuration described above.",
+      "- **Sass output** loads only the `igniteui-theming` modules it uses, such as `@use 'igniteui-theming/sass/themes/global-theme' as *;`, and requires the `loadPaths` configuration described above.",
     );
   }
 

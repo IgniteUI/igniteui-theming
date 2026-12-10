@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/divider' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 
@@ -17,25 +17,16 @@
 ///
 /// This theme has no automatic token derivation. All tokens are independent.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-divider] - The schema used as basis for styling the component.
 /// @param {Color} $color [null] - The color of the divider. (Gradients are not supported for dashed dividers).
 /// @param {number} $inset [null] - The inset value of the divider.
-/// @requires $light-material-schema
 /// @example scss - Change the color of the divider
 ///   $my-divider-theme: divider-theme($color: orange);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-divider-theme);
-@function divider-theme($schema: $light-material-schema, $color: null, $inset: null) {
+@function divider-theme($schema: $material-divider, $color: null, $inset: null) {
     $selector: #{config.element-prefix() + '-' + 'divider'};
-    $divider-schema: ();
-
-    @if map.has-key($schema, 'divider') {
-        $divider-schema: map.get($schema, 'divider');
-    } @else {
-        $divider-schema: $schema;
-    }
-
-    $theme: digest-schema($divider-schema);
+    $theme: digest-schema(component-schema($schema, 'divider'));
 
     @return extend(
         $theme,

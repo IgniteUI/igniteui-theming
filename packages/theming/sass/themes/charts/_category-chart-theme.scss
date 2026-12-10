@@ -3,7 +3,7 @@
 @use '../mixins' as *;
 @use '../functions' as *;
 @use '../config' as *;
-@use '../schemas/charts' as *;
+@use '../schemas/charts/light/category-chart' as *;
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
@@ -15,7 +15,7 @@
 /// @author <a href="https://github.com/SisIvanova" target="_blank">Silvia Ivanova</a>
 ////
 
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-category-chart] - The schema used as basis for styling the component.
 /// @param {List} $margin [null] - Sets the margin (top, right, bottom, left) of the chart content.
 /// @param {List} $brushes [series] - Defines the palette from which automatically assigned series brushes colors are selected.
 /// @param {List} $marker-brushes [series]- Defines the palette from which automatically assigned series marker brushes colors are selected.
@@ -77,7 +77,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($custom-chart-theme);
 @function category-chart-theme(
-    $schema: $light-material-schema,
+    $schema: $material-category-chart,
     $target: 'angular',
 
     $margin: null,
@@ -137,15 +137,7 @@
 ) {
     $name: 'category-chart';
     $selector: #{element-prefix()}-#{$name};
-    $chart-schema: ();
-
-    @if map.has-key($schema, $name) {
-        $chart-schema: map.get($schema, $name);
-    } @else {
-        $chart-schema: $schema;
-    }
-
-    $theme: digest-schema($chart-schema);
+    $theme: digest-schema(component-schema($schema, $name));
     $margin-default: map.get($theme, 'margin');
     $title-margin-default: map.get($theme, 'title-margin');
     $subtitle-margin-default: map.get($theme, 'subtitle-margin');

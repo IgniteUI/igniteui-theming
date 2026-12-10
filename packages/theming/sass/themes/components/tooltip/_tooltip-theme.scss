@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/tooltip' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,18 +21,17 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-tooltip] - The schema used as basis for styling the component.
 /// @param {Color} $background [null] - The background color of the tooltip. PRIMARY - derives text-color.
 /// @param {Color} $text-color [null] - The text color of the tooltip. Auto-derived from background.
 /// @param {List} $border-radius [null] - The border radius used for the tooltip component.
 /// @param {List} $shadow [null] - Sets a shadow to be used for the tooltip component.
-/// @requires $light-material-schema
 /// @example scss - Change the tooltip background
 ///   $my-tooltip-theme: tooltip-theme($background: magenta);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-tooltip-theme);
 @function tooltip-theme(
-    $schema: $light-material-schema,
+    $schema: $material-tooltip,
 
     $border-radius: null,
     $shadow: null,
@@ -40,14 +39,7 @@
     $text-color: null
 ) {
     $selector: (#{config.element-prefix() + '-' + 'tooltip'}, #{'.' + config.element-prefix() + '-' + 'tooltip'});
-    $tooltip-schema: ();
-
-    @if map.has-key($schema, 'tooltip') {
-        $tooltip-schema: map.get($schema, 'tooltip');
-    } @else {
-        $tooltip-schema: $schema;
-    }
-
+    $tooltip-schema: component-schema($schema, 'tooltip');
     $theme: digest-schema($tooltip-schema);
 
     @if not($shadow) {

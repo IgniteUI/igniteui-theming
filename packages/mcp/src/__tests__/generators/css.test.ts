@@ -7,10 +7,6 @@ import {
   generateThemeCss,
 } from "../../generators/css.js";
 import { generateTheme } from "../../generators/sass.js";
-import {
-  generateThemeCompileSass,
-  generateThemeSass,
-} from "../../utils/sass.js";
 import { themingImporter } from "../../utils/theming-resolve.js";
 import { SHADE_LEVELS } from "../../utils/types.js";
 
@@ -476,21 +472,6 @@ describe("generateThemeCss", () => {
     });
 
     expect(css).toBe(expected.css);
-  });
-
-  it("compiles a preset palette theme like the entry point does", async () => {
-    const options = { designSystem: "indigo", variant: "light" } as const;
-    const compile = async (code: string) =>
-      (
-        await sass.compileStringAsync(code, {
-          importers: [themingImporter],
-          style: "expanded",
-        })
-      ).css;
-
-    expect(await compile(generateThemeCompileSass(options))).toBe(
-      await compile(generateThemeSass(options).code),
-    );
   });
 
   it("flags the Angular output, which has no component styles", async () => {

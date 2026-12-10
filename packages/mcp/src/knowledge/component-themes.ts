@@ -45,6 +45,22 @@ export interface ComponentTheme {
   primaryTokensSummary?: string;
   /** Available design tokens */
   tokens: ComponentToken[];
+  /** The module of the theme function, such as `igniteui-theming/sass/themes/components/avatar/avatar-theme` */
+  module: string;
+  /** The component's schema */
+  schema: ComponentSchema;
+}
+
+/**
+ * The schema of a component theme, such as `$material-avatar` and `$dark-material-avatar`.
+ */
+export interface ComponentSchema {
+  /** The component part of the schema variables, such as `avatar` */
+  name: string;
+  /** The module of the light schemas */
+  light: string;
+  /** The module of the dark schemas */
+  dark: string;
 }
 
 export interface ComponentThemeResolution {

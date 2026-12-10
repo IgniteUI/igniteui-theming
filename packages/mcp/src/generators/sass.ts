@@ -4,8 +4,8 @@
  *
  * Supported platforms:
  * - Angular: Uses `igniteui-angular/theming` with `core()` and `theme()` mixins
- * - Web Components, React, Blazor and standalone: Use the igniteui-theming theme entry point
- *   with `typography()` and `theme()`
+ * - Web Components, React, Blazor and standalone: Use `typography()` and `theme()` from the
+ *   igniteui-theming modules the theme uses
  */
 
 import {
@@ -14,18 +14,19 @@ import {
 } from "../knowledge/component-metadata.js";
 import { getComponentTheme } from "../knowledge/component-themes.js";
 import { generateAngularThemeSass } from "../knowledge/platforms/angular.js";
-import {
-  SCHEMAS as SCHEMA_PRESETS,
-  SCHEMAS_PATH,
-} from "../knowledge/platforms/common.js";
+import { SCHEMAS as SCHEMA_PRESETS } from "../knowledge/platforms/common.js";
 import { TYPOGRAPHY_PRESETS } from "../knowledge/typography.js";
 import {
   appendShadeArgs,
+  componentSchemaVariable,
+  componentThemeStatements,
+  componentThemeUses,
   generateHeader,
   generatePresetImports,
   generateThemeSass,
   generateUseStatement,
   quoteFontFamily,
+  SASS_USE_INLINE_COMMENT,
   toVariableName,
 } from "../utils/sass.js";
 import {
@@ -34,9 +35,9 @@ import {
   type CreateThemeInput,
   type CreateTypographyInput,
   type DesignSystem,
-  defaultDesignSystem,
   type GeneratedCode,
   type Platform,
+  resolveDesignSystem,
   type ThemeVariant,
 } from "../utils/types.js";
 
@@ -84,7 +85,7 @@ export function generatePalette(input: CreatePaletteInput): GeneratedCode {
   appendShadeArgs(paletteArgs, input);
 
   const code = `${generateHeader(`${variant} palette with primary color ${input.primary}`)}
-${generateUseStatement(input.platform, input.licensed)}
+${generateUseStatement(input.platform, input.licensed, "igniteui-theming/sass/color")}
 
 // Custom ${variant} palette
 ${varName}: palette(
@@ -108,8 +109,7 @@ ${varName}: palette(
 export function generateTypography(
   input: CreateTypographyInput,
 ): GeneratedCode {
-  const designSystem: DesignSystem =
-    input.designSystem ?? defaultDesignSystem(input.platform);
+  const designSystem = resolveDesignSystem(input);
   const typeScaleVar = `$${designSystem}-type-scale`;
 
   // Get the typeface from preset
@@ -122,7 +122,11 @@ export function generateTypography(
   });
 
   const imports = [
-    generateUseStatement(input.platform, input.licensed),
+    generateUseStatement(
+      input.platform,
+      input.licensed,
+      "igniteui-theming/sass/typography",
+    ),
     ...presetImports,
   ].join("\n");
 
@@ -158,7 +162,11 @@ export function generateElevations(
   });
 
   const imports = [
-    generateUseStatement(input.platform, input.licensed),
+    generateUseStatement(
+      input.platform,
+      input.licensed,
+      "igniteui-theming/sass/elevations",
+    ),
     ...presetImports,
   ].join("\n");
 
@@ -181,12 +189,11 @@ ${imports}
  *
  * - `angular`: Uses `igniteui-angular/theming` with `core()` and `theme()` mixins
  * - Every other platform, and no platform: Uses `typography()` and `theme()` from the
- *   igniteui-theming theme entry point
+ *   igniteui-theming modules the theme uses
  */
 export function generateTheme(input: CreateThemeInput): GeneratedCode {
   const platform = input.platform;
-  const designSystem: DesignSystem =
-    input.designSystem ?? defaultDesignSystem(input.platform);
+  const designSystem = resolveDesignSystem(input);
   const variant = input.variant ?? "light";
 
   // Use platform-specific generators if platform is specified
@@ -215,6 +222,8 @@ function generateAngularTheme(
     customPaletteName: input.name
       ? `$${toVariableName(input.name)}-palette`
       : undefined,
+    scales: input.scales,
+    generator: input.generator,
     fontFamily: input.fontFamily,
     includeTypography: input.includeTypography !== false,
     scope: input.scope,
@@ -248,7 +257,7 @@ const PLATFORM_NAMES: Record<Exclude<Platform, "angular">, string> = {
 };
 
 /**
- * Generate a theme with `typography()` and `theme()` from the theme entry point.
+ * Generate a theme with `typography()` and `theme()` from the igniteui-theming modules it uses.
  */
 function generateGlobalTheme(
   input: CreateThemeInput,
@@ -293,7 +302,7 @@ export interface CreateComponentThemeInput {
   platform: Platform;
   /** Whether to use licensed @infragistics package (Angular only, defaults to false) */
   licensed?: boolean;
-  /** Design system (defaults to the platform's, see `defaultDesignSystem()`) */
+  /** Design system. Defaults to the platform's, see `resolveDesignSystem()`. */
   designSystem?: DesignSystem;
   /** Theme variant - light or dark (defaults to 'light') */
   variant?: ThemeVariant;
@@ -319,8 +328,7 @@ export function generateComponentTheme(
     throw new Error(`Unknown component: ${input.component}`);
   }
 
-  const designSystem: DesignSystem =
-    input.designSystem ?? defaultDesignSystem(input.platform);
+  const designSystem = resolveDesignSystem(input);
   const variant: ThemeVariant = input.variant ?? "light";
   const themeFn = theme.themeFunctionName;
   // For child components, derive variable name from parent to avoid
@@ -331,17 +339,6 @@ export function generateComponentTheme(
     ? `$${toVariableName(input.name)}`
     : `$custom-${themeComponentName}-theme`;
 
-  // Get the schema variable based on design system and variant
-  const schemaVar = SCHEMA_PRESETS[variant][designSystem];
-
-  // Build token arguments - schema comes first
-  const tokenArgs: string[] = [`$schema: ${schemaVar}`];
-  for (const [tokenName, value] of Object.entries(input.tokens)) {
-    // Convert value to string if needed
-    const stringValue = typeof value === "number" ? String(value) : value;
-    tokenArgs.push(`$${tokenName}: ${stringValue}`);
-  }
-
   // Determine selector - use platform-specific theming selector as default
   // For child components, this resolves to the parent's selector
   const defaultSelectors = getThemingSelector(input.component, input.platform);
@@ -349,36 +346,28 @@ export function generateComponentTheme(
     input.selector ||
     (defaultSelectors.length > 0 ? defaultSelectors[0] : input.component);
 
-  // Generate the code
-  const sections: string[] = [
+  // igniteui-angular/theming forwards the theme functions and the full schemas
+  const angular = input.platform === "angular";
+  const uses = angular
+    ? [generateUseStatement(input.platform, input.licensed)]
+    : [SASS_USE_INLINE_COMMENT, ...componentThemeUses(theme, variant)];
+  const schema = angular
+    ? SCHEMA_PRESETS[variant][designSystem]
+    : componentSchemaVariable(theme, designSystem, variant);
+
+  const sections = [
     generateHeader(`Custom ${themeComponentName} theme`),
-    generateUseStatement(input.platform, input.licensed),
-  ];
-
-  // Schemas aren't forwarded from the igniteui-theming root module
-  // (igniteui-angular/theming does forward them)
-  if (input.platform !== "angular") {
-    sections.push(`@use '${SCHEMAS_PATH}' as *;`);
-  }
-
-  sections.push(
+    ...uses,
     "",
-    `// Custom ${themeComponentName} theme`,
-    `${themeName}: ${themeFn}(`,
-  );
-
-  // Add token arguments with proper indentation
-  if (tokenArgs.length > 0) {
-    sections.push(`  ${tokenArgs.join(",\n  ")}`);
-  }
-  sections.push(");");
-
-  // Apply the theme using tokens mixin (global mode)
-  sections.push("");
-  sections.push(`// Apply the theme to ${selector}`);
-  sections.push(`${selector} {`);
-  sections.push(`  @include tokens(${themeName});`);
-  sections.push("}");
+    ...componentThemeStatements({
+      themeName,
+      themeFunction: themeFn,
+      schema,
+      tokens: input.tokens,
+      selector,
+      label: themeComponentName,
+    }),
+  ];
 
   const code = `${sections.join("\n")}\n`;
 

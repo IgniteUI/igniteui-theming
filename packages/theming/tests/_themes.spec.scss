@@ -5,10 +5,13 @@
 @use 'sass:list';
 @use 'sass:map';
 @use 'sass:meta';
+@use 'sass:string';
 @use 'sass-true' as *;
 @use 'themes/schemas' as schemas;
 @use 'themes/config' as config;
 @use 'themes/charts/theme' as charts;
+@use 'themes/charts' as chart-themes;
+@use 'themes/components' as component-themes;
 @use '../index' as *;
 
 // The fallback a token carries: the raw value under the ig prefix, the --ig- variable otherwise.
@@ -1423,6 +1426,53 @@ $schema: (
             }
 
             @include configure-root-selector(':root, :scope, :host');
+        }
+    }
+}
+
+$_theme-functions: map.merge(meta.module-functions('component-themes'), meta.module-functions('chart-themes'));
+
+$_full-schemas: (
+    schemas.$light-material-schema,
+    schemas.$light-bootstrap-schema,
+    schemas.$light-fluent-schema,
+    schemas.$light-indigo-schema,
+    schemas.$dark-material-schema,
+    schemas.$dark-bootstrap-schema,
+    schemas.$dark-fluent-schema,
+    schemas.$dark-indigo-schema
+);
+
+// The button and icon button variants, with their component's key in a full schema.
+$_variant-themes: (
+    'flat-button-theme': 'button',
+    'contained-button-theme': 'button',
+    'outlined-button-theme': 'button',
+    'fab-button-theme': 'button',
+    'flat-icon-button-theme': 'icon-button',
+    'contained-icon-button-theme': 'icon-button',
+    'outlined-icon-button-theme': 'icon-button'
+);
+
+@include describe('Theme functions') {
+    @each $name, $function in $_theme-functions {
+        @if string.slice($name, -6) == '-theme' {
+            @include it('#{$name}() defaults to $light-material-schema') {
+                @include assert-equal(meta.call($function), meta.call($function, $schema: schemas.$light-material-schema));
+            }
+        }
+    }
+
+    @each $name, $key in $_variant-themes {
+        @include it('#{$name}() returns the same theme for a full schema and its component schema') {
+            $function: meta.get-function($name);
+
+            @each $schema in $_full-schemas {
+                @include assert-equal(
+                    meta.call($function, $schema: map.get($schema, $key), $foreground: red, $background: blue),
+                    meta.call($function, $schema: $schema, $foreground: red, $background: blue)
+                );
+            }
         }
     }
 }

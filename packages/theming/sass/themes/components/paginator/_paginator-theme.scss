@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/pagination' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,12 +21,11 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-pagination] - The schema used as basis for styling the component.
 /// @param {Color} $foreground [currentColor] - The text color. Auto-derived from background.
 /// @param {Color} $background [rgba(0, 0, 0, .04)] - The background color of the paging panel. PRIMARY - derives foreground.
 /// @param {Color} $border-color [rgba(0, 0, 0, .26)] - The border color of the paging panel.
 /// @param {Color} $accent-color [null] - The accent color used for paginator interactive elements.
-/// @requires $light-material-schema
 /// @example scss - Change the stripes color
 ///   $my-paginator-theme: paginator-theme(
 ///     $stripes-color: orange
@@ -34,7 +33,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-paginator-theme);
 @function paginator-theme(
-    $schema: $light-material-schema,
+    $schema: $material-pagination,
 
     $foreground: null,
     $background: null,
@@ -42,15 +41,7 @@
     $accent-color: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'paginator'};
-    $grid-paginator-schema: ();
-
-    @if map.has-key($schema, 'paginator') {
-        $grid-paginator-schema: map.get($schema, 'paginator');
-    } @else {
-        $grid-paginator-schema: $schema;
-    }
-
-    $theme: digest-schema($grid-paginator-schema);
+    $theme: digest-schema(component-schema($schema, 'paginator'));
 
     @if not($foreground) and $background {
         $foreground: adaptive-contrast($background);

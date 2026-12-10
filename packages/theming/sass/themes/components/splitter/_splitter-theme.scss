@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/splitter' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -19,7 +19,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-splitter] - The schema used as basis for styling the component.
 /// @param {Color} $bar-color [null] - The background color of the bar. PRIMARY - derives handle, expander, focus colors.
 /// @param {Color} $handle-color [null] - The color for the bar drag handle. Auto-derived from bar-color.
 /// @param {Color} $expander-color [null] - The color for the arrow expander's. Auto-derived from bar-color.
@@ -29,13 +29,12 @@
 /// @param {Color} $handle-color-active [null] - The color for the bar drag handle when pressed.
 /// @param {Color} $expander-color-active [null] - The color for the arrow expander's when pressed.
 /// @param {Number} $size [null] - The drag handle thickness and the expander height at the small size. The bar and the medium and large sizes derive from it.
-/// @requires $light-material-schema
 /// @example scss - Set a custom expander color
 ///   $my-splitter-theme: splitter-theme($expander-color: red);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-splitter-theme);
 @function splitter-theme(
-    $schema: $light-material-schema,
+    $schema: $material-splitter,
 
     $bar-color: null,
     $handle-color: null,
@@ -48,15 +47,7 @@
     $size: null
 ) {
     $selector: #{config.element-prefix() + '-' + 'splitter'};
-    $splitter-schema: ();
-
-    @if map.has-key($schema, 'splitter') {
-        $splitter-schema: map.get($schema, 'splitter');
-    } @else {
-        $splitter-schema: $schema;
-    }
-
-    $theme: digest-schema($splitter-schema);
+    $theme: digest-schema(component-schema($schema, 'splitter'));
     $variant: map.get($theme, '_meta', 'theme');
 
     @if not($handle-color) and $bar-color {

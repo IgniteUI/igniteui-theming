@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/action-strip' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 
@@ -20,7 +20,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-action-strip] - The schema used as basis for styling the component.
 /// @param {Color} $icon-color [null] - The color used for the actions icons. Auto-derived from actions-background.
 /// @param {Color} $background [null] - The color used for the action strip component content background.
 /// @param {Color} $actions-background [null] - The color used for the actions background. PRIMARY - derives icon-color.
@@ -32,7 +32,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-action-strip-theme);
 @function action-strip-theme(
-    $schema: $light-material-schema,
+    $schema: $material-action-strip,
 
     $background: null,
     $actions-background: null,
@@ -41,15 +41,7 @@
     $actions-border-radius: null
 ) {
     $selector: 'igx-action-strip';
-    $action-strip-schema: ();
-
-    @if map.has-key($schema, 'action-strip') {
-        $action-strip-schema: map.get($schema, 'action-strip');
-    } @else {
-        $action-strip-schema: $schema;
-    }
-
-    $theme: digest-schema($action-strip-schema);
+    $theme: digest-schema(component-schema($schema, 'action-strip'));
 
     @if not($icon-color) and $actions-background {
         $icon-color: adaptive-contrast(var(--actions-background));

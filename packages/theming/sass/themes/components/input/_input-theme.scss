@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/' as *;
+@use '../../schemas/components/light/input-group' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -24,7 +24,7 @@
 ///
 /// For Material variant, set `$box-background` for box type inputs.
 ///
-/// @param {Map} $schema [$light-material-schema] - The schema used as basis for styling the component.
+/// @param {Map} $schema [$material-input-group] - The schema used as basis for styling the component.
 /// @param {Color} $idle-text-color [null] - The input text color in the idle state. Auto-derived from box/search-background.
 /// @param {Color} $filled-text-color [null] - The input text color in the filled state. Auto-derived from box/search-background.
 /// @param {Color} $filled-text-hover-color [null] - The input text color in the filled state on hover.
@@ -82,7 +82,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-input-group-theme);
 @function input-group-theme(
-    $schema: $light-material-schema,
+    $schema: $material-input-group,
 
     $box-background: null,
     $box-background-hover: null,
@@ -155,14 +155,7 @@
         #{config.element-prefix() + '-' + 'date-range-end'},
         #{config.element-prefix() + '-' + 'date-time-input'}
     );
-    $input-group-schema: ();
-
-    @if map.has-key($schema, 'input-group') {
-        $input-group-schema: map.get($schema, 'input-group');
-    } @else {
-        $input-group-schema: $schema;
-    }
-
+    $input-group-schema: component-schema($schema, 'input-group');
     $theme: digest-schema($input-group-schema);
     $variant: map.get($theme, '_meta', 'theme');
     $search-resting-elevation: map.get($input-group-schema, 'search-resting-elevation');

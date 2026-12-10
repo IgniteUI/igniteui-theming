@@ -555,6 +555,7 @@ export type GetColorParams = z.infer<typeof getColorSchema>;
  * guidance, and optionally validates a user-supplied custom brush list.
  */
 export const getChartSeriesColorsSchema = z.object({
+  platform: platformSchema,
   mode: z
     .enum(["regular", "color-blind"])
     .optional()
@@ -572,6 +573,7 @@ export const getChartSeriesColorsSchema = z.object({
     .min(1)
     .optional()
     .describe(PARAM_DESCRIPTIONS.customBrushes),
+  output: outputFormatSchema.describe(PARAM_DESCRIPTIONS.output),
 });
 
 export type GetChartSeriesColorsParams = z.infer<
