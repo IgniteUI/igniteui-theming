@@ -1248,6 +1248,15 @@ $schema: (
             }
         }
 
+        @include describe('Chip') {
+            @include it('applies the passed disabled selected colors') {
+                $theme: chip-theme($disabled-selected-background: red, $disabled-selected-text-color: blue);
+
+                @include assert-equal(map.get($theme, 'disabled-selected-background'), red);
+                @include assert-equal(map.get($theme, 'disabled-selected-text-color'), blue);
+            }
+        }
+
         @include describe('Spacing') {
             @include it('should use customizable spacing when declaring padding/margin') {
                 $value: 14px;
