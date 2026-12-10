@@ -757,15 +757,15 @@ $_legacy-palette: palette(
                 $p: palette(
                     $primary: #09f,
                     $secondary: #09f,
-                    $surface: #222,
+                    $surface: #181818,
                     $scales: (
                         'gray': 'even',
                     ),
                 );
 
                 // shade 50 sits nearest the page, and the range is read from it
-                @include assert-true(contrast(color($p, gray, 50), #222) < 1.25);
-                @include assert-true(contrast(color($p, gray, 400), #222) < 4);
+                @include assert-true(contrast(color($p, gray, 50), #181818) < 1.25);
+                @include assert-true(contrast(color($p, gray, 400), #181818) < 4);
             }
 
             @include it('takes an anchor on an inline scale') {
