@@ -28,8 +28,8 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - run: npm ci
       - run: npm run lint
-      - run: npm run typecheck
       - run: npm run build
+      - run: npm run typecheck
       - run: npm test
 
   # Builds and tests with the lowest Sass versions the supported range allows.
