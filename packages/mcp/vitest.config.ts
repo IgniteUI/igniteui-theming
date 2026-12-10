@@ -11,6 +11,7 @@ export default defineConfig({
     globals: false,
     testTimeout: 10000,
     setupFiles: ['src/__tests__/setup.ts'],
+    maxConcurrency: 10,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
