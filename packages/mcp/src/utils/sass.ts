@@ -564,6 +564,15 @@ export function generateChartThemeSass(
 export const GLOBAL_THEME_MODULE = "igniteui-theming/sass/themes/global-theme";
 
 /**
+ * Whether the theme's custom properties fall back to the `--ig-` tokens alone.
+ * igniteui-theming adds the `--igx-` tokens of Ignite UI for Angular by default,
+ * which must not reach the other products.
+ */
+export function usesIgPrefixOnly(platform?: Platform): boolean {
+  return platform !== "angular";
+}
+
+/**
  * Options for a global theme built on igniteui-theming.
  */
 export interface ThemeSassOptions extends ShadeOptions {
@@ -637,7 +646,9 @@ function generateThemeBody(options: ThemeSassOptions): ThemeBody {
   } = options;
 
   const schemaVar = SCHEMA_PRESETS[variant][designSystem];
-  const lines: string[] = [];
+  const lines: string[] = usesIgPrefixOnly(platform)
+    ? ["@include configure-variable-prefix('ig');", ""]
+    : [];
   const presetPalette = !(primaryColor || secondaryColor || surfaceColor);
   let paletteVar: string = PALETTES_PRESETS[variant][designSystem];
 
@@ -695,6 +706,10 @@ function generateThemeBody(options: ThemeSassOptions): ThemeBody {
  */
 function globalThemeModules(options: ThemeSassOptions, presetPalette: boolean) {
   const modules = [GLOBAL_THEME_MODULE, "igniteui-theming/sass/themes/schemas"];
+
+  if (usesIgPrefixOnly(options.platform)) {
+    modules.push("igniteui-theming/sass/themes/config");
+  }
 
   modules.push(
     presetPalette

@@ -454,6 +454,26 @@ describe("generateThemeCss", () => {
     expect(css).toMatch(/^@property --_progress-integer \{/m);
   });
 
+  it.each([
+    "webcomponents",
+    "react",
+    "blazor",
+    "generic",
+  ] as const)("falls back to the --ig- tokens only for %s", async (platform) => {
+    const { css } = await generateThemeCss({ ...colors, platform });
+
+    expect(css).toContain("var(--ig-scrollbar-sb-thumb-bg-color,");
+    expect(css).not.toMatch(/--igx-/);
+  });
+
+  it("falls back to the --igx- tokens first for angular", async () => {
+    const { css } = await generateThemeCss({ ...colors, platform: "angular" });
+
+    expect(css).toContain(
+      "var(--igx-scrollbar-sb-thumb-bg-color, var(--ig-scrollbar-sb-thumb-bg-color,",
+    );
+  });
+
   it("compiles the Sass that the Sass output returns", async () => {
     const options = {
       ...colors,
