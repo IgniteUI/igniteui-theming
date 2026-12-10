@@ -5,7 +5,7 @@
  */
 
 import type { FileImporter } from "sass-embedded";
-import * as sass from "sass-embedded";
+import { compileString } from "../utils/compiler.js";
 import {
   appendShadeArgs,
   componentSchemaVariable,
@@ -107,7 +107,7 @@ $palette: palette(
 
   try {
     const importers = options._importers ?? [themingImporter];
-    const result = await sass.compileStringAsync(sassCode, {
+    const result = await compileString(sassCode, {
       importers,
       style: "expanded",
     });
@@ -171,7 +171,7 @@ ${paletteLines.join("\n")}
 
   try {
     const importers = options._importers ?? [themingImporter];
-    const result = await sass.compileStringAsync(sassCode, {
+    const result = await compileString(sassCode, {
       importers,
       style: "expanded",
     });
@@ -285,7 +285,7 @@ export async function generateComponentThemeCss(
 
   try {
     const importers = options._importers ?? [themingImporter];
-    const result = await sass.compileStringAsync(sassCode, {
+    const result = await compileString(sassCode, {
       importers,
       style: "expanded",
     });
@@ -346,7 +346,7 @@ export async function generateTypographyCss(
 
   try {
     const importers = options._importers ?? [themingImporter];
-    const result = await sass.compileStringAsync(sassCode, {
+    const result = await compileString(sassCode, {
       importers,
       style: "expanded",
     });
@@ -392,7 +392,7 @@ export async function generateElevationsCss(
 
   try {
     const importers = options._importers ?? [themingImporter];
-    const result = await sass.compileStringAsync(sassCode, {
+    const result = await compileString(sassCode, {
       importers,
       style: "expanded",
     });
@@ -470,7 +470,7 @@ export async function generateThemeCss(
   });
 
   try {
-    const result = await sass.compileStringAsync(code, {
+    const result = await compileString(code, {
       importers: options._importers ?? [themingImporter],
       style: "expanded",
     });
@@ -497,7 +497,7 @@ export async function generateChartThemeCss(
   importers: FileImporter[] = [themingImporter],
 ): Promise<string> {
   try {
-    const result = await sass.compileStringAsync(sassCode, {
+    const result = await compileString(sassCode, {
       importers,
       style: "expanded",
     });

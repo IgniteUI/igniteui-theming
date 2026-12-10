@@ -2,7 +2,6 @@
  * Tests for chart-colors.ts knowledge base
  */
 
-import * as sass from "sass-embedded";
 import { describe, expect, it } from "vitest";
 import {
   CHART_BRUSHES_COLOR_BLIND,
@@ -14,6 +13,7 @@ import {
   getChartBrushPalette,
   getChartTypeColorTokens,
 } from "../../knowledge/chart-colors.js";
+import { compileString } from "../../utils/compiler.js";
 import { themingImporter } from "../../utils/theming-resolve.js";
 
 describe("Chart Colors Knowledge Base", () => {
@@ -156,7 +156,7 @@ describe("Chart Colors Knowledge Base", () => {
 
     it.each(CHART_TYPES)("%s", async (chartType) => {
       const [file, name] = SCHEMAS[chartType] ?? [chartType, chartType];
-      const { css } = await sass.compileStringAsync(
+      const { css } = await compileString(
         `@use 'sass:list';
         @use 'sass:string';
         @use 'igniteui-theming/sass/themes/schemas/charts/light/${file}' as s;

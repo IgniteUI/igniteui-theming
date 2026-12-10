@@ -8,7 +8,6 @@
  * 4. Generated code compiles as valid Sass (compilation tests)
  */
 
-import * as sass from "sass-embedded";
 import { describe, expect, it } from "vitest";
 import {
   generateComponentTheme,
@@ -17,6 +16,7 @@ import {
   generateTheme,
   generateTypography,
 } from "../../generators/sass.js";
+import { compileString } from "../../utils/compiler.js";
 import { themingImporter } from "../../utils/theming-resolve.js";
 
 /**
@@ -47,7 +47,7 @@ function rewriteImportsForTesting(code: string): string {
  */
 async function compileSass(code: string): Promise<string> {
   const testCode = rewriteImportsForTesting(code);
-  const result = await sass.compileStringAsync(testCode, {
+  const result = await compileString(testCode, {
     importers: [themingImporter],
   });
   return result.css;

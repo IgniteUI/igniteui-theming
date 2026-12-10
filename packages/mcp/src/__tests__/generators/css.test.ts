@@ -1,4 +1,3 @@
-import * as sass from "sass-embedded";
 import { describe, expect, it } from "vitest";
 import {
   formatCssOutput,
@@ -7,6 +6,7 @@ import {
   generateThemeCss,
 } from "../../generators/css.js";
 import { generateTheme } from "../../generators/sass.js";
+import { compileString } from "../../utils/compiler.js";
 import { themingImporter } from "../../utils/theming-resolve.js";
 import { SHADE_LEVELS } from "../../utils/types.js";
 
@@ -466,7 +466,7 @@ describe("generateThemeCss", () => {
     } as const;
     const { css } = await generateThemeCss(options);
     const { code } = generateTheme(options);
-    const expected = await sass.compileStringAsync(code, {
+    const expected = await compileString(code, {
       importers: [themingImporter],
       style: "expanded",
     });
