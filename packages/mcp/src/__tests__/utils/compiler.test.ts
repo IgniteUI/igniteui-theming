@@ -76,6 +76,24 @@ describe("compileString", () => {
     expect(dispose).not.toHaveBeenCalled();
   });
 
+  it("waits for a disposal already in progress", async () => {
+    await compileString("a { b: c; }");
+
+    const compiler = await init.mock.results[0].value;
+    const dispose = compiler.dispose.bind(compiler);
+    let disposed = false;
+
+    vi.spyOn(compiler, "dispose").mockImplementation(async () => {
+      await dispose();
+      disposed = true;
+    });
+
+    void disposeCompiler();
+    await disposeCompiler();
+
+    expect(disposed).toBe(true);
+  });
+
   it("reports a compile error", async () => {
     await expect(compileString("a { b: $missing; }")).rejects.toThrow(
       "Undefined variable",

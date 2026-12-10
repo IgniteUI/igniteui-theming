@@ -7,6 +7,7 @@ export const IDLE_MS = 5000;
 let compiler: Promise<sass.AsyncCompiler> | undefined;
 let pending = 0;
 let idle: ReturnType<typeof setTimeout> | undefined;
+let disposing: Promise<void> = Promise.resolve();
 
 function getCompiler(): Promise<sass.AsyncCompiler> {
   compiler ??= sass.initAsyncCompiler().catch((error: unknown) => {
@@ -33,11 +34,21 @@ export async function compileString(
   }
 }
 
-export async function disposeCompiler(): Promise<void> {
+export function disposeCompiler(): Promise<void> {
   clearTimeout(idle);
 
   const current = compiler;
 
   compiler = undefined;
-  await (await current?.catch(() => undefined))?.dispose();
+
+  if (current) {
+    const disposal = current.then(
+      (instance) => instance.dispose(),
+      () => undefined,
+    );
+
+    disposing = Promise.all([disposing, disposal]).then(() => undefined);
+  }
+
+  return disposing;
 }
