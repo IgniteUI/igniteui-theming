@@ -324,7 +324,21 @@ describe.concurrent("tool output compiles", () => {
         component: ["flat-button", "avatar"],
       }),
       ...cartesian({
-        platform: ["angular", ...SHARED_PLATFORMS],
+        platform: ["angular"],
+        designSystem: DESIGN_SYSTEMS,
+        variant: VARIANTS,
+        output: ["sass"] as const,
+        component: ["flat-button", "avatar"],
+      }),
+      ...cartesian({
+        platform: ["angular"],
+        designSystem: ["material"],
+        variant: ["light"] as const,
+        output: ["css"] as const,
+        component: ["flat-button", "avatar"],
+      }),
+      ...cartesian({
+        platform: SHARED_PLATFORMS,
         designSystem: ["material"],
         variant: ["light"] as const,
         output: OUTPUTS,
