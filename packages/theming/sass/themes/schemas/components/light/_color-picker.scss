@@ -21,7 +21,7 @@
 /// @prop {Map} anchor-border-color-disabled [color: ('gray', 300)] - The border color of the color picker trigger in disabled state.
 /// @prop {Color} anchor-outline-color [transparent] - The outline color of the color picker trigger in focus-visible state.
 /// @prop {Number} anchor-border-radius [rem(4px)] - The border radius of the color picker trigger.
-/// @prop {Map} swatch-preview-border-color [color: ('gray', 300)] - The border color of the color preview inside the trigger.
+/// @prop {Map} swatch-preview-border-color [color: ('gray', 600)] - The border color of the color preview inside the trigger.
 /// @prop {Map} picker-canvas-border-color [color: ('gray', 600)] - The border color of the color picker canvas.
 /// @prop {Map} picker-background [color: 'surface'] - The background color of the color picker dropdown.
 /// @prop {Color} picker-border-color [transparent] - The border color of the color picker dropdown.
@@ -88,7 +88,7 @@ $light-color-picker: extend(
         swatch-preview-border-color: (
             color: (
                 'gray',
-                300,
+                600,
             ),
         ),
         picker-background: (
@@ -227,7 +227,6 @@ $material-color-picker: extend(
 
 /// Generates a fluent color picker schema.
 /// @type Map
-/// @prop {Map} swatch-preview-border-color [color: ('gray', 700)] - The border color of the color preview inside the trigger.
 /// @prop {Number} anchor-border-radius [rem(2px)] - The border radius of the color picker trigger.
 /// @prop {Number} swatch-border-radius [rem(2px)] - The border radius of the predefined color swatches.
 /// @prop {List} trigger-size  [(rem(24px), rem(32px), rem(38px))] - The size used for the color picker trigger.
@@ -250,12 +249,6 @@ $fluent-color-picker: extend(
     $light-color-picker,
     $fluent-elevation-color-picker,
     (
-        swatch-preview-border-color: (
-            color: (
-                'gray',
-                700,
-            ),
-        ),
         invalid-color: (
             color: (
                 'error',
@@ -334,6 +327,7 @@ $fluent-color-picker: extend(
 /// Generates a bootstrap color picker schema.
 /// @type Map
 /// @prop {Map} anchor-border-color [color: ('gray', 700)] - The border color of the color picker trigger.
+/// @prop {Map} swatch-preview-border-color [color: ('gray', 700)] - The border color of the color preview inside the trigger.
 /// @prop {List} trigger-size  [(rem(32px), rem(38px), rem(48px))] - The size used for the color picker trigger.
 /// @prop {Map} typography [label: (value: 'body-1')] - The typography styles used for the component.
 /// @prop {Map} anchor-outline-color [color: ('primary', 600, .5)] - The outline color of the color picker trigger in focus-visible state.
@@ -354,6 +348,12 @@ $bootstrap-color-picker: extend(
     $bootstrap-elevation-color-picker,
     (
         anchor-border-color: (
+            color: (
+                'gray',
+                700,
+            ),
+        ),
+        swatch-preview-border-color: (
             color: (
                 'gray',
                 700,
