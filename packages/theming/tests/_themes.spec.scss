@@ -785,8 +785,6 @@ $schema: (
             }
 
             @include it('should always use the ig prefix regardless of configured variable-prefix') {
-                // The tokens mixin hardcodes 'ig', so even with a configured variable-prefix such as 'igx',
-                // the output should use --ig-{name}-{key}, not --igx-{name}-{key}.
                 $theme: (
                     background: blue,
                     _meta: (
@@ -795,6 +793,8 @@ $schema: (
                         name: 'test-prefix',
                     ),
                 );
+
+                @include config.configure-variable-prefix('igx');
 
                 @include assert() {
                     @include output() {
@@ -805,6 +805,8 @@ $schema: (
                         --ig-test-prefix-background: blue;
                     }
                 }
+
+                @include config.configure-variable-prefix('ig');
             }
 
             @include it('should scope theme CSS variables when mode is scoped') {
