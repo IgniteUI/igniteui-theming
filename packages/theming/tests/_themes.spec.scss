@@ -292,6 +292,10 @@ $schema: (
             }
         }
 
+        @include it('should default the variable prefix to ig') {
+            @include assert-equal(config.variable-prefix(), 'ig');
+        }
+
         @include it('should prepend the prefix to CSS variable names when the theme map includes a prefix') {
             $theme: map.merge(
                 digest-schema($schema),
@@ -781,7 +785,7 @@ $schema: (
             }
 
             @include it('should always use the ig prefix regardless of configured variable-prefix') {
-                // The tokens mixin hardcodes 'ig', so even with the default 'igx' variable-prefix,
+                // The tokens mixin hardcodes 'ig', so even with a configured variable-prefix such as 'igx',
                 // the output should use --ig-{name}-{key}, not --igx-{name}-{key}.
                 $theme: (
                     background: blue,
