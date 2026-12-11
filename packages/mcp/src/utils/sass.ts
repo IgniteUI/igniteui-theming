@@ -619,7 +619,7 @@ export function wrapInScope(statements: string[], scope?: string): string[] {
 }
 
 /**
- * Builds the palette, `typography()` and `theme()` statements of a global theme.
+ * Builds the palette, `core()`, `typography()` and `theme()` statements of a global theme.
  * The Ignite UI components let elements opt out of the typography with `data-no-typography`,
  * so the products get `$allow-exclusion: true`.
  */
@@ -683,6 +683,12 @@ function generateThemeBody(options: ThemeSassOptions): ThemeBody {
   }
 
   includes.push(`@include theme(${themeArgs.join(", ")});`);
+
+  // A theme island relies on the page's core().
+  if (!options.scope) {
+    lines.push("@include core();");
+  }
+
   lines.push(...wrapInScope(includes, options.scope));
 
   return { lines, variables, presetPalette };

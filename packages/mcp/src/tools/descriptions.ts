@@ -522,10 +522,10 @@ export const TOOL_DESCRIPTIONS = {
      (if includeElevations: true)
 
   For Web Components, React, Blazor and standalone use, the output loads only the igniteui-theming
-  modules it uses, such as themes/global-theme for theme(). theme() also declares the spacing, size
-  steps and theme markers, registers the core properties and styles the .ig-scrollbar class. Its
-  $exclude omits parts: core, palette, elevations, markers, scrollbar (see
-  "theming://guidance/platform-setup").
+  modules it uses, such as themes/global-theme for core() and theme(). core() registers the size,
+  spacing and progress properties, and is left out of a theme island. theme() also declares the
+  spacing, size steps and theme markers and styles the .ig-scrollbar class. Its $exclude omits
+  parts: palette, elevations, markers, scrollbar (see "theming://guidance/platform-setup").
 </workflow>
 
 <important_notes>
@@ -546,12 +546,12 @@ export const TOOL_DESCRIPTIONS = {
 
   PLATFORM DIFFERENCES:
   - Angular: Uses igniteui-angular/theming with core() and theme() mixins
-  - Web Components, React and Blazor: Use typography() and theme() from igniteui-theming/sass/themes/theme
+  - Web Components, React and Blazor: Use core(), typography() and theme() from igniteui-theming/sass/themes/theme
   - Blazor: The compiled theme CSS is referenced in Blazor components
 
   THEME ISLANDS:
   - Pass "scope" to wrap typography() and theme() in that selector. Place the output after the app theme.
-  - Angular: core() is omitted. Web Components, React, Blazor: also wrap the content in a theme provider (included in the response).
+  - core() is omitted, since the page includes it. Web Components, React, Blazor: also wrap the content in a theme provider (included in the response).
   - Read "theming://guidance/theme-islands" first.
 
   ${FRAGMENTS.SASS_FILE_PLACEMENT}

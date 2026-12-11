@@ -166,7 +166,8 @@ After detection and setup, follow this order for a complete theme:
 
 ### Global theme placement
 
-- Include `typography()`, `theme()`, `palette()`, `elevations()` and a global `tokens()` once, in the global stylesheet (for example `styles.scss`).
+- Include `core()` once, in the global stylesheet (for example `styles.scss`), before the theme. It registers the size, spacing and progress properties.
+- Include `typography()`, `theme()`, `palette()`, `elevations()` and a global `tokens()` once, in the global stylesheet.
 - Not at the top level of a component stylesheet: there `:root, :scope, :host` matches the component's host (emulated encapsulation and shadow roots alike), and the theme replaces the app theme in that component.
 - Exception: Angular `core()`, which a component stylesheet needs before other theme mixins and which doesn't change the host's theme.
 - To restyle one component, use `create_component_theme`.
@@ -174,14 +175,13 @@ After detection and setup, follow this order for a complete theme:
 
 ### `theme()` parts and `$exclude`
 
-`theme()` from `igniteui-theming/sass/themes/theme` emits these parts. Pass `$exclude` to omit some, for example `$exclude: (core, scrollbar)`.
+`theme()` from `igniteui-theming/sass/themes/theme` emits these parts. Pass `$exclude` to omit some, for example `$exclude: (scrollbar)`. It registers no properties, so it emits the same output wherever it is included.
 
 | Part | Emits | Omit when |
 | --- | --- | --- |
-| `core` | `@property` registrations of the size, spacing, progress, `--ig-theme` and `--ig-theme-variant` properties (first call only) | The stylesheet is loaded in a shadow root, where `@property` has no effect |
 | `palette` | `--ig-<color>-<shade>` and contrast colors | The palette comes from elsewhere |
 | `elevations` | `--ig-elevation-<n>` | `includeElevations: false` |
-| `markers` | `--ig-theme`, `--ig-theme-variant` declarations | Another stylesheet declares them. The registration still follows `core` |
+| `markers` | `--ig-theme`, `--ig-theme-variant` declarations | Another stylesheet declares them |
 | `scrollbar` | The `.ig-scrollbar` rule | The framework styles `.ig-scrollbar` itself (Angular's `theme()` does) |
 
 The size steps (`--ig-size-small/medium/large`) and the spacing are always declared. Angular's `theme()` from `igniteui-angular/theming` has its own `$exclude`, which takes component names.

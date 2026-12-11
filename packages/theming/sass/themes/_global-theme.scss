@@ -1,3 +1,5 @@
+// core() is the theme's companion, so a stylesheet loading theme() alone has it too.
+@forward 'mixins' show core;
 @use 'sass:list';
 @use 'sass:map';
 @use 'sass:meta';
@@ -18,16 +20,16 @@
 /// the `--ig-theme` and `--ig-theme-variant` markers. Also styles the `.ig-scrollbar` class.
 /// Values that aren't passed come from `$schema`.
 ///
-/// The first call in a compilation registers the size, spacing, progress and marker properties.
-/// The markers are registered with the schema's design system and variant as initial values.
+/// The output depends only on the arguments and the scope, so a theme can be included anywhere,
+/// such as in a scope or a component stylesheet. Include `core()` once, in the global stylesheet,
+/// for the property registrations the components read.
 /// @access public
 /// @param {Map} $palette - The palette.
 /// @param {Map} $schema - The schema, such as `$light-material-schema`. Should match the palette.
 /// @param {List} $exclude [()] - Parts to omit:
-///   - `core`: the property registrations. Omit where `@property` has no effect, such as a shadow root.
 ///   - `palette`: the palette.
 ///   - `elevations`: the elevations.
-///   - `markers`: the `--ig-theme` and `--ig-theme-variant` declarations. Their registration follows `core`.
+///   - `markers`: the `--ig-theme` and `--ig-theme-variant` declarations.
 ///   - `scrollbar`: the `.ig-scrollbar` rule.
 /// @param {Number} $roundness [null] - Sets `--ig-radius-factor`, between 0 and 1.
 /// @param {Boolean} $elevation [null] - `false` sets `--ig-elevation-factor` to 0, `true` to 1. Inherited by default.
@@ -37,6 +39,7 @@
 /// @example scss - A light and a dark theme
 ///   @use 'igniteui-theming/sass/themes/theme' as *;
 ///
+///   @include core();
 ///   @include typography($font-family: $material-typeface, $type-scale: $material-type-scale);
 ///   @include theme($palette: $light-material-palette, $schema: $light-material-schema);
 ///
@@ -57,27 +60,6 @@
     $enhanced-accessibility: null
 ) {
     $scope: global-scope();
-    $core: not list.index($exclude, core);
-
-    @if $core {
-        @include sizing();
-
-        @include once('igniteui-theming.progress') {
-            @property --_progress-integer {
-                syntax: '<number>';
-                initial-value: 0;
-                inherits: true;
-            }
-
-            @property --_progress-fraction {
-                syntax: '<number>';
-                initial-value: 0;
-                inherits: true;
-            }
-        }
-
-        @include _register-markers(map.get($schema, '_meta', 'theme'), map.get($schema, '_meta', 'variant'));
-    }
 
     @include color.configure-colors($enhanced-accessibility);
 
@@ -109,7 +91,7 @@
         @include elevations.elevations($elevations or _schema-elevations($schema));
     }
 
-    @include spacing($register: $core);
+    @include spacing($register: false);
 
     @if not list.index($exclude, scrollbar) {
         @include _scrollbar-class($schema);
@@ -120,48 +102,6 @@
             @content;
         }
     }
-}
-
-/// The values `--ig-theme` and `--ig-theme-variant` are registered with.
-/// @access private
-$_design-systems: ('material', 'indigo', 'fluent', 'bootstrap');
-$_variants: ('light', 'dark');
-
-/// Registers `--ig-theme` and `--ig-theme-variant` once per compilation.
-/// Skips the registration for a design system or variant outside the registered values.
-/// @access private
-/// @param {String} $theme - The initial `--ig-theme`.
-/// @param {String} $variant - The initial `--ig-theme-variant`.
-@mixin _register-markers($theme, $variant) {
-    @if list.index($_design-systems, '#{$theme}') and list.index($_variants, '#{$variant}') {
-        @include once('igniteui-theming.markers') {
-            @property --ig-theme {
-                syntax: _syntax($_design-systems);
-                initial-value: #{$theme};
-                inherits: true;
-            }
-
-            @property --ig-theme-variant {
-                syntax: _syntax($_variants);
-                initial-value: #{$variant};
-                inherits: true;
-            }
-        }
-    }
-}
-
-/// Returns a `@property` syntax that accepts one of the values.
-/// @access private
-/// @param {List} $values - The values.
-/// @return {String} The syntax, such as `'light | dark'`.
-@function _syntax($values) {
-    $syntax: list.nth($values, 1);
-
-    @for $i from 2 through list.length($values) {
-        $syntax: '#{$syntax} | #{list.nth($values, $i)}';
-    }
-
-    @return $syntax;
 }
 
 /// Styles the `.ig-scrollbar` class with the schema's scrollbar, in the scope of the theme.

@@ -6,7 +6,7 @@
  *
  * Key differences from igniteui-theming:
  * - Uses `igniteui-angular/theming` module (forwards igniteui-theming with overrides)
- * - Exposes `core()` and `theme()` mixins (Angular-specific, not in igniteui-theming)
+ * - Exposes its own `core()` and `theme()` mixins, which take Angular-specific options
  * - Typography is overridden with Angular-specific implementation
  * - Requires `ig-typography` CSS class on root element
  */

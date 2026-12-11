@@ -25,4 +25,4 @@ Defines [CSS @property](https://developer.mozilla.org/en-US/docs/Web/CSS/Referen
 ```
 
 ## Notes
-- theme() includes spacing(). Without theme(), include it once at the root scope/stylesheet.
+- theme() declares the spacing variables and core() registers --ig-spacing. Outside a theme, spacing() declares the variables and registers the property.

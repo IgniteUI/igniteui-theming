@@ -6,12 +6,25 @@
 $_once-keys: (
     'igniteui-theming.sizing',
     'igniteui-theming.spacing',
-    'igniteui-theming.progress',
-    'igniteui-theming.markers'
+    'igniteui-theming.progress'
 );
 
-// The registrations only theme() declares.
-@mixin _progress-registrations() {
+// The registrations core() declares.
+@mixin _registrations() {
+    @include t.sizing();
+
+    @property --ig-spacing {
+        syntax: '<number> | <integer>';
+        initial-value: 1;
+        inherits: true;
+    }
+
+    @property --_progress-whole {
+        syntax: '<number>';
+        initial-value: 0;
+        inherits: true;
+    }
+
     @property --_progress-integer {
         syntax: '<number>';
         initial-value: 0;
@@ -21,21 +34,6 @@ $_once-keys: (
     @property --_progress-fraction {
         syntax: '<number>';
         initial-value: 0;
-        inherits: true;
-    }
-}
-
-// The marker registrations theme() declares with the first theme's schema.
-@mixin _marker-registrations($theme, $variant) {
-    @property --ig-theme {
-        syntax: 'material | indigo | fluent | bootstrap';
-        initial-value: #{$theme};
-        inherits: true;
-    }
-
-    @property --ig-theme-variant {
-        syntax: 'light | dark';
-        initial-value: #{$variant};
         inherits: true;
     }
 }
@@ -66,7 +64,7 @@ $_once-keys: (
                         @include t.theme(
                             $palette: t.$light-indigo-palette,
                             $schema: $schema,
-                            $exclude: (core, palette, elevations, scrollbar)
+                            $exclude: (palette, elevations, scrollbar)
                         );
                     }
                 }
@@ -91,7 +89,7 @@ $_once-keys: (
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (core, palette, elevations, markers, scrollbar),
+                            $exclude: (palette, elevations, markers, scrollbar),
                             $roundness: 0.5,
                             $elevation: false
                         );
@@ -119,7 +117,7 @@ $_once-keys: (
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (core, palette, elevations, markers, scrollbar),
+                            $exclude: (palette, elevations, markers, scrollbar),
                             $elevation: false
                         );
 
@@ -127,7 +125,7 @@ $_once-keys: (
                             @include t.theme(
                                 $palette: t.$light-material-palette,
                                 $schema: t.$light-material-schema,
-                                $exclude: (core, palette, elevations, markers, scrollbar),
+                                $exclude: (palette, elevations, markers, scrollbar),
                                 $elevation: true
                             );
                         }
@@ -136,7 +134,7 @@ $_once-keys: (
                             @include t.theme(
                                 $palette: t.$light-material-palette,
                                 $schema: t.$light-material-schema,
-                                $exclude: (core, palette, elevations, markers, scrollbar)
+                                $exclude: (palette, elevations, markers, scrollbar)
                             );
                         }
                     }
@@ -179,7 +177,7 @@ $_once-keys: (
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
-                            $exclude: (core, palette, elevations, markers, scrollbar)
+                            $exclude: (palette, elevations, markers, scrollbar)
                         ) {
                             --my-brand: var(--ig-primary-500);
                         }
@@ -209,7 +207,7 @@ $_once-keys: (
                         @include t.theme(
                             $palette: t.$dark-indigo-palette,
                             $schema: t.$dark-indigo-schema,
-                            $exclude: (core, palette, markers, scrollbar)
+                            $exclude: (palette, markers, scrollbar)
                         );
                     }
                 }
@@ -234,7 +232,7 @@ $_once-keys: (
                         @include t.theme(
                             $palette: t.$dark-indigo-palette,
                             $schema: t.$dark-indigo-schema,
-                            $exclude: (core, palette, markers, scrollbar),
+                            $exclude: (palette, markers, scrollbar),
                             $elevations: t.$material-elevations
                         );
                     }
@@ -253,197 +251,27 @@ $_once-keys: (
             }
         }
 
-        @include it('should register the size, spacing, progress and marker properties once, at the root') {
+        @include it('should register no properties') {
             @include t.once-reset($_once-keys...);
 
             @include assert() {
                 @include output($selector: false) {
-                    .light {
+                    .scope {
                         @include t.theme(
                             $palette: t.$light-material-palette,
                             $schema: t.$light-material-schema,
                             $exclude: (palette, elevations, markers, scrollbar)
                         );
                     }
-
-                    @media (prefers-color-scheme: dark) {
-                        .dark {
-                            @include t.theme(
-                                $palette: t.$dark-material-palette,
-                                $schema: t.$dark-material-schema,
-                                $exclude: (palette, elevations, markers, scrollbar)
-                            );
-                        }
-                    }
                 }
 
                 @include expect($selector: false) {
-                    @include t.once-reset($_once-keys...);
-                    @include t.sizing();
-                    @include _progress-registrations();
-                    @include _marker-registrations(material, light);
-
-                    .light {
+                    .scope {
                         @include _size-steps();
                     }
 
-                    .light {
-                        @include t.spacing();
-                    }
-
-                    @media (prefers-color-scheme: dark) {
-                        .dark {
-                            @include _size-steps();
-                        }
-
-                        .dark {
-                            @include t.spacing();
-                        }
-                    }
-                }
-            }
-        }
-
-        @include it('should register the markers with the schema of the first theme') {
-            @include t.once-reset($_once-keys...);
-
-            @include assert() {
-                @include output($selector: false) {
-                    .dark {
-                        @include t.theme(
-                            $palette: t.$dark-indigo-palette,
-                            $schema: t.$dark-indigo-schema,
-                            $exclude: (palette, elevations, markers, scrollbar)
-                        );
-                    }
-
-                    .light {
-                        @include t.theme(
-                            $palette: t.$light-bootstrap-palette,
-                            $schema: t.$light-bootstrap-schema,
-                            $exclude: (palette, elevations, markers, scrollbar)
-                        );
-                    }
-                }
-
-                @include expect($selector: false) {
-                    @include t.once-reset($_once-keys...);
-                    @include t.sizing();
-                    @include _progress-registrations();
-                    @include _marker-registrations(indigo, dark);
-
-                    .dark {
-                        @include _size-steps();
-                    }
-
-                    .dark {
-                        @include t.spacing();
-                    }
-
-                    .light {
-                        @include _size-steps();
-                    }
-
-                    .light {
+                    .scope {
                         @include t.spacing($register: false);
-                    }
-                }
-            }
-        }
-
-        @include it('should not register the markers for an unknown design system') {
-            @include t.once-reset($_once-keys...);
-
-            $schema: map.merge(t.$light-material-schema, ('_meta': ('theme': 'custom', 'variant': 'light')));
-
-            @include assert() {
-                @include output($selector: false) {
-                    .scope {
-                        @include t.theme(
-                            $palette: t.$light-material-palette,
-                            $schema: $schema,
-                            $exclude: (palette, elevations, markers, scrollbar)
-                        );
-                    }
-                }
-
-                @include expect($selector: false) {
-                    @include t.once-reset($_once-keys...);
-                    @include t.sizing();
-                    @include _progress-registrations();
-
-                    .scope {
-                        @include _size-steps();
-                    }
-
-                    .scope {
-                        @include t.spacing();
-                    }
-                }
-            }
-        }
-
-        @include it('should register nothing when core is excluded') {
-            @include t.once-reset($_once-keys...);
-
-            @include assert() {
-                @include output($selector: false) {
-                    :host {
-                        @include t.theme(
-                            $palette: t.$light-material-palette,
-                            $schema: t.$light-material-schema,
-                            $exclude: (core, palette, elevations, markers, scrollbar)
-                        );
-                    }
-                }
-
-                @include expect($selector: false) {
-                    :host {
-                        @include _size-steps();
-                    }
-
-                    :host {
-                        @include t.spacing($register: false);
-                    }
-                }
-            }
-        }
-
-        @include it('should register the properties outside a cascade layer') {
-            @include t.once-reset($_once-keys...);
-
-            @include assert() {
-                @include output($selector: false) {
-                    @layer themes {
-                        .layered {
-                            @include t.theme(
-                                $palette: t.$light-material-palette,
-                                $schema: t.$light-material-schema,
-                                $exclude: (palette, elevations, markers, scrollbar)
-                            );
-                        }
-                    }
-                }
-
-                @include expect($selector: false) {
-                    @include t.once-reset($_once-keys...);
-
-                    // Sass splits the layer around the hoisted rules.
-                    @layer themes {
-                    }
-
-                    @include t.sizing();
-                    @include _progress-registrations();
-                    @include _marker-registrations(material, light);
-
-                    @layer themes {
-                        .layered {
-                            @include _size-steps();
-                        }
-
-                        .layered {
-                            @include t.spacing();
-                        }
                     }
                 }
             }
@@ -457,7 +285,7 @@ $_once-keys: (
                     @include t.theme(
                         $palette: t.$light-material-palette,
                         $schema: t.$light-material-schema,
-                        $exclude: (core, palette, elevations, scrollbar)
+                        $exclude: (palette, elevations, scrollbar)
                     );
                 }
 
@@ -484,7 +312,7 @@ $_once-keys: (
                     @include t.theme(
                         $palette: t.$light-indigo-palette,
                         $schema: t.$light-indigo-schema,
-                        $exclude: (core, palette, elevations, markers)
+                        $exclude: (palette, elevations, markers)
                     );
                 }
 
@@ -505,7 +333,7 @@ $_once-keys: (
                     @include t.theme(
                         $palette: t.$light-indigo-palette,
                         $schema: t.$light-indigo-schema,
-                        $exclude: (core, palette, elevations, markers)
+                        $exclude: (palette, elevations, markers)
                     );
                 }
 
@@ -526,7 +354,7 @@ $_once-keys: (
                     @include t.theme(
                         $palette: t.$light-indigo-palette,
                         $schema: t.$light-indigo-schema,
-                        $exclude: (core, palette, elevations, markers)
+                        $exclude: (palette, elevations, markers)
                     );
                 }
 
@@ -547,7 +375,7 @@ $_once-keys: (
                         @include t.theme(
                             $palette: t.$dark-indigo-palette,
                             $schema: t.$dark-indigo-schema,
-                            $exclude: (core, palette, elevations, markers)
+                            $exclude: (palette, elevations, markers)
                         );
                     }
                 }
@@ -572,7 +400,7 @@ $_once-keys: (
                         @include t.theme(
                             $palette: t.$dark-indigo-palette,
                             $schema: t.$dark-indigo-schema,
-                            $exclude: (core, palette, elevations, markers)
+                            $exclude: (palette, elevations, markers)
                         );
                     }
                 }
@@ -606,7 +434,7 @@ $_once-keys: (
             @include assert() {
                 @include output($selector: false) {
                     .scope {
-                        @include t.theme($palette: t.$light-material-palette, $schema: $schema, $exclude: (core));
+                        @include t.theme($palette: t.$light-material-palette, $schema: $schema);
                         @include t.tokens($component, $mode: 'scoped');
                     }
                 }
@@ -615,12 +443,54 @@ $_once-keys: (
                     @include t.once-reset($_once-keys...);
 
                     .scope {
-                        @include t.theme($palette: t.$light-material-palette, $schema: $schema, $exclude: (core));
+                        @include t.theme($palette: t.$light-material-palette, $schema: $schema);
                     }
 
                     .scope {
                         @include t.tokens($component, $mode: 'scoped');
                     }
+                }
+            }
+        }
+    }
+
+    @include describe('core') {
+        @include it('should register the size, spacing and progress properties at the root, outside any rule or layer') {
+            @include t.once-reset($_once-keys...);
+
+            @include assert() {
+                @include output($selector: false) {
+                    @layer themes {
+                        .scope {
+                            @include t.core();
+                        }
+                    }
+                }
+
+                @include expect($selector: false) {
+                    @include t.once-reset($_once-keys...);
+
+                    // Sass splits the layer around the hoisted rules.
+                    @layer themes {
+                    }
+
+                    @include _registrations();
+                }
+            }
+        }
+
+        @include it('should register the properties once per compilation') {
+            @include t.once-reset($_once-keys...);
+
+            @include assert() {
+                @include output($selector: false) {
+                    @include t.core();
+                    @include t.core();
+                }
+
+                @include expect($selector: false) {
+                    @include t.once-reset($_once-keys...);
+                    @include _registrations();
                 }
             }
         }

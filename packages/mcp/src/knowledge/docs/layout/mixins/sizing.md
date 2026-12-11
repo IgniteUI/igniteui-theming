@@ -11,4 +11,4 @@ Defines [CSS @property](https://developer.mozilla.org/en-US/docs/Web/CSS/Referen
 ```
 
 ## Notes
-- theme() includes sizing(). Without theme(), include it once at the root scope/stylesheet.
+- core() includes sizing(). Include core() once, in the global stylesheet.

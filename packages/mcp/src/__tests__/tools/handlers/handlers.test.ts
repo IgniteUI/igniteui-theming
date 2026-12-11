@@ -337,7 +337,7 @@ describe("handleCreateTheme", () => {
     expect(text).toContain(SASS_USE_ASSEMBLY_NOTE);
   });
 
-  it("puts an island's typography and theme in its scope, after the palette", async () => {
+  it("puts an island's typography and theme in its scope, after the palette, without core()", async () => {
     const result = await handleCreateTheme({
       ...baseThemeParams,
       platform: "webcomponents",
@@ -349,6 +349,7 @@ describe("handleCreateTheme", () => {
     });
 
     const text = result.content[0].text;
+    expect(text).not.toContain("@include core(");
     expect(text).toMatch(/^\$custom-dark-palette: palette\(/m);
     expect(text).toMatch(
       /^\.reports-panel \{\n {2}@include typography\([^\n]*\);\n {2}@include theme\([^\n]*\);\n\}$/m,
