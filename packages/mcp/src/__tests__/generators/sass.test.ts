@@ -263,7 +263,7 @@ describe("generateTheme", () => {
   ] as const;
 
   describe.each(targets)("platform %s", (platform, name) => {
-    it("uses typography() and theme() without the theme entry point", () => {
+    it("uses core(), typography() and theme() without the theme entry point", () => {
       const result = generateTheme({
         platform,
         primaryColor: "#2ab759",
@@ -279,8 +279,9 @@ describe("generateTheme", () => {
       expect(result.code).toContain(
         "@include theme($palette: $custom-dark-palette, $schema: $dark-indigo-schema);",
       );
+      expect(result.code).toContain("@include core();");
       expect(result.code).not.toMatch(
-        /@include (palette|elevations|sizing|spacing|core)\(/,
+        /@include (palette|elevations|sizing|spacing)\(/,
       );
       expect(result.description).toContain(name);
     });

@@ -105,18 +105,19 @@ The library's functions, such as `color()`, `elevation()`, `pad()` and `sizable(
 ```scss
 @use 'igniteui-theming/sass/themes/theme' as *;
 
+@include core();
 @include typography($font-family: $material-typeface, $type-scale: $material-type-scale);
 @include theme($palette: $light-material-palette, $schema: $light-material-schema);
 ```
 
-`typography()` sets the font family and the type scale. `theme()` declares:
+`core()` registers the size, spacing and progress properties that the components read. Include it once per page, in the global stylesheet. `typography()` sets the font family and the type scale. `theme()` declares:
 
 - every shade of the palette and its contrast color, such as `--ig-primary-500` and `--ig-primary-500-contrast`;
 - the elevations, `--ig-elevation-1` to `--ig-elevation-24`;
-- the spacing variables, and the size and spacing properties that `sizable()` and `pad()` read;
+- the spacing variables and the size steps that `sizable()` and `pad()` read;
 - `--ig-theme` and `--ig-theme-variant`, which name the design system and the variant.
 
-It also styles the `.ig-scrollbar` class with the schema's scrollbar. The schema supplies the markers and, unless `$elevations` is passed, the elevations. Omit parts with `$exclude`: `core`, `palette`, `elevations`, `markers` or `scrollbar`.
+It also styles the `.ig-scrollbar` class with the schema's scrollbar. The schema supplies the markers and, unless `$elevations` is passed, the elevations. Omit parts with `$exclude`: `palette`, `elevations`, `markers` or `scrollbar`.
 
 At the top level, `theme()` writes to `:root, :scope, :host`: the document root, an `@scope` root or a shadow host.
 

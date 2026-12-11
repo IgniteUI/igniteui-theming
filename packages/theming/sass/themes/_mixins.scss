@@ -419,12 +419,54 @@ $_css-vars-warned: false;
     }
 
     @if $register {
-        @include once('igniteui-theming.spacing') {
-            @property --ig-spacing {
-                syntax: '<number> | <integer>';
-                initial-value: 1;
-                inherits: true;
-            }
+        @include _register-spacing();
+    }
+}
+
+/// Registers the spacing property once per compilation, at the root of the document.
+/// @access private
+@mixin _register-spacing() {
+    @include once('igniteui-theming.spacing') {
+        @property --ig-spacing {
+            syntax: '<number> | <integer>';
+            initial-value: 1;
+            inherits: true;
+        }
+    }
+}
+
+/// Registers the custom properties the components read, at the root of the document:
+/// the size steps, the spacing factor and the progress values.
+/// Include it once, in the global stylesheet. `theme()` doesn't register them,
+/// so it can be called anywhere, such as in a scope or a component stylesheet, without repeating them.
+/// The registrations have no effect in a shadow root.
+/// @access public
+/// @group themes
+/// @example scss - The global stylesheet
+///   @include core();
+///   @include typography($font-family: $material-typeface, $type-scale: $material-type-scale);
+///   @include theme($palette: $light-material-palette, $schema: $light-material-schema);
+@mixin core() {
+    @include sizing();
+    @include _register-spacing();
+
+    @include once('igniteui-theming.progress') {
+        @property --_progress-whole {
+            syntax: '<number>';
+            initial-value: 0;
+            inherits: true;
+        }
+
+        @property --_progress-integer {
+            syntax: '<number>';
+            initial-value: 0;
+            inherits: true;
+        }
+
+        @property --_progress-fraction {
+            syntax: '<number>';
+            initial-value: 0;
+            inherits: true;
         }
     }
 }

@@ -277,7 +277,7 @@ export const SPACING_MIXIN = {
 // ============================================================================
 
 /**
- * Parameters for the core() mixin (Angular only).
+ * Parameters for Angular's core() mixin. The core() of igniteui-theming takes none.
  */
 export interface CoreMixinParams {
   /** Include/exclude styles for printing */
@@ -287,7 +287,7 @@ export interface CoreMixinParams {
 }
 
 /**
- * Metadata about the core() mixin.
+ * Metadata about Angular's core() mixin.
  */
 export const CORE_MIXIN = {
   name: "core",

@@ -6,7 +6,7 @@
  *
  * Key characteristics:
  * - Uses `igniteui-theming` directly (same as Web Components)
- * - No `core()` or `theme()` mixins - uses individual mixins: `palette()`, `typography()`, `elevations()`
+ * - Uses `core()`, `typography()` and `theme()` from igniteui-theming, like Web Components
  * - Commonly used with Vite, Next.js, or Create React App
  * - Components use CSS variables for theming (--ig-* naming convention)
  * - Theming approach is identical to Web Components
