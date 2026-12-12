@@ -972,6 +972,57 @@ $schema: (
         }
 
         @include describe('Sizing') {
+            @include it('should declare only the size steps without a size') {
+                @include assert() {
+                    @include output() {
+                        @include sizable();
+                    }
+
+                    @include expect() {
+                        --is-large: clamp(0, (var(--component-size, 1) + 1) - var(--ig-size-large, 3), 1);
+                        --is-medium: min(
+                            clamp(0, (var(--component-size, 1) + 1) - var(--ig-size-medium, 2), 1),
+                            clamp(0, var(--ig-size-large, 3) - var(--component-size, 1), 1)
+                        );
+                        --is-small: clamp(0, var(--ig-size-medium, 2) - var(--component-size, 1), 1);
+                    }
+                }
+            }
+
+            @include it('should declare the component size with a size') {
+                @include assert() {
+                    @include output() {
+                        @include sizable(2);
+                    }
+
+                    @include contains() {
+                        --component-size: var(--ig-size, 2);
+                    }
+                }
+
+                @include assert() {
+                    @include output() {
+                        @include sizable(var(--ig-size-large));
+                    }
+
+                    @include contains() {
+                        --component-size: var(--ig-size, var(--ig-size-large));
+                    }
+                }
+            }
+
+            @include it('should declare the component size from the default size of a theme') {
+                @include assert() {
+                    @include output() {
+                        @include sizable(component-themes.avatar-theme($schema: schemas.$light-material-schema));
+                    }
+
+                    @include contains() {
+                        --component-size: var(--ig-size, var(--default-size));
+                    }
+                }
+            }
+
             @include it('should produce size variables') {
                 $sm: 100px;
                 $md: 200px;

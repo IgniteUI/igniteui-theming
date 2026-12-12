@@ -8,6 +8,7 @@
 @use '../utils/meta' as *;
 @use '../utils/string' as str;
 @use '../typography/functions' as *;
+@use 'functions' as *;
 
 ////
 /// @package theming
@@ -358,13 +359,34 @@ $_css-vars-warned: false;
 }
 
 /// Adds the required CSS properties so that the scope can react to size changes.
+/// With `$size`, it also declares the element's size, `--component-size`, which `--ig-size` overrides.
 /// @group themes
 /// @access public
+/// @param {Number|String|Map} $size [null] - The size when `--ig-size` isn't set: 1 (small), 2 (medium), 3 (large),
+///   a CSS value such as `var(--ig-size-large)`, or a component theme, whose `default-size` is used.
 /// @example scss - Sample usage
 ///   .my-component {
 ///     @include sizable();
 ///   }
-@mixin sizable() {
+/// @example scss - An element that is medium unless `--ig-size` says otherwise
+///   .my-element {
+///     @include sizable(2);
+///
+///     padding: sizable(4px, 8px, 12px);
+///   }
+/// @example scss - A component theme
+///   :host {
+///     @include sizable($theme);
+///   }
+@mixin sizable($size: null) {
+    @if meta.type-of($size) == 'map' {
+        $size: var-get($size, 'default-size');
+    }
+
+    @if $size {
+        --component-size: var(--ig-size, #{$size});
+    }
+
     --is-large: clamp(0, (var(--component-size, 1) + 1) - var(--ig-size-large, 3), 1);
     --is-medium: min(
         clamp(0, (var(--component-size, 1) + 1) - var(--ig-size-medium, 2), 1),
