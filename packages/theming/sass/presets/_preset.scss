@@ -1,0 +1,26 @@
+@use 'sass:map';
+
+////
+/// @package theming
+/// @group presets
+/// @access private
+////
+
+/// Returns the preset of a variant: the arguments of `typography()` and `theme()`.
+/// @param {String} $variant - The variant, `light` or `dark`.
+/// @param {Map} $typography - The arguments of `typography()`.
+/// @param {Map} $light - The arguments of `theme()` for the light variant.
+/// @param {Map} $dark - The arguments of `theme()` for the dark variant.
+/// @returns {Map} The `typography` and `theme` arguments of the variant.
+@function preset($variant, $typography, $light, $dark) {
+    $themes: (
+        light: $light,
+        dark: $dark,
+    );
+
+    @if not map.has-key($themes, $variant) {
+        @error 'A preset variant is light or dark, got `#{$variant}`.';
+    }
+
+    @return (typography: $typography, theme: map.get($themes, $variant));
+}

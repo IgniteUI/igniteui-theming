@@ -1,0 +1,34 @@
+@use '../color/presets/light/fluent' as light;
+@use '../color/presets/dark/fluent' as dark;
+@use '../themes/schemas';
+@use '../typography/presets/fluent' as typography;
+@use 'preset' as base;
+
+////
+/// @package theming
+/// @group presets
+/// @access public
+////
+
+/// Returns the Fluent preset of a variant: the arguments of `typography()` and `theme()`.
+/// @param {String} $variant - The variant, `light` or `dark`.
+/// @returns {Map} The `typography` and `theme` arguments of the variant.
+/// @example scss
+///   @use 'sass:map';
+///   @use 'igniteui-theming/sass/presets/fluent' as *;
+///   @use 'igniteui-theming' as *;
+///   @use 'igniteui-theming/sass/themes/global-theme' as *;
+///
+///   $preset: preset(dark);
+///
+///   @include core();
+///   @include typography(map.get($preset, typography)...);
+///   @include theme(map.get($preset, theme)...);
+@function preset($variant) {
+    @return base.preset(
+        $variant,
+        $typography: (font-family: typography.$typeface, type-scale: typography.$type-scale),
+        $light: (palette: light.$palette, schema: schemas.$light-fluent-schema),
+        $dark: (palette: dark.$palette, schema: schemas.$dark-fluent-schema)
+    );
+}

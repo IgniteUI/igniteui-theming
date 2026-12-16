@@ -57,6 +57,6 @@ igc-calendar {
 ```
 
 ### Sass notes
-- To react to --ig-size, component styles must include @include sizable() and --component-size.
+- To react to --ig-size, component styles must include @include sizable() and declare --component-size. `@include sizable($size)` declares it, from a size step, a CSS value or a component theme.
 - pad(), pad-inline() and pad-block() read the spacing variables that theme() declares. Without theme(), include @include spacing() once.
 - border-radius() responds to --ig-radius-factor without extra mixins.
