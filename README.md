@@ -98,17 +98,22 @@ We provide presets for **material, bootstrap, fluent and indigo** themes for the
 @use '.../node_modules/igniteui-theming/sass/typography/presets' as *;
 ```
 
-Each design system also has a module whose preset function, such as `indigo-preset()`, returns the schema, palette, typeface, type scale and elevations of a variant. It loads the color presets of that design system only.
+Each design system also has a preset module with a `preset()` function. It returns the arguments of `typography()` and `theme()` for a variant, and loads the color presets of that design system only:
 
 ```scss
 @use 'sass:map';
-@use 'igniteui-theming/sass/presets/indigo' as *;
+@use 'igniteui-theming' as *;
 @use 'igniteui-theming/sass/themes/global-theme' as *;
+@use 'igniteui-theming/sass/presets/indigo' as *;
 
-$preset: indigo-preset(dark);
+$preset: preset(dark);
 
-@include theme($palette: map.get($preset, palette), $schema: map.get($preset, schema));
+@include core();
+@include typography(map.get($preset, typography)...);
+@include theme(map.get($preset, theme)...);
 ```
+
+`igniteui-theming/sass/presets` forwards all four as `material-preset()`, `bootstrap-preset()`, `fluent-preset()` and `indigo-preset()`, and so does `igniteui-theming/sass/themes/theme`.
 
 ### Global theme
 
