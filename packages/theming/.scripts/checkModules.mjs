@@ -11,7 +11,14 @@ const PACKAGE_ROOT = path.resolve(__dirname, "..");
 const MAX_FILES = 40;
 
 /** Modules that aggregate others by design, besides the `_index.scss` modules. */
-const AGGREGATES = new Set(["sass/themes/theme", "sass/themes/charts/theme"]);
+const AGGREGATES = new Set([
+  "sass/themes/theme",
+  "sass/themes/charts/theme",
+  "sass/presets/material",
+  "sass/presets/bootstrap",
+  "sass/presets/fluent",
+  "sass/presets/indigo",
+]);
 
 /**
  * Returns the module URL of a Sass file, such as `sass/themes/theme`.
