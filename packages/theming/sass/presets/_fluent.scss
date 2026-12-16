@@ -1,0 +1,47 @@
+@use 'sass:map';
+@use '../color/presets/light/fluent' as light;
+@use '../color/presets/dark/fluent' as dark;
+@use '../elevations/presets' as elevations;
+@use '../themes/schemas';
+@use '../typography/presets/fluent' as typography;
+
+////
+/// @package theming
+/// @group presets
+/// @access public
+////
+
+$_variants: (
+    light: (
+        schema: schemas.$light-fluent-schema,
+        palette: light.$palette,
+    ),
+    dark: (
+        schema: schemas.$dark-fluent-schema,
+        palette: dark.$palette,
+    ),
+);
+
+/// Returns the Fluent preset of a variant.
+/// @param {String} $variant - The variant, light or dark.
+/// @returns {Map} The schema, palette, typeface, type scale and elevations of the variant.
+/// @example scss
+///   @use 'igniteui-theming/sass/presets/fluent' as *;
+///   $preset: fluent-preset(dark);
+///   $schema: map.get($preset, schema);
+@function fluent-preset($variant) {
+    $_preset: map.get($_variants, $variant);
+
+    @if not $_preset {
+        @error 'fluent-preset() expects light or dark, got `#{$variant}`.';
+    }
+
+    @return map.merge(
+        $_preset,
+        (
+            typeface: typography.$typeface,
+            type-scale: typography.$type-scale,
+            elevations: elevations.$material-elevations,
+        )
+    );
+}

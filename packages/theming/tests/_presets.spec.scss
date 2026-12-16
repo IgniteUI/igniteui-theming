@@ -1,0 +1,41 @@
+// stylelint-disable max-nesting-depth
+@use 'sass:map';
+@use 'sass:meta';
+@use 'sass-true' as *;
+@use 'color/presets' as palettes;
+@use 'elevations/presets' as elevations;
+@use 'themes/schemas';
+@use 'typography/presets' as typography;
+@use 'presets/material' as *;
+@use 'presets/bootstrap' as *;
+@use 'presets/fluent' as *;
+@use 'presets/indigo' as *;
+
+// The elevations of each design.
+$_elevations: (
+    'material': 'material',
+    'bootstrap': 'material',
+    'fluent': 'material',
+    'indigo': 'indigo',
+);
+
+@include describe('Presets') {
+    @each $design, $elevations in $_elevations {
+        @each $variant in (light, dark) {
+            @include it('should return the #{$variant} #{$design} preset') {
+                $preset: meta.call(meta.get-function('#{$design}-preset'), $variant);
+
+                @include assert-equal(
+                    $preset,
+                    (
+                        schema: map.get(meta.module-variables(schemas), '#{$variant}-#{$design}-schema'),
+                        palette: map.get(meta.module-variables(palettes), '#{$variant}-#{$design}-palette'),
+                        typeface: map.get(meta.module-variables(typography), '#{$design}-typeface'),
+                        type-scale: map.get(meta.module-variables(typography), '#{$design}-type-scale'),
+                        elevations: map.get(meta.module-variables(elevations), '#{$elevations}-elevations'),
+                    )
+                );
+            }
+        }
+    }
+}

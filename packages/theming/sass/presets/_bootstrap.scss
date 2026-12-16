@@ -1,0 +1,47 @@
+@use 'sass:map';
+@use '../color/presets/light/bootstrap' as light;
+@use '../color/presets/dark/bootstrap' as dark;
+@use '../elevations/presets' as elevations;
+@use '../themes/schemas';
+@use '../typography/presets/bootstrap' as typography;
+
+////
+/// @package theming
+/// @group presets
+/// @access public
+////
+
+$_variants: (
+    light: (
+        schema: schemas.$light-bootstrap-schema,
+        palette: light.$palette,
+    ),
+    dark: (
+        schema: schemas.$dark-bootstrap-schema,
+        palette: dark.$palette,
+    ),
+);
+
+/// Returns the Bootstrap preset of a variant.
+/// @param {String} $variant - The variant, light or dark.
+/// @returns {Map} The schema, palette, typeface, type scale and elevations of the variant.
+/// @example scss
+///   @use 'igniteui-theming/sass/presets/bootstrap' as *;
+///   $preset: bootstrap-preset(dark);
+///   $schema: map.get($preset, schema);
+@function bootstrap-preset($variant) {
+    $_preset: map.get($_variants, $variant);
+
+    @if not $_preset {
+        @error 'bootstrap-preset() expects light or dark, got `#{$variant}`.';
+    }
+
+    @return map.merge(
+        $_preset,
+        (
+            typeface: typography.$typeface,
+            type-scale: typography.$type-scale,
+            elevations: elevations.$material-elevations,
+        )
+    );
+}
