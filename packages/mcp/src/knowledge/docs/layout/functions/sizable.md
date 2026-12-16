@@ -4,16 +4,15 @@ Returns a size-aware value based on the values --ig-size and a user-declared --c
 
 ## Mechanism
 The sizable() function chooses between small/medium/large values using:
-- --component-size (user declared and liked to --ig-size)
+- --component-size, which `@include sizable($size)` declares and links to --ig-size
 - --ig-size-small/medium/large (registered by core() and declared by theme())
 - --is-small/medium/large from @include sizable()
 
 ## Sass example
 ```scss
 .my-avatar {
-  @include sizable(); // Include --is-small/medium/large flags
+  @include sizable(2); // Include the --is-small/medium/large flags, medium unless --ig-size is set
 
-  --component-size: var(--ig-size, var(--ig-size-medium)); // Link component size to --ig-size with a default of 2 (medium)
   --size: #{sizable(32px, 40px, 48px)};
 
   width: var(--size);
