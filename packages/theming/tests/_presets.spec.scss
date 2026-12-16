@@ -1,0 +1,29 @@
+@use 'sass:map';
+@use 'sass:meta';
+@use 'sass-true' as *;
+@use 'color/presets' as palettes;
+@use 'themes/schemas';
+@use 'typography/presets' as typography;
+@use 'presets';
+
+@include describe('Presets') {
+    @each $design in (material, bootstrap, fluent, indigo) {
+        @each $variant in (light, dark) {
+            @include it('should return the arguments of typography() and theme() for #{$variant} #{$design}') {
+                @include assert-equal(
+                    meta.call(meta.get-function('#{$design}-preset', $module: 'presets'), $variant),
+                    (
+                        typography: (
+                            font-family: map.get(meta.module-variables(typography), '#{$design}-typeface'),
+                            type-scale: map.get(meta.module-variables(typography), '#{$design}-type-scale'),
+                        ),
+                        theme: (
+                            palette: map.get(meta.module-variables(palettes), '#{$variant}-#{$design}-palette'),
+                            schema: map.get(meta.module-variables(schemas), '#{$variant}-#{$design}-schema'),
+                        ),
+                    )
+                );
+            }
+        }
+    }
+}

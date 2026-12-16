@@ -98,6 +98,23 @@ We provide presets for **material, bootstrap, fluent and indigo** themes for the
 @use '.../node_modules/igniteui-theming/sass/typography/presets' as *;
 ```
 
+Each design system also has a preset module with a `preset()` function. It returns the arguments of `typography()` and `theme()` for a variant, and loads the color presets of that design system only:
+
+```scss
+@use 'sass:map';
+@use 'igniteui-theming' as *;
+@use 'igniteui-theming/sass/themes/global-theme' as *;
+@use 'igniteui-theming/sass/presets/indigo' as *;
+
+$preset: preset(dark);
+
+@include core();
+@include typography(map.get($preset, typography)...);
+@include theme(map.get($preset, theme)...);
+```
+
+`igniteui-theming/sass/presets` forwards all four as `material-preset()`, `bootstrap-preset()`, `fluent-preset()` and `indigo-preset()`, and so does `igniteui-theming/sass/themes/theme`.
+
 ### Global theme
 
 The library's functions, such as `color()`, `elevation()`, `pad()` and `sizable()`, read their values from global CSS custom properties, such as `--ig-primary-500`, `--ig-elevation-4` and `--ig-spacing`. A global theme declares all of them in one place. Include one in your app's global stylesheet.
