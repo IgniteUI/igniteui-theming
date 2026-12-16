@@ -71,9 +71,9 @@ $scale: type-scale(
     }
 
     @include describe('generation') {
-        @include it('should store the design system as the theme and the variant in the type scale meta') {
+        @include it('should store the design system as the theme in the type scale meta') {
             @include assert-equal(map.get($scale, '_meta', 'theme'), $theme);
-            @include assert-equal(map.get($scale, '_meta', 'variant'), $theme);
+            @include assert-equal(map.get($scale, '_meta', 'variant'), null);
         }
 
         @include it('should name the design system in the meta of every preset type scale') {
@@ -86,7 +86,7 @@ $scale: type-scale(
 
             @each $theme, $type-scale in $presets {
                 @include assert-equal(map.get($type-scale, '_meta', 'theme'), $theme);
-                @include assert-equal(map.get($type-scale, '_meta', 'variant'), $theme);
+                @include assert-equal(map.get($type-scale, '_meta', 'variant'), null);
             }
         }
 
@@ -151,7 +151,7 @@ $scale: type-scale(
             @include assert-equal(map.get($scale, 'button'), type-style($button...));
             @include assert-equal(map.get($scale, 'caption'), type-style($caption...));
             @include assert-equal(map.get($scale, 'overline'), type-style($overline...));
-            @include assert-equal(map.get($scale, '_meta', 'variant'), $theme);
+            @include assert-equal(map.get($scale, '_meta', 'variant'), null);
         }
 
         @include it('should retreive type styles from a scale') {
