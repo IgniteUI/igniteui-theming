@@ -1014,11 +1014,11 @@ $schema: (
             @include it('should declare the component size from the default size of a theme') {
                 @include assert() {
                     @include output() {
-                        @include sizable(component-themes.avatar-theme($schema: schemas.$light-material-schema));
+                        @include sizable(component-themes.icon-theme($schema: schemas.$light-material-schema));
                     }
 
                     @include contains() {
-                        --component-size: var(--ig-size, var(--default-size));
+                        --component-size: var(--ig-size, var(--default-size, 3));
                     }
                 }
             }

@@ -375,7 +375,7 @@ $_css-vars-warned: false;
 ///   }
 @mixin sizable($size: null) {
     @if meta.type-of($size) == 'map' {
-        $size: var-get($size, 'default-size');
+        $size: var-get($size, 'default-size', map.get($size, 'default-size'));
     }
 
     @if $size {
