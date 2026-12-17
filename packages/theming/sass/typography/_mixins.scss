@@ -184,7 +184,7 @@
 /// @access public
 /// @param {String | List} $font-family - The font family to be used across all typographic elements.
 /// @param {Map} $type-scale - A type scale map as produced by the type-scale function.
-/// @param {Boolean} $allow-exclusion [false] - When true, excludes `h1-h6` and `p` styles from elements `[data-no-typography]` (or nested inside one).
+/// @param {Boolean} $allow-exclusion [true] - When true, excludes `h1-h6` and `p` styles from elements `[data-no-typography]` (or nested inside one).
 /// @example scss - Using a font-family list
 ///   @include typography(("Open Sans", Helvetica, sans-serif), $my-type-scale);
 /// @example scss - Using a quoted string (backward compatible)
@@ -198,7 +198,7 @@
 /// @requires {mixin} type-style-elements
 /// @requires {function} is-root
 /// @requires {function} is-host
-@mixin typography($font-family, $type-scale, $allow-exclusion: false) {
+@mixin typography($font-family, $type-scale, $allow-exclusion: true) {
     $root: is-root();
     $host: is-host();
     $scope: global-scope();

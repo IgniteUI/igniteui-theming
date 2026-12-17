@@ -292,7 +292,7 @@ $scale: type-scale(
             @include assert() {
                 @include output($selector: false) {
                     :host {
-                        @include typography('Roboto, sans-serif', $scale);
+                        @include typography('Roboto, sans-serif', $scale, $allow-exclusion: false);
                     }
                 }
 
@@ -311,7 +311,7 @@ $scale: type-scale(
         @include it('should apply the class on and around each root, without raising its specificity') {
             @include assert() {
                 @include output($selector: false) {
-                    @include typography('Roboto, sans-serif', $scale);
+                    @include typography('Roboto, sans-serif', $scale, $allow-exclusion: false);
                 }
 
                 @include contains($selector: false) {
@@ -335,7 +335,7 @@ $scale: type-scale(
 
             @include assert() {
                 @include output($selector: false) {
-                    @include typography('Roboto, sans-serif', $scale);
+                    @include typography('Roboto, sans-serif', $scale, $allow-exclusion: false);
                 }
 
                 @include contains($selector: false) {
@@ -361,7 +361,7 @@ $scale: type-scale(
 
             @include assert() {
                 @include output($selector: false) {
-                    @include typography('Roboto, sans-serif', $scale);
+                    @include typography('Roboto, sans-serif', $scale, $allow-exclusion: false);
                 }
 
                 @include contains($selector: false) {
@@ -380,7 +380,7 @@ $scale: type-scale(
 
             @include assert() {
                 @include output($selector: false) {
-                    @include typography('Roboto, sans-serif', $scale);
+                    @include typography('Roboto, sans-serif', $scale, $allow-exclusion: false);
                 }
 
                 @include contains($selector: false) {
@@ -399,6 +399,22 @@ $scale: type-scale(
             }
 
             @include configure-root-selector(':root, :scope, :host');
+        }
+
+        @include it('should exclude the elements marked with data-no-typography by default') {
+            @include assert() {
+                @include output($selector: false) {
+                    @include typography('Roboto, sans-serif', $scale);
+                }
+
+                @include contains($selector: false) {
+                    .ig-typography :where(h1):not(:where([data-no-typography], [data-no-typography] *)),
+                    :host(:where(.ig-typography)) :where(h1):not(:where([data-no-typography], [data-no-typography] *)),
+                    :where(.ig-typography:scope, .ig-typography :scope) :where(h1):not(:where([data-no-typography], [data-no-typography] *)) {
+                        @include type-style('h1');
+                    }
+                }
+            }
         }
 
         @include it('should include typography variables in the :root scope') {

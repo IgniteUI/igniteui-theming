@@ -620,14 +620,11 @@ export function wrapInScope(statements: string[], scope?: string): string[] {
 
 /**
  * Builds the palette, `core()`, `typography()` and `theme()` statements of a global theme.
- * The Ignite UI components let elements opt out of the typography with `data-no-typography`,
- * so the products get `$allow-exclusion: true`.
  */
 function generateThemeBody(options: ThemeSassOptions): ThemeBody {
   const {
     designSystem,
     variant,
-    platform,
     primaryColor,
     secondaryColor,
     surfaceColor,
@@ -666,10 +663,6 @@ function generateThemeBody(options: ThemeSassOptions): ThemeBody {
       ? quoteFontFamily(fontFamily)
       : TYPEFACE_PRESETS[designSystem];
     const args = [`$font-family: ${typeface}`, `$type-scale: ${typeScaleVar}`];
-
-    if (platform && platform !== "generic") {
-      args.push("$allow-exclusion: true");
-    }
 
     if (!fontFamily) variables.push(typeface);
     variables.push(typeScaleVar);
