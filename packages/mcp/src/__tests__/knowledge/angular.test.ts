@@ -231,31 +231,17 @@ describe("generateAngularThemeSass", () => {
       expect(code).toContain("@include core($print-layout: false)");
     });
 
-    it("adds $enhanced-accessibility: true when specified", () => {
+    it("passes $enhanced-accessibility: true to theme(), not core()", () => {
       const code = generateAngularThemeSass({
         designSystem: "material",
         variant: "light",
-        coreOptions: {
+        themeOptions: {
           enhancedAccessibility: true,
         },
       });
 
-      expect(code).toContain("@include core($enhanced-accessibility: true)");
-    });
-
-    it("combines multiple core options", () => {
-      const code = generateAngularThemeSass({
-        designSystem: "material",
-        variant: "light",
-        coreOptions: {
-          printLayout: false,
-          enhancedAccessibility: true,
-        },
-      });
-
-      expect(code).toContain(
-        "@include core($print-layout: false, $enhanced-accessibility: true)",
-      );
+      expect(code).toContain("@include core();");
+      expect(code).toContain("  $enhanced-accessibility: true");
     });
   });
 

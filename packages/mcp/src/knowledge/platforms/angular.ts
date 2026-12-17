@@ -58,13 +58,6 @@ export interface CoreMixinOptions {
    * @default true
    */
   printLayout?: boolean;
-
-  /**
-   * Switches component colors to more accessible values
-   * (suitable for color blind users)
-   * @default false
-   */
-  enhancedAccessibility?: boolean;
 }
 
 /**
@@ -105,6 +98,12 @@ export interface ThemeMixinOptions {
    * @default '$material-elevations'
    */
   elevations?: string;
+
+  /**
+   * Uses the color-blind-friendly chart brushes
+   * @default false
+   */
+  enhancedAccessibility?: boolean;
 }
 
 /**
@@ -213,9 +212,6 @@ export function generateAngularThemeSass(
     if (coreOptions.printLayout === false) {
       coreArgs.push("$print-layout: false");
     }
-    if (coreOptions.enhancedAccessibility) {
-      coreArgs.push("$enhanced-accessibility: true");
-    }
 
     lines.push(`@include core(${coreArgs.join(", ")});`);
   }
@@ -255,6 +251,9 @@ export function generateAngularThemeSass(
   }
   if (themeOptions.exclude && themeOptions.exclude.length > 0) {
     themeArgs.push(`  $exclude: (${themeOptions.exclude.join(", ")})`);
+  }
+  if (themeOptions.enhancedAccessibility) {
+    themeArgs.push("  $enhanced-accessibility: true");
   }
 
   if (!scope) {
@@ -347,14 +346,15 @@ $excluded-components: (igx-avatar, igx-badge);
 // Theme with enhanced accessibility
 @use "igniteui-angular/theming" as *;
 
-@include core($enhanced-accessibility: true);
+@include core();
 @include typography(
   $font-family: $material-typeface,
   $type-scale: $material-type-scale
 );
 @include theme(
   $palette: $light-material-palette,
-  $schema: $light-material-schema
+  $schema: $light-material-schema,
+  $enhanced-accessibility: true
 );
 `,
 } as const;
