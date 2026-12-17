@@ -45,6 +45,16 @@ describe("resource handlers", () => {
     expect(result?.content.length).toBeGreaterThan(0);
   });
 
+  it("returns third-party stylesheet guidance in the platform setup resource", () => {
+    const result = getResourceContent(RESOURCE_URIS.GUIDANCE_PLATFORM_SETUP);
+
+    expect(result?.mimeType).toBe("text/markdown");
+    expect(result?.content).toContain("### Third-party stylesheets");
+    expect(result?.content).toContain(
+      "@import 'bootstrap/dist/css/bootstrap.css' layer(ig.reset);",
+    );
+  });
+
   it("returns theme islands guidance resource", () => {
     const result = getResourceContent(RESOURCE_URIS.GUIDANCE_THEME_ISLANDS);
 
