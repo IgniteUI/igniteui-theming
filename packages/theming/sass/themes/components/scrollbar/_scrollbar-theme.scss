@@ -24,7 +24,7 @@ $_sb-size-warned: false;
 /// Configure thumb, track, and corner elements separately.
 ///
 /// @param {Color} $schema [$material-scrollbar] - The schema used as basis for styling the component.
-/// @param {String | Number} $sb-size [null] - Deprecated. Use `$sb-width`.
+/// @param {String | Number} $sb-size [null] - Deprecated. It has no effect; `$sb-width` sets the scrollbar width.
 /// @param {String | Number} $sb-thumb-min-height [null] - The min-height of the thumb.
 /// @param {Color} $sb-thumb-bg-color [null] - The background color of the thumb.
 /// @param {Color} $sb-thumb-bg-color-hover [null] - The :hover background color of the thumb.
@@ -69,7 +69,7 @@ $_sb-size-warned: false;
     @if $sb-size and not $_sb-size-warned {
         $_sb-size-warned: true !global;
 
-        @warn '$sb-size is deprecated. Use $sb-width.';
+        @warn '$sb-size is deprecated and has no effect. Remove it, or set $sb-width to auto, thin or none to change the scrollbar width.';
     }
 
     @if $sb-width and not _is-scrollbar-width($sb-width) {
