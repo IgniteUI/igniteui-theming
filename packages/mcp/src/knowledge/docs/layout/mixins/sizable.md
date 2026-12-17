@@ -5,7 +5,7 @@ Defines size state flags used by `sizable()` and `pad()`:
 - --is-medium
 - --is-large
 
-With `$size`, it also declares `--component-size: var(--ig-size, $size)`, so the element has a size of its own that --ig-size overrides. `$size` is a size step (1, 2 or 3), a CSS value such as `var(--ig-size-large)`, or a component theme, whose `default-size` is used.
+With `$size`, it also declares `--component-size: var(--ig-size, $size)`, so the element has a size of its own that --ig-size overrides. `$size` is a size step (1, 2 or 3) or a CSS value such as `var(--ig-size-large)`.
 
 ## Sass example
 ```scss
