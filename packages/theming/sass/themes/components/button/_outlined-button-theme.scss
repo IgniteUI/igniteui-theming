@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -24,7 +23,7 @@
 ///
 /// For outlined buttons, the foreground color is the primary token.
 ///
-/// @param {Map} $schema [$material-button] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The background color of the button.
 /// @param {Color} $foreground [null] - The text color of the button. PRIMARY - derives hover/focus/active backgrounds, foregrounds, and borders.
 /// @param {Color} $icon-color [null] - The icon color in the button.
@@ -54,13 +53,13 @@
 ///
 /// @example scss - Change the text colors in outlined buttons
 ///   $my-button-theme: outlined-button-theme(
+///     $schema: $light-material-schema,
 ///     $foreground: black,
 ///   );
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-button-theme);
 @function outlined-button-theme(
-    $schema: $material-button,
-
+    $schema,
     $background: null,
     $foreground: null,
 

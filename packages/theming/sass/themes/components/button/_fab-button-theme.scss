@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -23,7 +22,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-button] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The background color of the button. PRIMARY - derives foreground, icon-color, hover-background, focus-background, active-background.
 /// @param {Color} $foreground [null] - The text color of the button. Auto-derived from background.
 /// @param {Color} $icon-color [null] - The icon color in the button. Auto-derived from background.
@@ -57,14 +56,14 @@
 ///
 /// @example scss - Change the background and text colors in fab buttons
 ///   $my-button-theme: fab-button-theme(
+///     $schema: $light-material-schema,
 ///     $foreground: white,
 ///     $background: black
 ///   );
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-button-theme);
 @function fab-button-theme(
-    $schema: $material-button,
-
+    $schema,
     $background: null,
     $foreground: null,
 

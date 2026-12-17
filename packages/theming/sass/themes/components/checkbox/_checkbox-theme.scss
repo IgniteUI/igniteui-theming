@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/checkbox' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -23,7 +22,7 @@
 ///
 /// Setting just `$fill-color` will theme all checked states consistently.
 ///
-/// @param {Map} $schema [$material-checkbox] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $label-color [null]- The text color used for the label text.
 /// @param {Color} $label-color-hover [null]- The text color used for the label text on hover. Auto-derived from label-color.
 /// @param {Color} $empty-color [null] - The unchecked border color. PRIMARY for unchecked states.
@@ -51,12 +50,11 @@
 ///
 ///
 /// @example scss - Change the checked fill color
-///   $my-checkbox-theme: igx-checkbox-theme($fill-color: magenta);
+///   $my-checkbox-theme: igx-checkbox-theme($schema: $light-material-schema, $fill-color: magenta);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-checkbox-theme);
 @function checkbox-theme(
-    $schema: $material-checkbox,
-
+    $schema,
     $border-radius: null,
     $label-color: null,
     $label-color-hover: null,

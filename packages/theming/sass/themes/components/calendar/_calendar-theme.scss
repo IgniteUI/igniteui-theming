@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/calendar' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -22,7 +21,7 @@
 ///
 /// Text and icon colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-calendar] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 ///
 /// @param {Number} $size [null] - Size of days, months, and years views.
 /// @param {Number} $inner-size [null] - Inner size for calendar elements.
@@ -154,14 +153,14 @@
 ///
 /// @example scss - Change the header and content background colors
 ///   $my-calendar-theme: calendar-theme(
+///     $schema: $light-material-schema,
 ///     $header-background: purple,
 ///     $content-background: black
 ///   );
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-calendar-theme);
 @function calendar-theme(
-    $schema: $material-calendar,
-
+    $schema,
     $size: null,
     $inner-size: null,
 

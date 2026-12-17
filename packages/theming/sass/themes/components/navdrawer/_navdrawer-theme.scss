@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/navdrawer' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -22,7 +21,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-navdrawer] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The navigation drawer background color. PRIMARY - derives all item colors.
 /// @param {Color} $border-color [null] - The navigation drawer right border color.
 /// @param {Color} $item-header-text-color [null] - The header's idle text color. Auto-derived from background.
@@ -43,6 +42,7 @@
 /// @param {Number} $size--mini [null] - The width of the navigation drawer in its mini state.
 /// @example scss - Change the background and item colors
 ///   $navdrawer-theme: navdrawer-theme(
+///     $schema: $light-material-schema,
 ///     $background: #2d313a,
 ///     $item-active-background: #ecc256,
 ///     $item-icon-color: #ecc256
@@ -50,8 +50,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($navdrawer-theme);
 @function navdrawer-theme(
-    $schema: $material-navdrawer,
-
+    $schema,
     $border-radius: null,
     $item-border-radius: null,
 

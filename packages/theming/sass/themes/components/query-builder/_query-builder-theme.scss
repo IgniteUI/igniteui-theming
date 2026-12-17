@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/query-builder' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -22,7 +21,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-query-builder] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The background color of the filtering row. PRIMARY - derives label-foreground, header-background.
 /// @param {Color} $foreground [null] - The foreground color for text and icons in the query builder.
 /// @param {Color} $accent-color [null] - The accent color for highlights and interactive elements in the query builder.
@@ -42,11 +41,11 @@
 /// @param {Color} $color-expression-group-or [null] - The color of advanced filtering "OR" condition group.
 ///
 /// @example scss - Set custom query-builder colors
-///   $my-query-builder-theme: query-builder-theme($background: red);
+///   $my-query-builder-theme: query-builder-theme($schema: $light-material-schema, $background: red);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-query-builder-theme);
 @function query-builder-theme(
-    $schema: $material-query-builder,
+    $schema,
     $background: null,
     $foreground: null,
     $accent-color: null,

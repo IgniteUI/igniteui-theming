@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/tree' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -22,7 +21,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-tree] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The background color used for the tree node. PRIMARY - derives all state colors.
 /// @param {Color} $foreground [null] - The color used for the tree node content. Auto-derived from background.
 /// @param {Color} $icon-color [null] - The color used for the tree node icon.
@@ -40,11 +39,11 @@
 /// @param {Color} $hover-selected-color [null] - The background color used for the selected tree node on hover. Auto-derived from background-selected.
 ///
 /// @example scss - Change the tree background
-///   $my-tree-theme: tree-theme($background: magenta);
+///   $my-tree-theme: tree-theme($schema: $light-material-schema, $background: magenta);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-tree-theme);
 @function tree-theme(
-    $schema: $material-tree,
+    $schema,
     $background: null,
     $background-selected: null,
     $background-active: null,

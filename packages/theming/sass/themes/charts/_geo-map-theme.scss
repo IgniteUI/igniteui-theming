@@ -3,7 +3,6 @@
 @use '../mixins' as *;
 @use '../functions' as *;
 @use '../config' as *;
-@use '../schemas/charts/light/geo-map' as *;
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
@@ -15,15 +14,15 @@
 /// @author <a href="https://github.com/didimmova" target="_blank">Dilyana Dimova</a>
 ////
 
-/// @param {Map} $schema [$material-geo-map] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component.
 /// @param {String} $plot-area-background [null]- Gets or sets the brush used as the background for the current Map object's plot area.
 /// @requires {function} extend
 ///
 /// @example scss
-///   $my-map-theme: geo-map-theme($width: 550px);
+///   $my-map-theme: geo-map-theme($schema: $light-material-schema, $width: 550px);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-map-theme);
-@function geo-map-theme($schema: $material-geo-map, $target: 'angular', $plot-area-background: null) {
+@function geo-map-theme($schema, $target: 'angular', $plot-area-background: null) {
     $name: 'geo-map';
     $selector: #{element-prefix()}-#{$name};
     $theme: digest-schema(component-schema($schema, $name));

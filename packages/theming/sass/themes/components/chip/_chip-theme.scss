@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/chip' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -24,7 +23,7 @@
 /// Setting just `$background` will create a complete chip theme with all states properly derived.
 /// Chips with a `variant` (primary, info, success, warning, danger) use the variant colors, which override `$background`, `$text-color` and `$border-color`.
 ///
-/// @param {Map} $schema [$material-chip] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {List} $border-radius [null] - The chip border-radius.
 ///
 /// @param {Color} $background [null] - The default (non-outlined) chip background color.
@@ -86,11 +85,11 @@
 ///
 ///
 /// @example scss - Change the background color
-///   $my-chip-theme: igx-chip-theme($background: black);
+///   $my-chip-theme: chip-theme($schema: $light-material-schema, $background: black);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chip-theme);
 @function chip-theme(
-    $schema: $material-chip,
+    $schema,
     $border-radius: null,
 
     $text-color: null,

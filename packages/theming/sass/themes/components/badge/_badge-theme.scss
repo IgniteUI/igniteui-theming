@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/badge' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,7 +20,7 @@
 ///
 /// Setting just `$background-color` will create a complete badge theme with proper text/icon contrast.
 ///
-/// @param {Map} $schema [$material-badge] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $icon-color [null] - The icon color used. Auto-derived from background-color.
 /// @param {Color} $text-color [null] - The text color used. Auto-derived from background-color.
 /// @param {Color} $border-color [null] - The border color used.
@@ -32,12 +31,11 @@
 /// @param {Number} $dot-size [null] - The size of the dot type badge.
 ///
 /// @example scss - Change the text and icon colors in a badge
-///   $my-badge-theme: badge-theme($icon-color: black, $background-color: white);
+///   $my-badge-theme: badge-theme($schema: $light-material-schema, $icon-color: black, $background-color: white);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-badge-theme);
 @function badge-theme(
-    $schema: $material-badge,
-
+    $schema,
     $icon-color: null,
     $text-color: null,
 

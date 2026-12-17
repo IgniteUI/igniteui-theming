@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/tile-manager' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -19,7 +18,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-tile-manager] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The background color of the tile manager component.
 /// @param {Color} $tile-background [null] - The background color of the tile component. PRIMARY - derives header/content backgrounds and text colors.
 /// @param {Color} $title-color [null] - The title color of the tile component. Auto-derived from header-background.
@@ -37,12 +36,11 @@
 /// @param {List} $drag-shadow [null] - The shadow of the tile component while being dragged.
 ///
 /// @example scss - Change the tile manager and tile backgrounds
-///   $my-tile-manager-theme: tile-manager-theme($background: #eee, $tile-background: white);
+///   $my-tile-manager-theme: tile-manager-theme($schema: $light-material-schema, $background: #eee, $tile-background: white);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-tile-manager-theme);
 @function tile-manager-theme(
-    $schema: $material-tile-manager,
-
+    $schema,
     $background: null,
     $tile-background: null,
     $title-color: null,

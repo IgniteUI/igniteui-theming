@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/watermark' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -20,7 +19,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-watermark] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $base-color [null] - The base color for all elements of the watermark.
 /// @param {Color} $image-color [null] - The color used for the stamp image.
 /// @param {Number} $image-opacity [null] - The opacity of the stamp image.
@@ -31,7 +30,7 @@
 ///
 /// @example scss - Change the watermark link background
 @function watermark-theme(
-    $schema: $material-watermark,
+    $schema,
     $base-color: null,
     $image-color: null,
     $image-opacity: null,

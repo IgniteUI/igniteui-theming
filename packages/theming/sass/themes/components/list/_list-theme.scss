@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/list' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,7 +20,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-list] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The list background color. PRIMARY - derives item-background if not set.
 /// @param {Color} $header-background [null] - The list header background color. Auto-derived from background or item-background.
 /// @param {Color} $header-text-color [null] - The list header text color. Auto-derived from header-background.
@@ -55,12 +54,11 @@
 /// @param {Number} $border-color [null] - The list border color. Auto-derived from item-background (fluent/bootstrap).
 /// @param {Color} $item-focus-outline-color [null] - The focus outline color of the list item.
 /// @example scss - Change the list background color
-///   $my-list-theme: list-theme($background: black);
+///   $my-list-theme: list-theme($schema: $light-material-schema, $background: black);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-list-theme);
 @function list-theme(
-    $schema: $material-list,
-
+    $schema,
     $border-radius: null,
     $item-border-radius: null,
     $background: null,

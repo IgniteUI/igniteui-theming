@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/column-actions' as *;
 @use '../../../color/functions' as *;
 @use '../../../utils/map' as *;
 
@@ -20,7 +19,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-column-actions] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $title-color [null] - The text color used for the title of the list. Auto-derived from foreground.
 /// @param {Color} $background [null] - The background color of the panel. PRIMARY - derives foreground and title-color.
 /// @param {Color} $foreground [null] - The foreground color for content and icons in the panel. Auto-derived from background.
@@ -28,18 +27,11 @@
 ///
 ///
 /// @example scss - Change the title color
-///   $column-actions-theme: igx-column-actions-theme($title-color: black);
+///   $column-actions-theme: igx-column-actions-theme($schema: $light-material-schema, $title-color: black);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($column-actions-theme);
 ////
-@function column-actions-theme(
-    $schema: $material-column-actions,
-
-    $title-color: null,
-    $background: null,
-    $foreground: null,
-    $accent-color: null
-) {
+@function column-actions-theme($schema, $title-color: null, $background: null, $foreground: null, $accent-color: null) {
     $selector: #{config.element-prefix() + '-' + 'column-actions'};
     $theme: digest-schema(component-schema($schema, 'column-actions'));
 

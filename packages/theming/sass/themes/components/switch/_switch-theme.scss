@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/switch' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -22,7 +21,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-switch] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $thumb-on-color [null] - The color of the thumb when the switch is on. Auto-derived from track-on-color (non-material) or bidirectional with track-on-color (material).
 /// @param {Color} $track-on-color [null] - The color of the track when the switch is on. PRIMARY for ON state.
 /// @param {Color} $track-on-hover-color [null] - The color of the track when the switch is on and hovered. Auto-derived from track-on-color.
@@ -53,12 +52,11 @@
 /// @param {Color} $focus-fill-hover-color [null] - The focus fill color on hover. Auto-derived from focus-fill-color.
 ///
 /// @example scss - Set custom track and thumb on colors
-///   $my-switch-theme: switch-theme($thumb-on-color: black, $track-on-color: yellow);
+///   $my-switch-theme: switch-theme($schema: $light-material-schema, $thumb-on-color: black, $track-on-color: yellow);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-switch-theme);
 @function switch-theme(
-    $schema: $material-switch,
-
+    $schema,
     $thumb-on-color: null,
     $track-on-color: null,
     $track-on-hover-color: null,

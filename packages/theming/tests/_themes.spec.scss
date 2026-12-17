@@ -1253,7 +1253,7 @@ $schema: (
             }
 
             @include it('applies a passed border-radius at every size') {
-                $theme: splitter-theme($border-radius: 4px);
+                $theme: splitter-theme(schemas.$light-material-schema, $border-radius: 4px);
 
                 @include assert-equal(map.get($theme, 'border-radius'), 4px);
             }
@@ -1261,27 +1261,27 @@ $schema: (
 
         @include describe('Scrollbar') {
             @include it('applies a passed sb-size') {
-                @include assert-equal(map.get(scrollbar-theme($sb-size: 4px), 'sb-size'), 4px);
+                @include assert-equal(map.get(scrollbar-theme(schemas.$light-material-schema, $sb-size: 4px), 'sb-size'), 4px);
             }
 
             @include it('has no sb-size without one') {
-                @include assert-equal(map.get(scrollbar-theme(), 'sb-size'), null);
+                @include assert-equal(map.get(scrollbar-theme(schemas.$light-material-schema), 'sb-size'), null);
             }
 
             @include it('applies a passed sb-width') {
-                @include assert-equal(map.get(scrollbar-theme($sb-width: thin), 'sb-width'), thin);
-                @include assert-equal(map.get(scrollbar-theme($sb-width: var(--my-width)), 'sb-width'), var(--my-width));
+                @include assert-equal(map.get(scrollbar-theme(schemas.$light-material-schema, $sb-width: thin), 'sb-width'), thin);
+                @include assert-equal(map.get(scrollbar-theme(schemas.$light-material-schema, $sb-width: var(--my-width)), 'sb-width'), var(--my-width));
             }
 
             @include it('has no sb-width without one') {
-                @include assert-equal(map.get(scrollbar-theme(), 'sb-width'), null);
+                @include assert-equal(map.get(scrollbar-theme(schemas.$light-material-schema), 'sb-width'), null);
             }
         }
 
         @include describe('Pivot Data Selector') {
             @include it('applies a passed background') {
                 @include assert-equal(
-                    map.get(pivot-data-selector-theme($background: red), 'background'),
+                    map.get(pivot-data-selector-theme(schemas.$light-material-schema, $background: red), 'background'),
                     red
                 );
             }
@@ -1296,7 +1296,7 @@ $schema: (
 
         @include describe('Chip') {
             @include it('applies the passed disabled selected colors') {
-                $theme: chip-theme($disabled-selected-background: red, $disabled-selected-text-color: blue);
+                $theme: chip-theme(schemas.$light-material-schema, $disabled-selected-background: red, $disabled-selected-text-color: blue);
 
                 @include assert-equal(map.get($theme, 'disabled-selected-background'), red);
                 @include assert-equal(map.get($theme, 'disabled-selected-text-color'), blue);
@@ -1513,8 +1513,14 @@ $_variant-themes: (
 @include describe('Theme functions') {
     @each $name, $function in $_theme-functions {
         @if string.slice($name, -6) == '-theme' {
-            @include it('#{$name}() defaults to $light-material-schema') {
-                @include assert-equal(meta.call($function), meta.call($function, $schema: schemas.$light-material-schema));
+            @include it('#{$name}() takes the design system from $schema') {
+                $theme: meta.call($function, $schema: schemas.$light-indigo-schema);
+
+                @if map.has-key($theme, 'themes') {
+                    $theme: map.get($theme, 'themes', 'flat');
+                }
+
+                @include assert-equal(map.get($theme, '_meta', 'theme'), 'indigo');
             }
         }
     }
