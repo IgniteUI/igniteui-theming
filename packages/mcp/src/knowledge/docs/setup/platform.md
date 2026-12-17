@@ -186,6 +186,27 @@ After detection and setup, follow this order for a complete theme:
 
 The size steps (`--ig-size-small/medium/large`) and the spacing are always declared. Angular's `theme()` from `igniteui-angular/theming` has its own `$exclude`, which takes component names.
 
+### Third-party stylesheets
+
+Applies to Angular 22.1.0 and later. The component styles are in cascade layers (`ig.reset` → `ig.base` → `ig.<design system>` → `ig.derived`), and unlayered CSS overrides layered CSS regardless of its specificity. So a CSS reset or a framework stylesheet such as Bootstrap, loaded without a layer, overrides the components. Typical symptoms are buttons and headings with the wrong font, size, margin or border radius.
+
+Import such a stylesheet into `ig.reset`, before the theme:
+
+| Source | Form |
+| --- | --- |
+| CSS file from npm | `@import 'bootstrap/dist/css/bootstrap.css' layer(ig.reset);` |
+| CSS file from a CDN | `@import url('https://example.com/library.css') layer(ig.reset);` |
+| Sass source | `@use 'sass:meta';`, then `@layer ig.reset { @include meta.load-css('bootstrap/scss/bootstrap'); }` |
+
+- Replace a `<link>` or a direct entry in the `angular.json` `styles` array with an import. Neither approach allows layering.
+- Do NOT nest `@import` in `@layer ig.reset { }`. It is invalid CSS and the browser ignores it.
+- Do NOT use `layer()` with a path to an `.scss` file. Sass doesn't compile it.
+- Import every third-party stylesheet into `ig.reset`. One unlayered stylesheet is enough to override the components.
+- Keep the application's own styles unlayered, so they still override the theme.
+- Before 22.4.0, a stylesheet imported after the theme still overrides the typography of the components.
+
+Do NOT suggest this for Web Components, React or Blazor. Their components use shadow DOM, where page styles override the styles of slotted content even from a layer.
+
 ---
 
 ## Platform-Specific Notes
@@ -195,6 +216,7 @@ The size steps (`--ig-size-small/medium/large`) and the spacing are always decla
 - Uses `igniteui-angular/theming` (free) or `@infragistics/igniteui-angular/theming` (licensed) (not `igniteui-theming` directly).
 - Licensed packages use `@infragistics/igniteui-angular/theming` — pass `licensed: true`.
 - Requires `core()` mixin before `theme()` mixin.
+- External stylesheets or a CSS reset in the app: see [Third-party stylesheets](#third-party-stylesheets).
 - Typography requires the `ig-typography` CSS class on the root element.
 - Read `theming://platforms/angular` for full platform configuration and usage examples.
 

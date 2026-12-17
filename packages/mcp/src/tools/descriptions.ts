@@ -132,7 +132,7 @@ export const TOOL_DESCRIPTIONS = {
 </related_tools>
 
 <related_resources>
-  - "theming://guidance/platform-setup": Comprehensive setup guide covering detection workflow, Sass load path configuration, dependency handling, and the recommended theming sequence. Read this for detailed platform-specific setup instructions.
+  - "theming://guidance/platform-setup": Comprehensive setup guide covering detection workflow, Sass load path configuration, dependency handling, the recommended theming sequence, and third-party stylesheets such as CSS reset. Read this for detailed platform-specific setup instructions.
   - "theming://guidance/theme-islands": Per-platform setup for a part of the page with its own theme.
 </related_resources>`,
 
