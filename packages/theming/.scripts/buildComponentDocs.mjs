@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sassdoc from "sassdoc";
 import report from "./report.mjs";
@@ -113,34 +113,60 @@ function convertParamsToTokens(params = []) {
     }));
 }
 
-const COMPONENTS_DIR = "./sass/themes/components";
+const SCHEMAS_DIR = "./sass/themes/schemas/components/light";
 const MODULE_ROOT = "igniteui-theming/sass/themes";
+
+/**
+ * Returns the Material component schemas by their key in `$light-material-schema`,
+ * such as `paginator` for `$material-pagination`, with the module that declares each one.
+ */
+async function materialSchemas() {
+  const index = await readFile(path.join(SCHEMAS_DIR, "_index.scss"), "utf8");
+  const block = index.slice(index.indexOf("$light-material-schema:"));
+  const body = block.slice(0, block.indexOf(");"));
+  const modules = new Map();
+
+  const files = (await readdir(SCHEMAS_DIR)).filter((file) =>
+    file.endsWith(".scss"),
+  );
+
+  for (const file of files) {
+    const source = await readFile(path.join(SCHEMAS_DIR, file), "utf8");
+
+    for (const [, name] of source.matchAll(/^\$material-([a-z-]+):/gm)) {
+      modules.set(name, file.replace(/^_|\.scss$/g, ""));
+    }
+  }
+
+  return new Map(
+    [...body.matchAll(/^\s*([a-z-]+): \$material-([a-z-]+),?$/gm)].map(
+      ([, key, name]) => [key, { name, file: modules.get(name) }],
+    ),
+  );
+}
 
 /**
  * Returns the modules a theme function needs: its own, and the light and dark modules
  * of its component's schema, with the schema's name, such as `avatar` in `$material-avatar`.
+ * The schema is the one the function reads with `component-schema()`.
  */
-async function componentThemeModules(fn) {
+function componentThemeModules(fn, schemas, code) {
   const file = fn.file.path;
-  const source = await readFile(path.join(COMPONENTS_DIR, file), "utf8");
-  const schemaFile = source.match(
-    /@use '\.\.\/\.\.\/schemas\/components\/light\/([^']+)'/,
-  )?.[1];
-  const schemaDefault = fn.parameter?.find((p) => p.name === "schema")?.default;
-  const schemaName = schemaDefault?.match(/^\$material-(.+)$/)?.[1];
+  const key = code?.match(/component-schema\(\$schema, '([a-z-]+)'/)?.[1];
+  const schema = schemas.get(key);
 
-  if (!schemaFile || !schemaName) {
+  if (!schema?.file) {
     throw new Error(
-      `${fn.context.name}: expected a schema module and a $material-* default $schema in ${file}.`,
+      `${fn.context.name}: expected a component-schema() call with a key of $light-material-schema in ${file}.`,
     );
   }
 
   return {
     module: `${MODULE_ROOT}/components/${file.replace(/(^|\/)_([^/]+)\.scss$/, "$1$2")}`,
     schema: {
-      name: schemaName,
-      light: `${MODULE_ROOT}/schemas/components/light/${schemaFile}`,
-      dark: `${MODULE_ROOT}/schemas/components/dark/${schemaFile}`,
+      name: schema.name,
+      light: `${MODULE_ROOT}/schemas/components/light/${schema.file}`,
+      dark: `${MODULE_ROOT}/schemas/components/dark/${schema.file}`,
     },
   };
 }
@@ -157,8 +183,11 @@ async function extractComponentThemes() {
   );
 
   const components = {};
+  const schemas = await materialSchemas();
 
   for (const fn of themeFunctions) {
+    let code = fn.context.code;
+
     // This is an alias to another theme function;
     // Get the parameters from the alias
     if (!fn.parameter && fn.alias) {
@@ -166,6 +195,7 @@ async function extractComponentThemes() {
 
       if (alias) {
         fn.parameter = alias.parameter;
+        code = alias.context.code;
       }
     }
 
@@ -180,7 +210,7 @@ async function extractComponentThemes() {
       primaryTokens: parsed.primaryTokens,
       primaryTokensSummary: parsed.summary || undefined,
       tokens: convertParamsToTokens(fn.parameter),
-      ...(await componentThemeModules(fn)),
+      ...componentThemeModules(fn, schemas, code),
     };
   }
 
