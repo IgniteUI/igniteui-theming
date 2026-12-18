@@ -180,7 +180,7 @@
 
 /// Adds typography styles for h1-h6, paragraph and creates custom typography class selectors.
 /// The produced styles are based on the passed typeface and type scale.
-/// At the root of the stylesheet, uses the root selector. See `configure-root-selector()`.
+/// At the root of the stylesheet, uses the root selector.
 /// @access public
 /// @param {String | List} $font-family - The font family to be used across all typographic elements.
 /// @param {Map} $type-scale - A type scale map as produced by the type-scale function.
@@ -198,6 +198,7 @@
 /// @requires {mixin} type-style-elements
 /// @requires {function} is-root
 /// @requires {function} is-host
+/// @see {mixin} configure-root-selector
 @mixin typography($font-family, $type-scale, $allow-exclusion: true) {
     $root: is-root();
     $host: is-host();
