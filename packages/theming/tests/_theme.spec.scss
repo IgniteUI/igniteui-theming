@@ -82,6 +82,32 @@ $_once-keys: (
             }
         }
 
+        @include it('should declare the color-blind chart brushes with enhanced accessibility') {
+            @include assert() {
+                @include output($selector: false) {
+                    .scope {
+                        @include t.theme(
+                            $palette: t.$light-material-palette,
+                            $schema: t.$light-material-schema,
+                            $exclude: (palette, elevations, markers, scrollbar),
+                            $enhanced-accessibility: true
+                        );
+                    }
+                }
+
+                @include expect($selector: false) {
+                    .scope {
+                        @include _size-steps();
+                        --chart-brushes: var(--ig-chart-brushes, #{t.$brushes-color-blind});
+                    }
+
+                    .scope {
+                        @include t.spacing($register: false);
+                    }
+                }
+            }
+        }
+
         @include it('should set the elevation and radius factors') {
             @include assert() {
                 @include output($selector: false) {

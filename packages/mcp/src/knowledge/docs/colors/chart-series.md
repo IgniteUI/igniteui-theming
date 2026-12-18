@@ -15,14 +15,14 @@ In Angular, both are exposed as a single CSS custom property, `--chart-brushes`,
 --chart-brushes: var(--ig-chart-brushes, #{color.chart-brushes()});
 ```
 
-Switch to the color-blind palette with the `configure-colors` mixin:
+Switch to the color-blind palette by enabling enhanced accessibility on the theme:
 
 ```scss
-@use 'igniteui-theming/sass/color' as *;
-
-.enhanced-accessibility {
-  @include configure-colors($enhanced-accessibility: true);
-}
+@include theme(
+  $palette: $light-material-palette,
+  $schema: $light-material-schema,
+  $enhanced-accessibility: true
+);
 ```
 
 Individual chart theme tokens whose value is the literal keyword `series` (see the token table below) resolve to `var(--chart-brushes)` automatically — you don't reference the palette directly unless you want to inspect or override its raw values.
@@ -82,7 +82,7 @@ In Angular, you can also override the shared palette globally (affecting every c
 
 ## Web Components, React and Blazor
 
-These charts don't read the Sass chart themes. The `--ig-*` properties that `tokens()` emits, `--ig-chart-brushes` and `configure-colors()` have no effect on them. Each chart reads unprefixed custom properties when it's added to the page:
+These charts don't read the Sass chart themes. The `--ig-*` properties that `tokens()` emits, `--ig-chart-brushes` and enhanced accessibility have no effect on them. Each chart reads unprefixed custom properties when it's added to the page:
 
 - `--<chart-type>-<token>`, such as `--category-chart-brushes` or `--linear-gauge-range-brushes`.
 - The Doughnut Chart's colors belong to its ring series: `--doughnut-chart-ring-series-brushes` and `--doughnut-chart-ring-series-outlines`.

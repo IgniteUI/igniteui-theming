@@ -1357,7 +1357,7 @@ Important: Gray progression is INVERTED for dark themes (50=darkest, 900=lightes
   // ---------------------------------------------------------------------------
   // Chart series colors parameters (for get_chart_series_colors)
   // ---------------------------------------------------------------------------
-  chartBrushMode: `Which series brush palette to use: "regular" (default, visually distinct colors) or "color-blind" (alternate palette for better distinguishability under common color vision deficiencies, activated via the configure-colors($enhanced-accessibility: true) Sass mixin). Default: "regular".`,
+  chartBrushMode: `Which series brush palette to use: "regular" (default, visually distinct colors) or "color-blind" (alternate palette for better distinguishability under common color vision deficiencies, used by a theme with enhanced accessibility). Default: "regular".`,
 
   chartBrushIndex:
     "Optional 1-based index (1-10) to retrieve a single brush color from the palette instead of the full 10-color list.",
