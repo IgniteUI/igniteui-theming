@@ -282,8 +282,6 @@ export const SPACING_MIXIN = {
 export interface CoreMixinParams {
   /** Include/exclude styles for printing */
   printLayout?: boolean;
-  /** Enable enhanced accessibility colors */
-  enhancedAccessibility?: boolean;
 }
 
 /**
@@ -302,7 +300,6 @@ export const CORE_MIXIN = {
   /** Optional parameters with defaults */
   optionalParams: {
     "$print-layout": true,
-    "$enhanced-accessibility": false,
   },
 } as const;
 
@@ -322,6 +319,8 @@ export interface ThemeMixinParams {
   elevations?: string;
   /** Components to exclude from theming */
   exclude?: string[];
+  /** Switches the theme to more accessible values */
+  enhancedAccessibility?: boolean;
 }
 
 /**
@@ -342,6 +341,7 @@ export const THEME_MIXIN = {
     "$elevation",
     "$elevations",
     "$exclude",
+    "$enhanced-accessibility",
   ] as const,
 
   /** Description for documentation */

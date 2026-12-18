@@ -100,7 +100,7 @@ export interface ThemeMixinOptions {
   elevations?: string;
 
   /**
-   * Uses the color-blind-friendly chart brushes
+   * Switches the theme to more accessible values
    * @default false
    */
   enhancedAccessibility?: boolean;

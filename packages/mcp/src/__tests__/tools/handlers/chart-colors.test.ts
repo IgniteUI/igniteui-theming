@@ -35,8 +35,10 @@ describe("handleGetChartSeriesColors", () => {
         output: "sass",
       });
 
-      expect(regular.content[0].text).toContain("configure-colors");
-      expect(colorBlind.content[0].text).not.toContain("configure-colors");
+      expect(regular.content[0].text).toContain("$enhanced-accessibility");
+      expect(colorBlind.content[0].text).not.toContain(
+        "$enhanced-accessibility",
+      );
     });
   });
 
@@ -151,7 +153,7 @@ describe("handleGetChartSeriesColors", () => {
       expect(text).toContain("**Custom brush list** (3 colors)");
       expect(text).not.toContain("palette** (regular");
       expect(text).not.toContain("var(--chart-brushes)");
-      expect(text).not.toContain("configure-colors");
+      expect(text).not.toContain("$enhanced-accessibility");
     });
 
     it("rejects index combined with a custom list", async () => {
@@ -309,7 +311,7 @@ describe("handleGetChartSeriesColors", () => {
 
       expect(text).toContain(CHART_BRUSHES_REGULAR.join(", "));
       expect(text).toContain("--category-chart-brushes");
-      expect(text).not.toContain("configure-colors");
+      expect(text).not.toContain("$enhanced-accessibility");
     });
   });
 });

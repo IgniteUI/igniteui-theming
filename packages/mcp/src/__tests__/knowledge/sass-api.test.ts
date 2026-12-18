@@ -150,7 +150,9 @@ describe("CORE_MIXIN", () => {
 
   it("has correct default values for optional params", () => {
     expect(CORE_MIXIN.optionalParams["$print-layout"]).toBe(true);
-    expect(CORE_MIXIN.optionalParams["$enhanced-accessibility"]).toBe(false);
+    expect(CORE_MIXIN.optionalParams).not.toHaveProperty(
+      "$enhanced-accessibility",
+    );
   });
 });
 

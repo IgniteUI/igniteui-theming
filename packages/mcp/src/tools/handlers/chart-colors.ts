@@ -229,7 +229,7 @@ function paletteLines(
 
     if (mode === "regular" && output === "sass") {
       lines.push(
-        "Switch every chart to the color-blind palette with `@include configure-colors($enhanced-accessibility: true);`.",
+        "Switch every chart to the color-blind palette with `$enhanced-accessibility: true` on `theme()`.",
       );
     }
   } else {

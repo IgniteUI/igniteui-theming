@@ -2,7 +2,6 @@
 // Angular-only mixin signatures as igniteui-angular, with no styles.
 
 @use 'sass:meta';
-@use 'igniteui-theming/sass/elevations/presets' as elevations;
 @use 'igniteui-theming/sass/themes/schemas';
 @use 'igniteui-theming/sass/typography' as theming-typography;
 @use 'igniteui-theming/sass/typography/presets' as typography-presets;
@@ -37,7 +36,8 @@
     $exclude: (),
     $roundness: null,
     $elevation: true,
-    $elevations: elevations.$material-elevations
+    $elevations: null,
+    $enhanced-accessibility: null
 ) {
     @if meta.type-of($palette) != 'map' {
         @error 'theme(): $palette must be a palette map, got #{meta.inspect($palette)}';

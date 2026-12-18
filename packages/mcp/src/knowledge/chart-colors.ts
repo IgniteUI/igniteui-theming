@@ -368,7 +368,7 @@ export const CHART_BRUSHES_REGULAR: string[] = toOrderedBrushList(
 
 /**
  * The color-blind-friendly 10-color chart series palette, in order.
- * Activated via `configure-colors($enhanced-accessibility: true)`.
+ * Used by a theme with enhanced accessibility.
  */
 export const CHART_BRUSHES_COLOR_BLIND: string[] = toOrderedBrushList(
   ChartBrushes["color-blind"],
