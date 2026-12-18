@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/copy-to-clipboard' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 
@@ -18,7 +17,7 @@
 /// - `$background` — Primary in Material.
 /// - `$foreground` — Primary in Fluent, Bootstrap and Indigo.
 ///
-/// @param {Map} $schema [$material-copy-to-clipboard] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $foreground [null] - Icon color.
 /// @param {Color} $background [null] - Background color.
 /// @param {Color} $border-color [null] - Border color (Fluent, Bootstrap, Indigo).
@@ -44,13 +43,13 @@
 ///
 /// @example scss - Change the icon color
 ///   $my-copy-to-clipboard-theme: copy-to-clipboard-theme(
+///       $schema: $light-material-schema,
 ///       $foreground: orange
 ///   );
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-copy-to-clipboard-theme);
 @function copy-to-clipboard-theme(
-    $schema: $material-copy-to-clipboard,
-
+    $schema,
     $foreground: null,
     $background: null,
     $border-color: null,

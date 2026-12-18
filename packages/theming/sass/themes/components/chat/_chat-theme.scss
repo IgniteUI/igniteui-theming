@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/chat' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,7 +20,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-chat] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The background color of the chat component.
 /// @param {Color} $header-background [null] - The background color of the chat header.
 /// @param {Color} $header-color [null] - The text color of the chat header. Auto-derived from header-background.
@@ -44,12 +43,11 @@
 /// @param {Color} $code-border [null] - The border color of the code snippets in the chat component.
 ///
 /// @example scss - Change background color
-///   $my-chat-theme: chat-theme($background: blue);
+///   $my-chat-theme: chat-theme($schema: $light-material-schema, $background: blue);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chat-theme);
 @function chat-theme(
-    $schema: $material-chat,
-
+    $schema,
     $background: null,
 
     $header-background: null,

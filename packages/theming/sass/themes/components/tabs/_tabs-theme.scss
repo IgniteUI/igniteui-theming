@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/tabs' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -22,7 +21,7 @@
 /// Setting just `$item-background` will theme all tab states consistently, including the
 /// header behind the items, which follows it unless `$header-background` is set.
 ///
-/// @param {Map} $schema [$material-tabs] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $item-text-color [null] - The color used for the tab text color. Auto-derived from item-background or synced with item-icon-color.
 /// @param {Color} $item-background [null] - The background color used for the tab items. PRIMARY - derives most colors.
 /// @param {Color} $header-background [null] - The background color of the tabs header, behind the tab items. Auto-derived from item-background.
@@ -51,12 +50,13 @@
 /// @param {Color} $button-ripple-color [null] - The color used for the button ripple effect. Auto-derived from button-color. Used only in Ignite UI for Angular.
 /// @example scss - Set a custom background color
 ///   $my-tabs-theme: tabs-theme(
+///      $schema: $light-material-schema,
 ///      $item-background: orange
 ///    );
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-tabs-theme);
 @function tabs-theme(
-    $schema: $material-tabs,
+    $schema,
     $item-text-color: null,
     $item-background: null,
     $header-background: null,

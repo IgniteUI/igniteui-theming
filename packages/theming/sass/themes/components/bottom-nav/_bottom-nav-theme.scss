@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/bottom-nav' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -23,7 +22,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-bottom-nav] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The background color used for the bar. PRIMARY - derives label-color, icon-color.
 /// @param {Color} $label-color [null] - The label color used in idle state. Auto-derived from background. Derives icon-color if not set.
 /// @param {Color} $icon-color [null] - The icon color used in idle state. Auto-derived from label-color if not set.
@@ -34,11 +33,11 @@
 /// @param {Color} $border-color [null] - The border color of the bottom navigation.
 /// @param {List | Number} $shadow [null] - Sets a shadow to be used for the bar.
 /// @example scss - Set a custom background color
-///   $my-bottom-nav-theme: bottom-nav-theme($background: black);
+///   $my-bottom-nav-theme: bottom-nav-theme($schema: $light-material-schema, $background: black);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-bottom-nav-theme);
 @function bottom-nav-theme(
-    $schema: $material-bottom-nav,
+    $schema,
     $background: null,
     $icon-color: null,
     $icon-selected-color: null,

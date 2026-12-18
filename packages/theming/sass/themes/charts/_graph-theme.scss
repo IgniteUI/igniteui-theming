@@ -3,7 +3,6 @@
 @use '../mixins' as *;
 @use '../functions' as *;
 @use '../config' as *;
-@use '../schemas/charts/light/graph' as *;
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
@@ -15,7 +14,7 @@
 /// @author <a href="https://github.com/simeonoff" target="_blank">Simeon Simeonoff</a>
 ////
 
-/// @param {Map} $schema [$material-graph] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component.
 /// @param {Color} $backing-brush [null] - Sets the brush to use to fill the backing of the bullet graph.
 /// @param {Color} $backing-outline [null] - Sets the brush to use for the outline of the backing.
 /// @param {Number} $backing-stroke-thickness [null] - Sets the stroke thickness of the backing outline.
@@ -39,11 +38,11 @@
 /// @requires {function} extend
 ///
 /// @example scss
-///   $my-chart-theme: bullet-graph-theme($brushes: (orange, blue, pink));
+///   $my-chart-theme: bullet-graph-theme($schema: $light-material-schema, $brushes: (orange, blue, pink));
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chart-theme);
 @function bullet-graph-theme(
-    $schema: $material-graph,
+    $schema,
     $target: 'angular',
 
     $backing-brush: null,

@@ -547,8 +547,10 @@ export function generateChartThemeSass(
   return [
     "@use 'igniteui-theming/sass/themes' as *;",
     "@use 'igniteui-theming/sass/themes/charts' as *;",
+    "@use 'igniteui-theming/sass/themes/schemas' as *;",
     "",
     `$custom-theme: ${themeFunctionName}(`,
+    "  $schema: $light-material-schema,",
     ...args,
     ");",
     "",

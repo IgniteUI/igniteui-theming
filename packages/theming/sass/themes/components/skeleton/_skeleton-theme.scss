@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/skeleton' as *;
 @use '../../../utils/map' as *;
 
 ////
@@ -17,15 +16,15 @@
 /// PRIMARY TOKENS:
 /// - `$shape-color` — The fill color of the skeleton shapes.
 ///
-/// @param {Map} $schema [$material-skeleton] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $shape-color [null] - The fill color of the skeleton shapes.
 /// @param {Number} $border-radius [null] - The border radius of the shapes whose source element has no radius of its own.
 ///
 /// @example scss - Change the color of the skeleton shapes
-///   $my-skeleton-theme: skeleton-theme($shape-color: orange);
+///   $my-skeleton-theme: skeleton-theme($schema: $light-material-schema, $shape-color: orange);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-skeleton-theme);
-@function skeleton-theme($schema: $material-skeleton, $shape-color: null, $border-radius: null) {
+@function skeleton-theme($schema, $shape-color: null, $border-radius: null) {
     $selector: #{config.element-prefix() + '-' + 'skeleton'};
     $theme: digest-schema(component-schema($schema, 'skeleton'));
 

@@ -4,7 +4,6 @@
 @use 'sass:string';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/scrollbar' as *;
 @use '../../../utils/map' as *;
 @use '../../../elevations/' as *;
 
@@ -23,7 +22,7 @@ $_sb-size-warned: false;
 /// This theme has no automatic token derivation. All tokens are independent.
 /// Configure thumb, track, and corner elements separately.
 ///
-/// @param {Color} $schema [$material-scrollbar] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {String | Number} $sb-size [null] - Deprecated. It has no effect; `$sb-width` sets the scrollbar width.
 /// @param {String | Number} $sb-thumb-min-height [null] - The min-height of the thumb.
 /// @param {Color} $sb-thumb-bg-color [null] - The background color of the thumb.
@@ -40,13 +39,13 @@ $_sb-size-warned: false;
 /// @param {String | Number} $sb-corner-border-size [null] - The border size of the corner.
 /// @param {String} $sb-width [null] - The `scrollbar-width`: `auto`, `thin` or `none`.
 /// @example scss - Change the background and track colors
-///   $my-scrollbar-theme: scrollbar-theme($sb-thumb-bg-color: black, $sb-track-bg-color: gray);
+///   $my-scrollbar-theme: scrollbar-theme($schema: $light-material-schema, $sb-thumb-bg-color: black, $sb-track-bg-color: gray);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-scrollbar-theme);
 /// @example scss - Use thin scrollbars
-///   $my-scrollbar-theme: scrollbar-theme($sb-width: thin);
+///   $my-scrollbar-theme: scrollbar-theme($schema: $light-material-schema, $sb-width: thin);
 @function scrollbar-theme(
-    $schema: $material-scrollbar,
+    $schema,
     $sb-size: null,
 
     $sb-thumb-min-height: null,

@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/progress' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -17,7 +16,7 @@
 /// This theme has no automatic token derivation. All tokens are independent.
 /// Use the semantic fill colors (danger, warning, info, success) for status-based progress indicators.
 ///
-/// @param {Map} $schema [$material-progress-linear] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $track-color [null] - The main track color.
 /// @param {Color} $fill-color-default [null] - The track default fill color.
 /// @param {Color} $fill-color-danger [null] - The track danger fill color.
@@ -31,12 +30,13 @@
 /// @param {Number} $strip-size [null] - The linear progress bar strip width.
 /// @example scss - Change the stripes color
 ///   $my-progress-linear-theme: progress-linear-theme(
+///     $schema: $light-material-schema,
 ///     $stripes-color: orange
 ///   );
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-progress-linear-theme);
 @function progress-linear-theme(
-    $schema: $material-progress-linear,
+    $schema,
     $track-color: null,
     $fill-color-default: null,
     $fill-color-danger: null,

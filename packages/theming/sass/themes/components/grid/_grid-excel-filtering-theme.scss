@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/grid-excel-filtering' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 
@@ -18,7 +17,7 @@
 /// - `$foreground` — The foreground/text color for the excel filtering area.
 /// - `$accent-color` — The accent color for the excel filtering area and its internal components.
 ///
-/// @param {Map} $schema [$material-excel-filtering] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The background color for the excel filtering area.
 /// @param {Color} $foreground [null] - The foreground/text color for the excel filtering area.
 /// @param {Color} $accent-color [null] - The accent color for the excel filtering and its internal components.
@@ -34,10 +33,10 @@
 /// @param {Color} $actions-disabled-foreground [null] - The excel filtering actions disabled text color.
 /// @param {Color} $border-color [null] - The border color used in the excel style filter.
 /// @example scss - Change excel filtering header color
-///   $my-excel-filtering-theme: excel-filtering-theme($background: blue, $accent-color: orange);
+///   $my-excel-filtering-theme: excel-filtering-theme($schema: $light-material-schema, $background: blue, $accent-color: orange);
 ///   @include tokens($my-excel-filtering-theme);
 @function excel-filtering-theme(
-    $schema: $material-excel-filtering,
+    $schema,
     $background: null,
     $foreground: null,
     $accent-color: null,

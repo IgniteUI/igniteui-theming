@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/carousel' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -22,7 +21,7 @@
 ///
 /// Button colors cascade from button-background through hover and disabled states.
 ///
-/// @param {Map} $schema [$material-carousel] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $slide-background [null] - The slide background color.
 /// @param {Color} $button-background [null] - The previous/next buttons idle background color. PRIMARY - derives arrow, hover, disabled, focus colors.
 /// @param {Color} $button-hover-background [null] - The previous/next buttons hover background color. Auto-derived from button-background.
@@ -49,14 +48,14 @@
 ///
 /// @example scss - Change the previous/next button colors
 ///   $my-carousel-theme: carousel-theme(
+///     $schema: $light-material-schema,
 ///     $button-background: black,
 ///     $button-hover-background: white
 ///   );
 ///   // Pass the carousel theme to the tokens() mixin
 ///   @include tokens($my-carousel-theme);
 @function carousel-theme(
-    $schema: $material-carousel,
-
+    $schema,
     $border-radius: null,
     $button-shadow: null,
 

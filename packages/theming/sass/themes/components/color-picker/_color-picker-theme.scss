@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/color-picker' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -18,7 +17,7 @@
 /// - `$anchor-background` — The background color of the color picker trigger.
 /// - `$picker-background` — The background color of the color picker dropdown.
 ///
-/// @param {Map} $schema [$material-color-picker] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $label-color [null] - The color of the color picker label.
 /// @param {Color} $label-color-disabled [null] - The color of the color picker label in disabled state.
 /// @param {Color} $label-color-invalid [null] - The color of the color picker label in invalid state.
@@ -54,12 +53,11 @@
 /// @param {Color} $marker-color [null] - The color of the color picker canvas marker.
 ///
 /// @example scss - Change the anchor and picker background colors
-///   $my-color-picker-theme: color-picker-theme($anchor-background: magenta, $picker-background: cyan);
+///   $my-color-picker-theme: color-picker-theme($schema: $light-material-schema, $anchor-background: magenta, $picker-background: cyan);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-color-picker-theme);
 @function color-picker-theme(
-    $schema: $material-color-picker,
-
+    $schema,
     $label-color: null,
     $label-color-disabled: null,
     $label-color-invalid: null,

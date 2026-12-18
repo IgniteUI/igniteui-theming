@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -27,8 +26,8 @@
 ///
 /// Setting just `$background` will create a properly contrasted button.
 ///
-/// @deprecated Use flat-button-theme(), contained-button-theme(), outlined-button-theme(), or fab-button-theme() instead.
-/// @param {Map} $schema [$material-button] - The schema used as basis for styling the component.
+/// @deprecated Use flat-button-theme($schema: $light-material-schema), contained-button-theme(), outlined-button-theme(), or fab-button-theme() instead.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The background color of the button. PRIMARY - derives foreground and icon-color.
 /// @param {Color} $foreground [null] - The text color of the button. Auto-derived from background.
 /// @param {Color} $icon-color [null] - The icon color in the button. Auto-derived from background.
@@ -62,6 +61,7 @@
 ///
 /// @example scss - Change the background and text colors in contained buttons
 ///   $my-button-theme: contained-button-theme(
+///     $schema: $light-material-schema,
 ///     $foreground: white,
 ///     $background: black
 ///   );
@@ -72,8 +72,7 @@
 /// @see {function} outlined-button-theme
 /// @see {function} fab-button-theme
 @function button-theme(
-    $schema: $material-button,
-
+    $schema,
     $background: null,
     $foreground: null,
 

@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/slider' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -23,7 +22,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-slider] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $track-color [null] - The color of the track. PRIMARY - derives hover, label, and thumb colors.
 /// @param {Color} $track-step-color [null] - The color of the track steps. Auto-derived from base-track-color.
 /// @param {Number} $track-step-size [null] - The size of the track steps.
@@ -44,12 +43,11 @@
 /// @param {Color} $tick-label-color [null] - The color of the tick label.
 /// @param {Color} $tick-color [null] - The background-color of the tick.
 /// @example scss - Set custom track and thumb on colors
-///   $my-slider-theme: slider-theme($thumb-color: black, $track-color: yellow);
+///   $my-slider-theme: slider-theme($schema: $light-material-schema, $thumb-color: black, $track-color: yellow);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-slider-theme);
 @function slider-theme(
-    $schema: $material-slider,
-
+    $schema,
     $track-color: null,
     $track-step-color: null,
     $track-step-size: null,

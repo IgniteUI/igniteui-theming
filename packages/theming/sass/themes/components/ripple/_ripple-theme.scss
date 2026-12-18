@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/ripple' as *;
 @use '../../../utils/map' as *;
 @use '../../../elevations/' as *;
 
@@ -17,13 +16,13 @@
 ///
 /// This theme has no automatic token derivation. Only one token: color.
 ///
-/// @param {Map} $schema [$material-ripple] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $color [null] - The color of the ripple.
 /// @example scss - Change the color
-///   $my-ripple-theme: igx-ripple-theme($color: yellow);
+///   $my-ripple-theme: igx-ripple-theme($schema: $light-material-schema, $color: yellow);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-ripple-theme);
-@function ripple-theme($schema: $material-ripple, $color: null) {
+@function ripple-theme($schema, $color: null) {
     $selector: (#{config.element-prefix() + '-' + 'ripple'}, #{'[' + config.element-prefix() + 'Ripple]'});
     $theme: digest-schema(component-schema($schema, 'ripple'));
 

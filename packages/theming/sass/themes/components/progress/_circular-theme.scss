@@ -3,7 +3,6 @@
 @use 'sass:list';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/progress' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -19,7 +18,7 @@
 /// This theme has no automatic token derivation. All fill colors are independent.
 /// The fill-color-default can accept a single color or a list of two colors for gradient effect.
 ///
-/// @param {Map} $schema [$material-progress-circular] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $track-color [null] - The base circle fill color.
 /// @param {Color | List<Color>} $fill-color-default [null] - The progress circle fill color. Can be a single color or list of two colors for gradient.
 /// @param {Color} $fill-color-danger [null] - The track danger fill color.
@@ -32,12 +31,13 @@
 ///
 /// @example scss - Change the circle progress color
 ///   $my-progress-circular-theme: progress-circular-theme(
+///     $schema: $light-material-schema,
 ///     $fill-color-default: purple
 ///   );
 ///   // Pass the theme to the igx-progress-circular component mixin
 ///   @include igx-progress-circular($my-progress-circle-theme);
 @function progress-circular-theme(
-    $schema: $material-progress-circular,
+    $schema,
     $track-color: null,
     $fill-color-default: null,
     $fill-color-danger: null,

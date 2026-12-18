@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/action-strip' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 
@@ -20,7 +19,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-action-strip] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $icon-color [null] - The color used for the actions icons. Auto-derived from actions-background.
 /// @param {Color} $background [null] - The color used for the action strip component content background.
 /// @param {Color} $actions-background [null] - The color used for the actions background. PRIMARY - derives icon-color.
@@ -28,12 +27,11 @@
 /// @param {List} $actions-border-radius [null] - The border radius used for actions container inside action strip component.
 ///
 /// @example scss - Change the background and icon colors in action strip
-///   $my-action-strip-theme: action-strip-theme($background: black);
+///   $my-action-strip-theme: action-strip-theme($schema: $light-material-schema, $background: black);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-action-strip-theme);
 @function action-strip-theme(
-    $schema: $material-action-strip,
-
+    $schema,
     $background: null,
     $actions-background: null,
     $icon-color: null,

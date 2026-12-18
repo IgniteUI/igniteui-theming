@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/grid' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,7 +20,7 @@
 /// - `$foreground` — Controls the overall foreground color of the grid, including text and icons.
 /// - `$accent-color` — Controls the accent color used for interactive elements in the grid.
 ///
-/// @param {Map} $schema [$material-grid] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The background color of the grid.
 /// @param {Color} $foreground [null] - The foreground color of the grid.
 /// @param {Color} $accent-color [null] - The accent color used for interactive elements in the grid.
@@ -119,12 +118,11 @@
 /// @param {Color} $body-column-hover-selected-border-color [null] - The border color used for the body column when in hovered + selected row.
 /// @param {Color} $body-column-selected-border-color [null] - The border color used for the body column when in selected row.
 /// @example scss - Change the header background color
-///   $my-grid-theme: grid-theme($header-background: black);
+///   $my-grid-theme: grid-theme($schema: $light-material-schema, $header-background: black);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-grid-theme);
 @function grid-theme(
-    $schema: $material-grid,
-
+    $schema,
     $background: null,
     $foreground: null,
     $accent-color: null,

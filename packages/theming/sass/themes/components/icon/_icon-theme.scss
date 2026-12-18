@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/icon' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -18,21 +17,15 @@
 ///
 /// This theme has no automatic token derivation. All tokens are independent.
 ///
-/// @param {Map} $schema [$material-icon] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $color [null] - The icon color.
 /// @param {String} $size [null] - The icon size.
 /// @param {Color} $disabled-color [null] - The disabled icon color.
 /// @example scss - Change the icon color
-///   $my-icon-theme: icon-theme($color: orange);
+///   $my-icon-theme: icon-theme($schema: $light-material-schema, $color: orange);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-icon-theme);
-@function icon-theme(
-    $schema: $material-icon,
-
-    $color: null,
-    $size: null,
-    $disabled-color: null
-) {
+@function icon-theme($schema, $color: null, $size: null, $disabled-color: null) {
     $selector: #{config.element-prefix() + '-' + 'icon'};
     $theme: digest-schema(component-schema($schema, 'icon'));
 

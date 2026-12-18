@@ -188,7 +188,7 @@ $_css-vars-warned: false;
 /// @param {Map} $ignored [$ignored-keys] - A list of ignored keywords to be excluded when generating tokens.
 /// @example scss - Generate universal avatar tokens (global mode)
 ///   :root {
-///     @include tokens(avatar-theme($background: red));
+///     @include tokens(avatar-theme($schema: $light-material-schema, $background: red));
 ///   }
 ///   // Output:
 ///   // :root {
@@ -198,7 +198,7 @@ $_css-vars-warned: false;
 ///   // }
 /// @example scss - Override size with a concrete value (global mode)
 ///   :root {
-///     @include tokens(avatar-theme($size: 2rem));
+///     @include tokens(avatar-theme($schema: $light-material-schema, $size: 2rem));
 ///   }
 ///   // Output:
 ///   // :root {
@@ -252,6 +252,7 @@ $_css-vars-warned: false;
 /// @requires {mixin} tokens
 /// @example scss - Convert grid theme colors to css variables
 ///   $my-grid-theme: grid-theme(
+///     $schema: $light-material-schema,
 ///     $header-background: red,
 ///     $content-background: #222
 ///   );

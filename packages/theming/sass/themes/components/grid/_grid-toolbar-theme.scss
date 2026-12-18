@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/grid-toolbar' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -26,7 +25,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-grid-toolbar] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The toolbar background and drop-down background color. PRIMARY - derives title-text-color and dropdown-background.
 /// @param {Color} $foreground [null] - The toolbar title and drop-down item text color. PRIMARY - derives title-text-color and item-text-color.
 /// @param {Color} $accent-color [null] - The accent color used to derive interactive item backgrounds.
@@ -41,13 +40,13 @@
 /// @param {Color} $border-color [null] - The toolbar border-bottom color.
 /// @example scss - Change the toolbar background color
 ///   $my-toolbar-theme: grid-toolbar-theme(
+///     $schema: $light-material-schema,
 ///     $background: black
 ///   );
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-toolbar-theme);
 @function grid-toolbar-theme(
-    $schema: $material-grid-toolbar,
-
+    $schema,
     $background: null,
     $foreground: null,
     $accent-color: null,

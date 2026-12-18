@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/select' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,7 +20,7 @@
 ///
 /// Toggle button colors cascade from toggle-button-background through focus states.
 ///
-/// @param {Map} $schema [$material-select] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $toggle-button-background [null] - The select toggle button background color. PRIMARY - derives all toggle button colors.
 /// @param {Color} $toggle-button-background-focus [null] - The select toggle button background color when the select is focused. Auto-derived from toggle-button-background (variant-dependent).
 /// @param {Color} $toggle-button-background-disabled [null] - The select toggle button background color when the select is disabled.
@@ -31,11 +30,11 @@
 /// @param {Color} $toggle-button-foreground-filled [null] - The select toggle button foreground color when the select is filled. Auto-derived from toggle-button-background.
 /// @param {Color} $toggle-button-background-focus--border [null] - The select toggle button background color when the select is focused in material border variant. Auto-derived from toggle-button-background (bootstrap/indigo).
 /// @example scss - Change the select empty list background
-///   $my-select-theme: igx-select-theme($empty-list-background);
+///   $my-select-theme: igx-select-theme($schema: $light-material-schema, $empty-list-background);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-select-theme);
 @function select-theme(
-    $schema: $material-select,
+    $schema,
     $toggle-button-background: null,
     $toggle-button-background-focus: null,
     $toggle-button-background-disabled: null,

@@ -3,7 +3,6 @@
 @use '../mixins' as *;
 @use '../functions' as *;
 @use '../config' as *;
-@use '../schemas/charts/light/pie-chart' as *;
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
@@ -15,7 +14,7 @@
 /// @author <a href="https://github.com/simeonoff" target="_blank">Simeon Simeonoff</a>
 ////
 
-/// @param {Map} $schema [$material-pie-chart] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component.
 /// @param {List} $brushes [series] - Defines the palette from which automatically assigned series colors are selected.
 /// @param {List} $outlines [series] - Defines the palette from which automatically assigned series outline colors are selected.
 /// @param {Number} $label-extent [null] - Sets the pixel amount by which the labels are offset from the edge of the slices.
@@ -29,11 +28,11 @@
 /// @requires {function} extend
 ///
 /// @example scss
-///   $my-chart-theme: pie-chart-theme($brushes: (red, orange, blue));
+///   $my-chart-theme: pie-chart-theme($schema: $light-material-schema, $brushes: (red, orange, blue));
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chart-theme);
 @function pie-chart-theme(
-    $schema: $material-pie-chart,
+    $schema,
     $target: 'angular',
 
     $brushes: null,

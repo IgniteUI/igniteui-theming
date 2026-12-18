@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/breadcrumb' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -18,7 +17,7 @@
 /// PRIMARY TOKENS:
 /// - `$text-color` — The text color of the breadcrumb.
 ///
-/// @param {Map} $schema [$material-breadcrumb] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $text-color [null] - The text color of the breadcrumb.
 /// @param {Color} $icon-color [null] - The color of the breadcrumb icon. Auto-derived from text-color.
 /// @param {Color} $current-text-color [null] - The text color of the currently selected breadcrumb item.
@@ -44,14 +43,14 @@
 ///
 /// @example scss - Change the text and icon color of the breadcrumb:
 ///   $my-breadcrumb-theme: breadcrumb-theme(
+///       $schema: $light-material-schema,
 ///       $text-color: magenta,
 ///       $icon-color: cyan
 ///   );
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-breadcrumb-theme);
 @function breadcrumb-theme(
-    $schema: $material-breadcrumb,
-
+    $schema,
     $text-color: null,
     $icon-color: null,
     $current-text-color: null,

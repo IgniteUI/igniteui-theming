@@ -3,7 +3,6 @@
 @use '../mixins' as *;
 @use '../functions' as *;
 @use '../config' as *;
-@use '../schemas/charts/light/data-chart' as *;
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
@@ -15,7 +14,7 @@
 /// @author <a href="https://github.com/simeonoff" target="_blank">Simeon Simeonoff</a>
 ////
 
-/// @param {Map} $schema [$material-data-chart] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component.
 /// @param {List} $margin [null] - Sets the margin (top, right, bottom, left) of the chart content.
 /// @param {Color} $title-text-color [null] - Sets the color of the chart title.
 /// @param {List} $title-margin [null] - Sets the margin (top, right, bottom, left) of the chart title.
@@ -49,11 +48,11 @@
 /// @requires {function} extend
 ///
 /// @example scss
-///   $my-chart-theme: data-chart-theme($brushes: (orange, blue, pink));
+///   $my-chart-theme: data-chart-theme($schema: $light-material-schema, $brushes: (orange, blue, pink));
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-chart-theme);
 @function data-chart-theme(
-    $schema: $material-data-chart,
+    $schema,
     $target: 'angular',
 
     $margin: null,

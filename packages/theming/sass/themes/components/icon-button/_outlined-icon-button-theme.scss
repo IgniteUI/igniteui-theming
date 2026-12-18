@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/icon-button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -23,7 +22,7 @@
 ///
 /// For outlined icon buttons, the foreground color is the primary token.
 ///
-/// @param {Map} $schema [$material-icon-button] - The schema map or icon-button schema to use.
+/// @param {Map} $schema - The schema, or an icon-button schema, such as `$light-material-schema`.
 /// @param {Color} $background [null] - Background color for the outlined icon button.
 /// @param {Color} $foreground [null] - Foreground (icon) color. PRIMARY - derives hover/focus/active backgrounds, foregrounds, and borders.
 /// @param {Color} $shadow-color [null] - Shadow color. Auto-derived from focus-background (bootstrap).
@@ -44,8 +43,7 @@
 /// @param {Length} $size [null] - Size of the icon button.
 /// @return {Map} A map containing the theme name, selector, and theme values for the outlined icon button.
 @function outlined-icon-button-theme(
-    $schema: $material-icon-button,
-
+    $schema,
     $background: null,
     $foreground: null,
     $shadow-color: null,

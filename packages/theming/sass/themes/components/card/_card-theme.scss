@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/card' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -21,7 +20,7 @@
 ///
 /// Derived colors are auto-calculated for contrast.
 ///
-/// @param {Map} $schema [$material-card] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Color} $background [null] - The card background color. PRIMARY - derives all text colors.
 /// @param {Color} $outline-color [null] - The color of the outline for outlined type cards.
 /// @param {Color} $header-text-color [null] - The text color of the card title. Auto-derived from background.
@@ -34,12 +33,11 @@
 ///
 ///
 /// @example scss - Change the background and content text colors in card
-///   $my-card-theme: card-theme($background: #fff);
+///   $my-card-theme: card-theme($schema: $light-material-schema, $background: #fff);
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-card-theme);
 @function card-theme(
-    $schema: $material-card,
-
+    $schema,
     $border-radius: null,
     $background: null,
     $outline-color: null,

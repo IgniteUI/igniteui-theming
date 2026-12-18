@@ -61,8 +61,10 @@ Pass an explicit color list to any of the tokens above to override the shared pa
 ```scss
 @use 'igniteui-theming/sass/themes' as *;
 @use 'igniteui-theming/sass/themes/charts' as *;
+@use 'igniteui-theming/sass/themes/schemas' as *;
 
 $custom-chart-theme: category-chart-theme(
+  $schema: $light-material-schema,
   $brushes: (#4285f4, #ea4335, #fbbc05, #34a853),
   $marker-brushes: (#4285f4, #ea4335, #fbbc05, #34a853),
 );

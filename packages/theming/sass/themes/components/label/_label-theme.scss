@@ -1,7 +1,6 @@
 @use 'sass:map';
 @use '../../config';
 @use '../../functions' as *;
-@use '../../schemas/components/light/label' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
@@ -17,10 +16,10 @@
 ///
 /// This theme has no automatic token derivation. All tokens are independent.
 ///
-/// @param {Map} $schema [$material-label] - The schema used as basis for styling the component.
+/// @param {Map} $schema - The schema used as basis for styling the component, such as `$light-material-schema`.
 /// @param {Map} $color [null] - The text color.
 /// @param {Map} $disabled-color [null] - The disabled text color.
-@function label-theme($schema: $material-label, $color: null, $disabled-color: null) {
+@function label-theme($schema, $color: null, $disabled-color: null) {
     $selector: (#{config.element-prefix() + '-' + 'label'}, #{'[' + config.element-prefix() + 'Label]'});
     $theme: digest-schema(component-schema($schema, 'label'));
 
