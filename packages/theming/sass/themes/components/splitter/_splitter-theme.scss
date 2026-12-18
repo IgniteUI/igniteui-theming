@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/splitter' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -46,7 +46,7 @@
     $expander-color-active: null,
     $size: null
 ) {
-    $selector: #{config.element-prefix() + '-' + 'splitter'};
+    $selector: elements.selector('splitter');
     $theme: digest-schema(component-schema($schema, 'splitter'));
     $variant: map.get($theme, '_meta', 'theme');
 

@@ -1,9 +1,9 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/column-actions' as *;
 @use '../../../color/functions' as *;
 @use '../../../utils/map' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -40,7 +40,7 @@
     $foreground: null,
     $accent-color: null
 ) {
-    $selector: #{config.element-prefix() + '-' + 'column-actions'};
+    $selector: elements.selector('column-actions');
     $theme: digest-schema(component-schema($schema, 'column-actions'));
 
     @if not($foreground) and $background {

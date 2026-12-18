@@ -7,6 +7,7 @@
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
+@use '../elements';
 
 ////
 /// @package theming
@@ -88,7 +89,7 @@
     $axis-strip: null
 ) {
     $name: 'data-chart';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
     $theme: digest-schema(component-schema($schema, $name));
     $margin-default: map.get($theme, 'margin');
     $title-margin-default: map.get($theme, 'title-margin');
@@ -160,7 +161,7 @@
 /// @requires {mixin} type-style
 @mixin data-chart-typography($type-scale, $categories: (title: 'h6', subtitle: 'subtitle-1'), $target: 'angular') {
     $name: 'data-chart';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
     $title: map.get($categories, 'title');
     $subtitle: map.get($categories, 'subtitle');
     $title-styles: type-scale-category($type-scale, $title);

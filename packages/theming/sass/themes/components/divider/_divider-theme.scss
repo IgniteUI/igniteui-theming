@@ -1,9 +1,9 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/divider' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -25,7 +25,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-divider-theme);
 @function divider-theme($schema: $material-divider, $color: null, $inset: null) {
-    $selector: #{config.element-prefix() + '-' + 'divider'};
+    $selector: elements.selector('divider');
     $theme: digest-schema(component-schema($schema, 'divider'));
 
     @return extend(

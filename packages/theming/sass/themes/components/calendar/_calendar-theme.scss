@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/calendar' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -354,13 +354,7 @@
     // date-disabled-range-foreground is used for idle date in selected range
     $date-disabled-range-foreground: null
 ) {
-    $selector: (
-        #{config.element-prefix() + '-' + 'calendar'},
-        #{'.' + config.element-prefix() + '-' + 'date-picker'},
-        #{config.element-prefix() + '-' + 'month-picker'},
-        '.igx-days-view--standalone',
-        '.igx-calendar-view--standalone'
-    );
+    $selector: elements.selector('calendar');
     $theme: digest-schema(component-schema($schema, 'calendar'));
     $variant: map.get($theme, '_meta', 'theme');
 

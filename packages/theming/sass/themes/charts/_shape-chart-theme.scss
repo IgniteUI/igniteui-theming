@@ -7,6 +7,7 @@
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
+@use '../elements';
 
 ////
 /// @package theming
@@ -106,7 +107,7 @@
     $y-axis-title-margin: null
 ) {
     $name: 'shape-chart';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
     $theme: digest-schema(component-schema($schema, $name));
     $margin-default: map.get($theme, 'margin');
     $title-margin-default: map.get($theme, 'title-margin');
@@ -223,7 +224,7 @@
     $target: 'angular'
 ) {
     $name: 'shape-chart';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
     $title: map.get($categories, 'title');
     $subtitle: map.get($categories, 'subtitle');
     $x-axis-title-text-style: map.get($categories, 'x-axis-title-text-style');

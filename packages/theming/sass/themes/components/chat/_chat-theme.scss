@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/chat' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -79,7 +79,7 @@
     $code-background: null,
     $code-border: null
 ) {
-    $selector: #{config.element-prefix() + '-' + 'chat'};
+    $selector: elements.selector('chat');
     $theme: digest-schema(component-schema($schema, 'chat'));
     $variant: map.get($theme, '_meta', 'theme');
 

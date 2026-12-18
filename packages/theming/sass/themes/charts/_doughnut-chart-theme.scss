@@ -6,6 +6,7 @@
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
+@use '../elements';
 
 ////
 /// @package theming
@@ -45,7 +46,7 @@
     $selected-slice-stroke-thickness: null
 ) {
     $name: 'doughnut-chart';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
     $theme: digest-schema(component-schema($schema, $name));
 
     @return extend(

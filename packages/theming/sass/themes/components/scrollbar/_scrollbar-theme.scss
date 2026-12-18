@@ -2,11 +2,11 @@
 @use 'sass:map';
 @use 'sass:meta';
 @use 'sass:string';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/scrollbar' as *;
 @use '../../../utils/map' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 // Whether the $sb-size deprecation warning was printed.
 $_sb-size-warned: false;
@@ -76,7 +76,7 @@ $_sb-size-warned: false;
         @error 'scrollbar-theme() expects $sb-width to be auto, thin or none, got #{meta.inspect($sb-width)}.';
     }
 
-    $selector: '.ig-scrollbar';
+    $selector: elements.selector('scrollbar');
     $theme: digest-schema(component-schema($schema, 'scrollbar'));
 
     @if not($sb-thumb-bg-color-hover) and $sb-thumb-bg-color {

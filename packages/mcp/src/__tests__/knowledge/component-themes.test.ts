@@ -38,6 +38,13 @@ describe("Component Themes Knowledge Base", () => {
       expect(resolveComponentName("igx-linear-bar")).toBe("progress-linear");
     });
 
+    it.each([
+      "igx-grid-excel-style-filtering",
+      "grid-excel-style-filtering",
+    ])("resolves %s to excel-filtering", (name) => {
+      expect(resolveComponentName(name)).toBe("excel-filtering");
+    });
+
     it("does not resolve React names that aren't listed in metadata", () => {
       expect(resolveComponentName("IgrAccordionHeader")).toBe(
         "igraccordionheader",
@@ -121,12 +128,10 @@ describe("Component Themes Knowledge Base", () => {
 
       try {
         (COMPONENT_METADATA as Record<string, any>)[invalidAlias] = {
-          selectors: { angular: null, webcomponents: null },
-          theme: "__missing_component__",
+          childOf: "__missing_component__",
         };
         (COMPONENT_METADATA as Record<string, any>)[selfAlias] = {
-          selectors: { angular: null, webcomponents: null },
-          theme: selfAlias,
+          childOf: selfAlias,
         };
 
         const invalidResolution = resolveComponentTheme(invalidAlias);

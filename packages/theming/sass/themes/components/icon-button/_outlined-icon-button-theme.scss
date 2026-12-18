@@ -5,6 +5,7 @@
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -73,11 +74,7 @@
     $size: null
 ) {
     $name: #{config.variable-prefix() + '-' + 'outlined-icon-button'};
-    $selector: (
-        #{'[' + config.element-prefix() + 'IconButton="outlined"]'},
-        #{config.element-prefix() + '-' + 'icon-button[variant="outlined"]'},
-        '.' + #{config.element-prefix() + '-' + 'icon-button--outlined'}
-    );
+    $selector: elements.selector('outlined-icon-button');
     $theme: digest-schema(component-schema($schema, 'icon-button', 'outlined'));
     $variant: map.get($theme, '_meta', 'theme');
 

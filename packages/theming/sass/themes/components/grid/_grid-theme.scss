@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/grid' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -253,15 +253,7 @@
     $body-column-selected-border-color: null,
     $active-state-border-style: null
 ) {
-    $selector: (
-        #{config.element-prefix() + '-' + 'grid'},
-        #{config.element-prefix() + '-' + 'hierarchical-grid'},
-        #{config.element-prefix() + '-' + 'tree-grid'},
-        #{config.element-prefix() + '-' + 'pivot-grid'},
-        #{config.element-prefix() + '-' + 'advanced-filtering-dialog'},
-        #{config.element-prefix() + '-' + 'grid-excel-style-filtering'},
-        '.igx-excel-filter__secondary'
-    );
+    $selector: elements.selector('grid');
     $grid-schema: component-schema($schema, 'grid');
     $theme: digest-schema($grid-schema);
     $variant: map.get($theme, '_meta', 'theme');

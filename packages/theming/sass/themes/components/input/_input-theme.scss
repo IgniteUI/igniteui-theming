@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/input-group' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -149,12 +149,7 @@
     $input-suffix-background--focused: null,
     $size: null
 ) {
-    $selector: (
-        #{config.element-prefix() + '-' + 'input-group'},
-        #{config.element-prefix() + '-' + 'date-range-start'},
-        #{config.element-prefix() + '-' + 'date-range-end'},
-        #{config.element-prefix() + '-' + 'date-time-input'}
-    );
+    $selector: elements.selector('input-group');
     $input-group-schema: component-schema($schema, 'input-group');
     $theme: digest-schema($input-group-schema);
     $variant: map.get($theme, '_meta', 'theme');

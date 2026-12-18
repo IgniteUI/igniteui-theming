@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/pagination' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -40,7 +40,7 @@
     $border-color: null,
     $accent-color: null
 ) {
-    $selector: #{config.element-prefix() + '-' + 'paginator'};
+    $selector: elements.selector('paginator');
     $theme: digest-schema(component-schema($schema, 'paginator'));
 
     @if not($foreground) and $background {

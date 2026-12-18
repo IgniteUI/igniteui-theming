@@ -7,6 +7,7 @@
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
+@use '../elements';
 
 ////
 /// @package theming
@@ -25,7 +26,7 @@
 ///   @include tokens($my-map-theme);
 @function geo-map-theme($schema: $material-geo-map, $target: 'angular', $plot-area-background: null) {
     $name: 'geo-map';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
     $theme: digest-schema(component-schema($schema, $name));
 
     @return extend(

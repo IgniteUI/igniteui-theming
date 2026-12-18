@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/badge' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -49,7 +49,7 @@
     $size: null,
     $dot-size: null
 ) {
-    $selector: #{config.element-prefix() + '-' + 'badge'};
+    $selector: elements.selector('badge');
     $badge-schema: component-schema($schema, 'badge');
     $theme: digest-schema($badge-schema);
 

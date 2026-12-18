@@ -1,9 +1,9 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/ripple' as *;
 @use '../../../utils/map' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -24,7 +24,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-ripple-theme);
 @function ripple-theme($schema: $material-ripple, $color: null) {
-    $selector: (#{config.element-prefix() + '-' + 'ripple'}, #{'[' + config.element-prefix() + 'Ripple]'});
+    $selector: elements.selector('ripple');
     $theme: digest-schema(component-schema($schema, 'ripple'));
 
     @return extend(

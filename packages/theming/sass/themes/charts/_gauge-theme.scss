@@ -8,6 +8,7 @@
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
+@use '../elements';
 
 ////
 /// @package theming
@@ -45,7 +46,7 @@
 ///   @include tokens($custom-gauge-theme);
 @function linear-gauge-theme($schema: $material-linear-gauge, $target: 'angular', $rest...) {
     $name: 'linear-gauge';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
     $theme: digest-schema(component-schema($schema, $name));
 
     @return extend(
@@ -85,7 +86,7 @@
 ///   @include tokens($custom-gauge-theme);
 @function radial-gauge-theme($schema: $material-radial-gauge, $target: 'angular', $rest...) {
     $name: 'radial-gauge';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
     $chart-schema: component-schema($schema, $name);
     $theme: digest-schema($chart-schema);
 
@@ -105,9 +106,9 @@
 /// @requires {mixin} type-style
 @mixin gauge-typography($target: 'angular') {
     $linear-name: 'linear-gauge';
-    $linear-selector: #{element-prefix()}-#{$linear-name};
+    $linear-selector: elements.selector($linear-name);
     $radial-name: 'radial-gauge';
-    $radial-selector: #{element-prefix()}-#{$radial-name};
+    $radial-selector: elements.selector($radial-name);
 
     #{$linear-selector} {
         --linear-gauge-font: var(--ig-font-family, inherit);

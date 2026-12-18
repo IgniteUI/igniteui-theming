@@ -1,12 +1,12 @@
 @use 'sass:map';
 @use 'sass:meta';
 @use 'sass:list';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/progress' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -47,10 +47,7 @@
     $text-color: null,
     $diameter: null
 ) {
-    $selector: (
-        #{config.element-prefix() + '-' + 'circular-bar'},
-        #{config.element-prefix() + '-' + 'circular-progress'}
-    );
+    $selector: elements.selector('progress-circular');
     $theme: digest-schema(component-schema($schema, 'circular-bar'));
     $fill-color-default-start: map.get($theme, 'fill-color-default');
     $fill-color-default-end: map.get($theme, 'fill-color-default');

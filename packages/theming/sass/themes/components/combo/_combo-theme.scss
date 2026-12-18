@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/combo' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -65,11 +65,7 @@
     $case-icon-color: null,
     $case-icon-color-active: null
 ) {
-    $selector: (
-        #{config.element-prefix() + '-' + 'combo'},
-        #{config.element-prefix() + '-' + 'simple-combo'},
-        '.igx-drop-down__list'
-    );
+    $selector: elements.selector('combo');
     $theme: digest-schema(component-schema($schema, 'combo'));
     $variant: map.get($theme, '_meta', 'theme');
 

@@ -1,8 +1,8 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/skeleton' as *;
 @use '../../../utils/map' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -26,7 +26,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-skeleton-theme);
 @function skeleton-theme($schema: $material-skeleton, $shape-color: null, $border-radius: null) {
-    $selector: #{config.element-prefix() + '-' + 'skeleton'};
+    $selector: elements.selector('skeleton');
     $theme: digest-schema(component-schema($schema, 'skeleton'));
 
     @return extend(

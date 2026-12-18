@@ -31,22 +31,24 @@ export {
   COLOR_RULES_SUMMARY,
   COLOR_VARIANT_RULES,
 } from "./colors.js";
+// Component elements (from igniteui-theming): identity, availability and theming scope
+export {
+  getComponentPlatformAvailability,
+  getComponentSelector,
+  getComponentsForPlatform,
+  getComponentThemeAlias,
+  getThemingSelector,
+  isComponentAvailable,
+} from "./component-elements.js";
 // Component Metadata (unified: selectors, variants, compound theming)
 export {
   COMPONENT_METADATA,
   type ComponentMetadata,
-  type ComponentSelectors,
   type CompoundInfo,
-  getComponentPlatformAvailability,
-  getComponentSelector,
-  getComponentsForPlatform,
   getCompoundComponentInfo,
-  getThemingSelector,
   getTokenDerivationsForChild,
   getVariants,
   hasVariants,
-  // Platform availability
-  isComponentAvailable,
   isCompoundComponent,
   isVariantTheme,
   type TokenDerivation,

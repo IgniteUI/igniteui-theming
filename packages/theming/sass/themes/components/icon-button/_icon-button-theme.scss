@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/icon-button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 @forward './flat-icon-button-theme';
 @forward './contained-icon-button-theme';
 @forward './outlined-icon-button-theme';
@@ -82,7 +82,7 @@
 ) {
     @warn 'icon-button-theme() is deprecated. Use the variant-specific theme functions instead: flat-icon-button-theme(), contained-icon-button-theme(), outlined-icon-button-theme().';
 
-    $selector: #{config.element-prefix() + '-' + 'icon-button'};
+    $selector: elements.selector('icon-button');
     $icon-button-schema: component-schema($schema, 'icon-button');
     $themes: ();
     $variant: null;

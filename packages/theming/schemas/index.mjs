@@ -88,6 +88,42 @@ const componentThemeSchema = z.object({
 
 export const ComponentThemesSchema = z.record(z.string(), componentThemeSchema);
 
+/** The elements of each component on each platform, the theme function that styles it, and the other selectors where its theme declares its custom properties. */
+export const ComponentElementsSchema = z
+  .record(
+    z.string(),
+    z.object({
+      theme: z.string().optional(),
+      angular: z.array(z.string()).optional(),
+      webcomponents: z.array(z.string()).optional(),
+      parts: z
+        .object({
+          angular: z.array(z.string()).optional(),
+          webcomponents: z.array(z.string()).optional(),
+        })
+        .optional(),
+    }),
+  )
+  .superRefine((components, ctx) => {
+    // An element identifies one component only.
+    for (const platform of ["angular", "webcomponents"]) {
+      const owners = new Map();
+
+      for (const [name, component] of Object.entries(components)) {
+        for (const element of component[platform] ?? []) {
+          if (owners.has(element)) {
+            ctx.addIssue({
+              code: "custom",
+              path: [name, platform],
+              message: `${element} already identifies ${owners.get(element)}`,
+            });
+          }
+          owners.set(element, name);
+        }
+      }
+    }
+  });
+
 export const DesignSystemThemesSchema = z.object({
   light: z.record(z.string(), z.record(z.string(), z.string())),
   dark: z.record(z.string(), z.record(z.string(), z.string())),
@@ -188,6 +224,10 @@ export const EXPORT_MAP = {
   "components/themes": {
     exportName: "ComponentThemes",
     schema: ComponentThemesSchema,
+  },
+  "components/elements": {
+    exportName: "ComponentElements",
+    schema: ComponentElementsSchema,
   },
   "elevations/indigo": {
     exportName: "IndigoElevations",

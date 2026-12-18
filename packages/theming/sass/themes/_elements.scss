@@ -1,0 +1,670 @@
+@use 'sass:list';
+@use 'sass:map';
+
+////
+/// @package theming
+/// @access private
+////
+
+/// The components of each platform, with the theme function that styles each one.
+/// `angular` and `webcomponents` are the elements that are the component. React and Blazor render the Web Components elements.
+/// `parts` are the other selectors where the component's theme declares its custom properties, such as overlay content or the hosts of components that reuse the theme.
+/// @access private
+$elements: (
+    'accordion': (
+        theme: null,
+        angular: (igx-accordion,),
+        webcomponents: (igc-accordion,),
+    ),
+    'action-strip': (
+        theme: 'action-strip',
+        angular: (igx-action-strip,),
+        webcomponents: (igc-action-strip,),
+    ),
+    'avatar': (
+        theme: 'avatar',
+        angular: (igx-avatar,),
+        webcomponents: (igc-avatar,),
+    ),
+    'badge': (
+        theme: 'badge',
+        angular: (igx-badge,),
+        webcomponents: (igc-badge,),
+    ),
+    'banner': (
+        theme: 'banner',
+        angular: (igx-banner,),
+        webcomponents: (igc-banner,),
+        parts: (
+            angular: ('.igx-banner',),
+            webcomponents: null,
+        ),
+    ),
+    'bottom-nav': (
+        theme: 'bottom-nav',
+        angular: (igx-bottom-nav,),
+        webcomponents: null,
+    ),
+    'breadcrumbs': (
+        theme: 'breadcrumb',
+        angular: (igc-breadcrumbs,),
+        webcomponents: (igc-breadcrumbs,),
+        parts: (
+            angular: (igc-breadcrumb,),
+            webcomponents: (igc-breadcrumb,),
+        ),
+    ),
+    'bullet-graph': (
+        theme: 'bullet-graph',
+        angular: (igx-bullet-graph,),
+        webcomponents: (igc-bullet-graph,),
+    ),
+    'button': (
+        theme: 'button',
+        angular: ('.igx-button',),
+        webcomponents: (igc-button,),
+    ),
+    'button-group': (
+        theme: 'button-group',
+        angular: (igx-buttongroup,),
+        webcomponents: (igc-button-group,),
+    ),
+    'calendar': (
+        theme: 'calendar',
+        angular: (igx-calendar,),
+        webcomponents: (igc-calendar,),
+        parts: (
+            angular: (
+                '.igx-date-picker',
+                '.igx-days-view--standalone',
+                '.igx-calendar-view--standalone',
+            ),
+            webcomponents: (
+                igc-date-picker,
+                igc-date-range-picker,
+            ),
+        ),
+    ),
+    'card': (
+        theme: 'card',
+        angular: (igx-card,),
+        webcomponents: (igc-card,),
+    ),
+    'carousel': (
+        theme: 'carousel',
+        angular: (igx-carousel,),
+        webcomponents: (igc-carousel,),
+    ),
+    'category-chart': (
+        theme: 'category-chart',
+        angular: (igx-category-chart,),
+        webcomponents: (igc-category-chart,),
+    ),
+    'chat': (
+        theme: 'chat',
+        angular: (igc-chat,),
+        webcomponents: (igc-chat,),
+    ),
+    'checkbox': (
+        theme: 'checkbox',
+        angular: (igx-checkbox,),
+        webcomponents: (igc-checkbox,),
+    ),
+    'chip': (
+        theme: 'chip',
+        angular: (igx-chip,),
+        webcomponents: (igc-chip,),
+        parts: (
+            angular: ('.igx-chip__ghost',),
+            webcomponents: null,
+        ),
+    ),
+    'color-picker': (
+        theme: 'color-picker',
+        angular: (igc-color-picker,),
+        webcomponents: (igc-color-picker,),
+        parts: (
+            angular: (igc-color-panel,),
+            webcomponents: (igc-color-panel,),
+        ),
+    ),
+    'column-actions': (
+        theme: 'column-actions',
+        angular: (igx-column-actions,),
+        webcomponents: (igx-column-actions,),
+    ),
+    'combo': (
+        theme: 'combo',
+        angular: (igx-combo,),
+        webcomponents: (igc-combo,),
+        parts: (
+            angular: (
+                igx-simple-combo,
+                '.igx-combo',
+            ),
+            webcomponents: null,
+        ),
+    ),
+    'contained-button': (
+        theme: 'contained-button',
+        angular: (
+            '[igxButton="contained"]',
+            '.igx-button--contained',
+        ),
+        webcomponents: ('igc-button[variant="contained"]',),
+    ),
+    'contained-icon-button': (
+        theme: 'contained-icon-button',
+        angular: (
+            '[igxIconButton="contained"]',
+            '.igx-icon-button--contained',
+        ),
+        webcomponents: ('igc-icon-button[variant="contained"]',),
+    ),
+    'copy-to-clipboard': (
+        theme: 'copy-to-clipboard',
+        angular: null,
+        webcomponents: (igc-copy-to-clipboard,),
+    ),
+    'data-chart': (
+        theme: 'data-chart',
+        angular: (igx-data-chart,),
+        webcomponents: (igc-data-chart,),
+    ),
+    'date-picker': (
+        theme: null,
+        angular: (igx-date-picker,),
+        webcomponents: (igc-date-picker,),
+    ),
+    'date-range-end': (
+        theme: 'input-group',
+        angular: (igx-date-range-end,),
+        webcomponents: null,
+    ),
+    'date-range-input': (
+        theme: 'input-group',
+        angular: null,
+        webcomponents: (igc-date-range-input,),
+    ),
+    'date-range-picker': (
+        theme: 'date-range-picker',
+        angular: (igx-date-range-picker,),
+        webcomponents: (igc-date-range-picker,),
+    ),
+    'date-range-start': (
+        theme: 'input-group',
+        angular: (igx-date-range-start,),
+        webcomponents: null,
+    ),
+    'date-time-input': (
+        theme: 'input-group',
+        angular: null,
+        webcomponents: (igc-date-time-input,),
+    ),
+    'dialog': (
+        theme: 'dialog',
+        angular: (igx-dialog,),
+        webcomponents: (igc-dialog,),
+        parts: (
+            angular: ('.igx-dialog',),
+            webcomponents: (
+                igc-date-picker,
+                igc-date-range-picker,
+            ),
+        ),
+    ),
+    'divider': (
+        theme: 'divider',
+        angular: (igx-divider,),
+        webcomponents: (igc-divider,),
+    ),
+    'dock-manager': (
+        theme: 'dock-manager',
+        angular: (igc-dockmanager,),
+        webcomponents: (igc-dockmanager,),
+    ),
+    'doughnut-chart': (
+        theme: 'doughnut-chart',
+        angular: (igx-doughnut-chart,),
+        webcomponents: (igc-doughnut-chart,),
+    ),
+    'drop-down': (
+        theme: 'drop-down',
+        angular: (igx-drop-down,),
+        webcomponents: (igc-dropdown,),
+        parts: (
+            angular: (
+                '.igx-drop-down',
+                '.igx-grid-toolbar__dd-list',
+            ),
+            webcomponents: (
+                igc-combo,
+                igc-select,
+                '.igx-drop-down',
+                '.igx-grid-toolbar__dd-list',
+            ),
+        ),
+    ),
+    'excel-filtering': (
+        theme: 'excel-filtering',
+        angular: (igx-grid-excel-style-filtering,),
+        webcomponents: (igx-grid-excel-style-filtering,),
+        parts: (
+            angular: ('.igx-excel-filter__secondary',),
+            webcomponents: ('.igx-excel-filter__secondary',),
+        ),
+    ),
+    'expansion-panel': (
+        theme: 'expansion-panel',
+        angular: (igx-expansion-panel,),
+        webcomponents: (igc-expansion-panel,),
+    ),
+    'fab-button': (
+        theme: 'fab-button',
+        angular: (
+            '[igxButton="fab"]',
+            '.igx-button--fab',
+        ),
+        webcomponents: ('igc-button[variant="fab"]',),
+    ),
+    'file-input': (
+        theme: 'file-input',
+        angular: ('.igx-file-input',),
+        webcomponents: (igc-file-input,),
+    ),
+    'financial-chart': (
+        theme: 'financial-chart',
+        angular: (igx-financial-chart,),
+        webcomponents: (igc-financial-chart,),
+    ),
+    'flat-button': (
+        theme: 'flat-button',
+        angular: (
+            '[igxButton="flat"]',
+            '.igx-button--flat',
+        ),
+        webcomponents: ('igc-button[variant="flat"]',),
+    ),
+    'flat-icon-button': (
+        theme: 'flat-icon-button',
+        angular: (
+            '[igxIconButton="flat"]',
+            '.igx-icon-button--flat',
+        ),
+        webcomponents: ('igc-icon-button[variant="flat"]',),
+    ),
+    'funnel-chart': (
+        theme: 'funnel-chart',
+        angular: (igx-funnel-chart,),
+        webcomponents: (igc-funnel-chart,),
+    ),
+    'geographic-map': (
+        theme: 'geo-map',
+        angular: (igx-geographic-map,),
+        webcomponents: (igc-geographic-map,),
+    ),
+    'grid': (
+        theme: 'grid',
+        angular: (igx-grid,),
+        webcomponents: (igc-grid,),
+        parts: (
+            angular: (
+                igx-advanced-filtering-dialog,
+                igx-grid-excel-style-filtering,
+                '.igx-excel-filter__secondary',
+            ),
+            webcomponents: (
+                igx-advanced-filtering-dialog,
+                igx-grid-excel-style-filtering,
+                '.igx-excel-filter__secondary',
+            ),
+        ),
+    ),
+    'grid-lite': (
+        theme: 'grid',
+        angular: (igx-grid-lite,),
+        webcomponents: (igc-grid-lite,),
+    ),
+    'grid-summary': (
+        theme: 'grid-summary',
+        angular: ('.igx-grid-summary',),
+        webcomponents: ('.igx-grid-summary',),
+    ),
+    'grid-toolbar': (
+        theme: 'grid-toolbar',
+        angular: (igx-grid-toolbar,),
+        webcomponents: (igc-grid-toolbar,),
+        parts: (
+            angular: ('.igx-grid-toolbar__dd-list',),
+            webcomponents: ('.igx-grid-toolbar__dd-list',),
+        ),
+    ),
+    'hierarchical-grid': (
+        theme: 'grid',
+        angular: (igx-hierarchical-grid,),
+        webcomponents: (igc-hierarchical-grid,),
+    ),
+    'highlight': (
+        theme: 'highlight',
+        angular: ('.igx-highlight',),
+        webcomponents: (igc-highlight,),
+    ),
+    'icon': (
+        theme: 'icon',
+        angular: (igx-icon,),
+        webcomponents: (igc-icon,),
+    ),
+    'icon-button': (
+        theme: 'icon-button',
+        angular: ('.igx-icon-button',),
+        webcomponents: (igc-icon-button,),
+    ),
+    'input-group': (
+        theme: 'input-group',
+        angular: (igx-input-group,),
+        webcomponents: (igc-input,),
+        parts: (
+            angular: null,
+            webcomponents: (
+                igc-date-picker,
+                igc-date-range-picker,
+            ),
+        ),
+    ),
+    'label': (
+        theme: 'label',
+        angular: ('[igxLabel]:where(:not(.igx-button))',),
+        webcomponents: null,
+        parts: (
+            angular: null,
+            webcomponents: (igc-radio-group,),
+        ),
+    ),
+    'linear-gauge': (
+        theme: 'linear-gauge',
+        angular: (igx-linear-gauge,),
+        webcomponents: (igc-linear-gauge,),
+    ),
+    'list': (
+        theme: 'list',
+        angular: (igx-list,),
+        webcomponents: (igc-list,),
+    ),
+    'mask-input': (
+        theme: 'input-group',
+        angular: null,
+        webcomponents: (igc-mask-input,),
+    ),
+    'month-picker': (
+        theme: 'calendar',
+        angular: (igx-month-picker,),
+        webcomponents: null,
+    ),
+    'navbar': (
+        theme: 'navbar',
+        angular: (igx-navbar,),
+        webcomponents: (igc-navbar,),
+    ),
+    'navdrawer': (
+        theme: 'navdrawer',
+        angular: (igx-nav-drawer,),
+        webcomponents: (igc-nav-drawer,),
+    ),
+    'outlined-button': (
+        theme: 'outlined-button',
+        angular: (
+            '[igxButton="outlined"]',
+            '.igx-button--outlined',
+        ),
+        webcomponents: ('igc-button[variant="outlined"]',),
+    ),
+    'outlined-icon-button': (
+        theme: 'outlined-icon-button',
+        angular: (
+            '[igxIconButton="outlined"]',
+            '.igx-icon-button--outlined',
+        ),
+        webcomponents: ('igc-icon-button[variant="outlined"]',),
+    ),
+    'overlay': (
+        theme: 'overlay',
+        angular: (
+            '.igx-overlay__wrapper--modal',
+            '.igx-overlay__content--modal',
+        ),
+        webcomponents: (
+            '.igx-overlay__wrapper--modal',
+            '.igx-overlay__content--modal',
+        ),
+        parts: (
+            angular: null,
+            webcomponents: (igc-nav-drawer,),
+        ),
+    ),
+    'paginator': (
+        theme: 'paginator',
+        angular: (igx-paginator,),
+        webcomponents: (igc-paginator,),
+    ),
+    'pie-chart': (
+        theme: 'pie-chart',
+        angular: (igx-pie-chart,),
+        webcomponents: (igc-pie-chart,),
+    ),
+    'pivot-data-selector': (
+        theme: 'pivot-data-selector',
+        angular: ('.igx-pivot-data-selector',),
+        webcomponents: (igc-pivot-data-selector,),
+    ),
+    'pivot-grid': (
+        theme: 'grid',
+        angular: (igx-pivot-grid,),
+        webcomponents: (igc-pivot-grid,),
+    ),
+    'progress-circular': (
+        theme: 'progress-circular',
+        angular: (igx-circular-bar,),
+        webcomponents: (igc-circular-progress,),
+    ),
+    'progress-linear': (
+        theme: 'progress-linear',
+        angular: (igx-linear-bar,),
+        webcomponents: (igc-linear-progress,),
+    ),
+    'qr-code': (
+        theme: 'qr-code',
+        angular: (igc-qr-code,),
+        webcomponents: (igc-qr-code,),
+    ),
+    'query-builder': (
+        theme: 'query-builder',
+        angular: (igx-query-builder,),
+        webcomponents: (igc-query-builder,),
+        parts: (
+            angular: (igx-advanced-filtering-dialog,),
+            webcomponents: (igx-advanced-filtering-dialog,),
+        ),
+    ),
+    'radial-gauge': (
+        theme: 'radial-gauge',
+        angular: (igx-radial-gauge,),
+        webcomponents: (igc-radial-gauge,),
+    ),
+    'radio': (
+        theme: 'radio',
+        angular: (igx-radio,),
+        webcomponents: (igc-radio,),
+    ),
+    'rating': (
+        theme: 'rating',
+        angular: (igc-rating,),
+        webcomponents: (igc-rating,),
+    ),
+    'ripple': (
+        theme: 'ripple',
+        angular: ('[igxRipple]',),
+        webcomponents: (igc-ripple,),
+    ),
+    'scrollbar': (
+        theme: 'scrollbar',
+        angular: ('.ig-scrollbar',),
+        webcomponents: ('.ig-scrollbar',),
+    ),
+    'select': (
+        theme: 'select',
+        angular: (igx-select,),
+        webcomponents: (igc-select,),
+    ),
+    'shape-chart': (
+        theme: 'shape-chart',
+        angular: (igx-shape-chart,),
+        webcomponents: null,
+    ),
+    'simple-combo': (
+        theme: null,
+        angular: (igx-simple-combo,),
+        webcomponents: ('igc-combo[single-select]',),
+    ),
+    'skeleton': (
+        theme: 'skeleton',
+        angular: null,
+        webcomponents: (igc-skeleton,),
+    ),
+    'slider': (
+        theme: 'slider',
+        angular: (igx-slider,),
+        webcomponents: (igc-slider,),
+    ),
+    'snackbar': (
+        theme: 'snackbar',
+        angular: (igx-snackbar,),
+        webcomponents: (igc-snackbar,),
+    ),
+    'sparkline': (
+        theme: 'sparkline',
+        angular: (igx-sparkline,),
+        webcomponents: (igc-sparkline,),
+    ),
+    'splitter': (
+        theme: 'splitter',
+        angular: (igx-splitter,),
+        webcomponents: (igc-splitter,),
+    ),
+    'stepper': (
+        theme: 'stepper',
+        angular: (igx-stepper,),
+        webcomponents: (igc-stepper,),
+        parts: (
+            angular: null,
+            webcomponents: (igc-step,),
+        ),
+    ),
+    'switch': (
+        theme: 'switch',
+        angular: (igx-switch,),
+        webcomponents: (igc-switch,),
+    ),
+    'tabs': (
+        theme: 'tabs',
+        angular: (igx-tabs,),
+        webcomponents: (igc-tabs,),
+    ),
+    'textarea': (
+        theme: 'input-group',
+        angular: ('.igx-input-group--textarea-group',),
+        webcomponents: (igc-textarea,),
+    ),
+    'tile-manager': (
+        theme: 'tile-manager',
+        angular: (igc-tile-manager,),
+        webcomponents: (igc-tile-manager,),
+    ),
+    'time-picker': (
+        theme: 'time-picker',
+        angular: (igx-time-picker,),
+        webcomponents: null,
+        parts: (
+            angular: ('.igx-time-picker',),
+            webcomponents: null,
+        ),
+    ),
+    'toast': (
+        theme: 'toast',
+        angular: (igx-toast,),
+        webcomponents: (igc-toast,),
+    ),
+    'tooltip': (
+        theme: 'tooltip',
+        angular: (
+            igx-tooltip,
+            '.igx-tooltip',
+        ),
+        webcomponents: (igc-tooltip,),
+    ),
+    'tree': (
+        theme: 'tree',
+        angular: (
+            igx-tree,
+            igx-tree-node,
+        ),
+        webcomponents: (
+            igc-tree,
+            igc-tree-item,
+        ),
+    ),
+    'tree-grid': (
+        theme: 'grid',
+        angular: (igx-tree-grid,),
+        webcomponents: (igc-tree-grid,),
+    ),
+    'watermark': (
+        theme: 'watermark',
+        angular: (igc-trial-watermark,),
+        webcomponents: (igc-trial-watermark,),
+    ),
+);
+
+/// Returns the selector of a component theme: the elements and parts of every component the theme styles, on every platform.
+/// @access private
+/// @param {String} $theme - The theme function's name without `-theme`, such as `avatar`.
+/// @return {List | Null} The selectors, or null if no component uses the theme.
+@function selector($theme) {
+    $result: ();
+
+    @each $component, $entry in $elements {
+        @if map.get($entry, 'theme') == $theme {
+            $result: _component-selectors($result, $entry);
+        }
+    }
+
+    @return if(sass(list.length($result) > 0): $result; else: null);
+}
+
+/// Appends a component's elements and parts on every platform to a list of selectors.
+/// @access private
+/// @param {List} $list - The selectors.
+/// @param {Map} $entry - The component.
+/// @return {List} The selectors with the component's.
+@function _component-selectors($list, $entry) {
+    @each $platform in (angular, webcomponents) {
+        $list: _append-new($list, map.get($entry, $platform));
+        $list: _append-new($list, map.get($entry, 'parts', $platform));
+    }
+
+    @return $list;
+}
+
+/// Appends the items that aren't in a list yet.
+/// @access private
+/// @param {List} $list - The list.
+/// @param {List | Null} $items - The items.
+/// @return {List} The list with the new items.
+@function _append-new($list, $items) {
+    @each $item in $items or () {
+        @if not list.index($list, $item) {
+            $list: list.append($list, $item, comma);
+        }
+    }
+
+    @return $list;
+}

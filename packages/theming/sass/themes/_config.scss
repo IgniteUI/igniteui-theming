@@ -1,5 +1,4 @@
 $_variable-prefix: null !default;
-$_element-prefix: null !default;
 
 /// Sets the prefix of the custom properties a component theme reads before the `--ig-` tokens.
 /// The default, `ig`, reads the `--ig-` tokens only. Another prefix, such as `igx`, adds a layer
@@ -11,16 +10,6 @@ $_element-prefix: null !default;
     }
 }
 
-@mixin configure-element-prefix($value) {
-    @if $value {
-        $_element-prefix: $value !global;
-    }
-}
-
 @function variable-prefix() {
     @return $_variable-prefix or 'ig';
-}
-
-@function element-prefix() {
-    @return $_element-prefix or 'igx';
 }

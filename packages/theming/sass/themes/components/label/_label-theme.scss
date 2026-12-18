@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/label' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -21,7 +21,7 @@
 /// @param {Map} $color [null] - The text color.
 /// @param {Map} $disabled-color [null] - The disabled text color.
 @function label-theme($schema: $material-label, $color: null, $disabled-color: null) {
-    $selector: (#{config.element-prefix() + '-' + 'label'}, #{'[' + config.element-prefix() + 'Label]'});
+    $selector: elements.selector('label');
     $theme: digest-schema(component-schema($schema, 'label'));
 
     @return extend(

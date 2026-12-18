@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/tree' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -62,7 +62,7 @@
     $hover-selected-color: null,
     $size: null
 ) {
-    $selector: (#{config.element-prefix() + '-' + 'tree-node'}, #{config.element-prefix() + '-' + 'tree-item'});
+    $selector: elements.selector('tree');
     $theme: digest-schema(component-schema($schema, 'tree'));
 
     @if not($foreground) and $background {

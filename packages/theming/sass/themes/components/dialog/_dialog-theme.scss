@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/dialog' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -43,7 +43,7 @@
     $message-color: null,
     $shadow: null
 ) {
-    $selector: (#{config.element-prefix() + '-' + 'dialog'}, '.igx-dialog');
+    $selector: elements.selector('dialog');
     $dialog-schema: component-schema($schema, 'dialog');
     $theme: digest-schema($dialog-schema);
 

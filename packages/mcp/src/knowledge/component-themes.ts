@@ -4,6 +4,7 @@
  */
 
 import { ComponentThemes as themesData } from "igniteui-theming";
+import { getComponentThemeAlias } from "./component-elements.js";
 import { COMPONENT_METADATA } from "./component-metadata.js";
 import { createComponentSearcher } from "./component-search.js";
 
@@ -110,7 +111,7 @@ export function resolveComponentTheme(
   }
 
   const metadata = COMPONENT_METADATA[componentName];
-  const alias = metadata?.theme ?? metadata?.childOf;
+  const alias = getComponentThemeAlias(componentName) ?? metadata?.childOf;
 
   if (!alias) {
     return {};

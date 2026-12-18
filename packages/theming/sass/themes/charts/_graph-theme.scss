@@ -7,6 +7,7 @@
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
+@use '../elements';
 
 ////
 /// @package theming
@@ -68,7 +69,7 @@
     $value-stroke-thickness: null
 ) {
     $name: 'bullet-graph';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
     $theme: digest-schema(component-schema($schema, $name));
 
     @return extend(
@@ -106,7 +107,7 @@
 /// @requires {mixin} type-style
 @mixin graph-typography($target: 'angular') {
     $name: 'bullet-graph';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
 
     #{$selector} {
         --bullet-graph-font: var(--ig-font-family, inherit);

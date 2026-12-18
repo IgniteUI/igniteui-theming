@@ -12,6 +12,7 @@
 @use 'themes/charts/theme' as charts;
 @use 'themes/charts' as chart-themes;
 @use 'themes/components' as component-themes;
+@use 'themes/elements';
 @use '../index' as *;
 
 // The fallback a token carries: the raw value under the ig prefix, the --ig- variable otherwise.
@@ -950,6 +951,52 @@ $schema: (
                 }
             }
 
+            @include it('should scope a component theme to its Angular and Web Components elements') {
+                $theme: component-themes.avatar-theme($schema: schemas.$light-material-schema);
+
+                @include assert() {
+                    @include output($selector: false) {
+                        @include tokens($theme, $mode: 'scoped');
+
+                        .my-theme {
+                            @include tokens($theme, $mode: 'scoped');
+                        }
+                    }
+
+                    @include expect($selector: false) {
+                        igx-avatar,
+                        igc-avatar {
+                            @include css-vars-from-theme($theme);
+                            @include theme-markers(material, light);
+                        }
+
+                        .my-theme igx-avatar,
+                        .my-theme igc-avatar,
+                        .my-theme:where(igx-avatar, igc-avatar) {
+                            @include css-vars-from-theme($theme);
+                            @include theme-markers(material, light);
+                        }
+                    }
+                }
+            }
+
+            @include it('should add the Web Components elements of a theme only once') {
+                $theme: component-themes.rating-theme($schema: schemas.$light-material-schema);
+
+                @include assert() {
+                    @include output($selector: false) {
+                        @include tokens($theme, $mode: 'scoped');
+                    }
+
+                    @include expect($selector: false) {
+                        igc-rating {
+                            @include css-vars-from-theme($theme);
+                            @include theme-markers(material, light);
+                        }
+                    }
+                }
+            }
+
             @include it('should produce identical output for css-vars and tokens in scoped mode') {
                 $selector: 'igc-test';
                 $theme: map.merge(
@@ -1515,6 +1562,16 @@ $_variant-themes: (
         @if string.slice($name, -6) == '-theme' {
             @include it('#{$name}() defaults to $light-material-schema') {
                 @include assert-equal(meta.call($function), meta.call($function, $schema: schemas.$light-material-schema));
+            }
+
+            @include it('#{$name}() takes its selector from the component elements') {
+                $theme: meta.call($function, $schema: schemas.$light-material-schema);
+
+                // An alias, such as accordion-theme(), returns the theme it wraps, with that theme's selector.
+                $expected: elements.selector(string.slice($name, 1, -7)) or elements.selector(map.get($theme, '_meta', 'name'));
+
+                @include assert-true($expected != null);
+                @include assert-equal(map.get($theme, 'selector'), $expected);
             }
         }
     }

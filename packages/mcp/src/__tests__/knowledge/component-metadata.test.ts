@@ -2,24 +2,20 @@
  * Tests for component-metadata.ts knowledge base
  *
  * These tests verify:
- * 1. COMPONENT_METADATA unified data structure (selectors, variants, compound info)
+ * 1. COMPONENT_METADATA data structure (aliases, variants, compound info)
  * 2. Accessor function behavior
  * 3. Structural invariants (compound field validation, etc.)
  * 4. TokenDerivation format validation
  */
 
 import { describe, expect, it } from "vitest";
+import { getComponentPlatformAvailability } from "../../knowledge/component-elements.js";
 import {
   COMPONENT_METADATA,
-  getComponentPlatformAvailability,
-  getComponentSelector,
-  getComponentsForPlatform,
   getCompoundComponentInfo,
-  getThemingSelector,
   getTokenDerivationsForChild,
   getVariants,
   hasVariants,
-  isComponentAvailable,
   isCompoundComponent,
   isVariantTheme,
   VARIANT_THEME_NAMES,
@@ -36,102 +32,9 @@ describe("Component Metadata Knowledge Base", () => {
       expect(typeof COMPONENT_METADATA).toBe("object");
       expect(Object.keys(COMPONENT_METADATA).length).toBeGreaterThan(0);
     });
-
-    it("non-childOf entries should have a selectors object with angular and webcomponents properties", () => {
-      for (const [name, metadata] of Object.entries(COMPONENT_METADATA)) {
-        if (metadata.childOf) continue; // childOf entries don't need selectors
-        expect(metadata, `${name} should have selectors`).toHaveProperty(
-          "selectors",
-        );
-        expect(
-          metadata.selectors,
-          `${name}.selectors should have angular property`,
-        ).toHaveProperty("angular");
-        expect(
-          metadata.selectors,
-          `${name}.selectors should have webcomponents property`,
-        ).toHaveProperty("webcomponents");
-      }
-    });
-
-    it("childOf entries should not have selectors", () => {
-      for (const [name, metadata] of Object.entries(COMPONENT_METADATA)) {
-        if (!metadata.childOf) continue;
-        expect(
-          metadata.selectors,
-          `${name} has childOf and should not have selectors`,
-        ).toBeUndefined();
-      }
-    });
-
-    it("selectors should be strings, arrays of strings, or null", () => {
-      for (const [name, metadata] of Object.entries(COMPONENT_METADATA)) {
-        if (!metadata.selectors) continue; // childOf entries have no selectors
-        const { angular, webcomponents } = metadata.selectors;
-        const angularIsValid =
-          angular === null ||
-          typeof angular === "string" ||
-          (Array.isArray(angular) &&
-            angular.every((s) => typeof s === "string"));
-        const webcomponentsIsValid =
-          webcomponents === null ||
-          typeof webcomponents === "string" ||
-          (Array.isArray(webcomponents) &&
-            webcomponents.every((s) => typeof s === "string"));
-
-        expect(
-          angularIsValid,
-          `${name}.selectors.angular should be string, string[], or null`,
-        ).toBe(true);
-        expect(
-          webcomponentsIsValid,
-          `${name}.selectors.webcomponents should be string, string[], or null`,
-        ).toBe(true);
-      }
-    });
   });
 
   // ===== Variant Structure Tests =====
-
-  describe("theme alias structure", () => {
-    it("theme aliases should reference existing component metadata entries", () => {
-      for (const [name, metadata] of Object.entries(COMPONENT_METADATA)) {
-        if (!metadata.theme) continue;
-        expect(
-          COMPONENT_METADATA,
-          `${name}.theme alias '${metadata.theme}' should exist in COMPONENT_METADATA`,
-        ).toHaveProperty(metadata.theme);
-      }
-    });
-
-    it("theme aliases should not be self-referential", () => {
-      for (const [name, metadata] of Object.entries(COMPONENT_METADATA)) {
-        if (!metadata.theme) continue;
-        expect(
-          metadata.theme,
-          `${name}.theme alias should not reference itself`,
-        ).not.toBe(name);
-      }
-    });
-
-    it("theme alias chains should not contain cycles", () => {
-      for (const [name, metadata] of Object.entries(COMPONENT_METADATA)) {
-        if (!metadata.theme) continue;
-
-        const visited = new Set<string>([name]);
-        let current: string | undefined = metadata.theme;
-
-        while (current) {
-          expect(
-            visited.has(current),
-            `theme alias cycle detected starting at '${name}'`,
-          ).toBe(false);
-          visited.add(current);
-          current = COMPONENT_METADATA[current]?.theme;
-        }
-      }
-    });
-  });
 
   describe("synonym aliases structure", () => {
     it("aliases should be non-empty string arrays when present", () => {
@@ -333,134 +236,6 @@ describe("Component Metadata Knowledge Base", () => {
   });
 
   // ===== Accessor Function Tests =====
-
-  describe("getComponentSelector()", () => {
-    it("should always return an array", () => {
-      const firstComponent = Object.keys(COMPONENT_METADATA)[0];
-      const angularResult = getComponentSelector(firstComponent, "angular");
-      const webcomponentsResult = getComponentSelector(
-        firstComponent,
-        "webcomponents",
-      );
-
-      expect(Array.isArray(angularResult)).toBe(true);
-      expect(Array.isArray(webcomponentsResult)).toBe(true);
-    });
-
-    it("should return non-empty array for existing components", () => {
-      const firstComponent = Object.keys(COMPONENT_METADATA)[0];
-      const result = getComponentSelector(firstComponent, "angular");
-      expect(result.length).toBeGreaterThan(0);
-    });
-
-    it("should return empty array for unknown component", () => {
-      expect(
-        getComponentSelector("__nonexistent_component__", "angular"),
-      ).toEqual([]);
-    });
-
-    it("should return empty array for unknown component on webcomponents platform", () => {
-      expect(
-        getComponentSelector("__nonexistent_component__", "webcomponents"),
-      ).toEqual([]);
-    });
-
-    it("should normalize single selector to array", () => {
-      const componentWithSingleSelector = Object.entries(
-        COMPONENT_METADATA,
-      ).find(([, m]) => m.selectors && typeof m.selectors.angular === "string");
-
-      if (componentWithSingleSelector) {
-        const [name] = componentWithSingleSelector;
-        const result = getComponentSelector(name, "angular");
-        expect(Array.isArray(result)).toBe(true);
-        expect(result.length).toBe(1);
-      }
-    });
-
-    it("should preserve array selectors as-is", () => {
-      const componentWithArraySelector = Object.entries(
-        COMPONENT_METADATA,
-      ).find(([, m]) => m.selectors && Array.isArray(m.selectors.angular));
-
-      if (componentWithArraySelector) {
-        const [name, m] = componentWithArraySelector;
-        const result = getComponentSelector(name, "angular");
-        expect(Array.isArray(result)).toBe(true);
-        expect(result.length).toBe((m.selectors!.angular as string[]).length);
-      }
-    });
-  });
-
-  describe("isComponentAvailable()", () => {
-    it("should return true for components available on platform", () => {
-      const component = Object.entries(COMPONENT_METADATA).find(
-        ([, m]) =>
-          m.selectors?.angular !== null && m.selectors?.angular !== undefined,
-      );
-      if (component) {
-        expect(isComponentAvailable(component[0], "angular")).toBe(true);
-      }
-    });
-
-    it("should return false for components not available on platform", () => {
-      const component = Object.entries(COMPONENT_METADATA).find(
-        ([, m]) => m.selectors && m.selectors.angular === null,
-      );
-      if (component) {
-        expect(isComponentAvailable(component[0], "angular")).toBe(false);
-      }
-    });
-
-    it("should return false for unknown components", () => {
-      expect(isComponentAvailable("__nonexistent__", "angular")).toBe(false);
-    });
-
-    it("should return false for childOf entries (no selectors)", () => {
-      expect(isComponentAvailable("list-item", "angular")).toBe(false);
-    });
-  });
-
-  describe("getComponentsForPlatform()", () => {
-    it("should return non-empty array for angular", () => {
-      const result = getComponentsForPlatform("angular");
-      expect(result.length).toBeGreaterThan(0);
-    });
-
-    it("should return non-empty array for webcomponents", () => {
-      const result = getComponentsForPlatform("webcomponents");
-      expect(result.length).toBeGreaterThan(0);
-    });
-
-    it("should only include components available on that platform", () => {
-      const angularComponents = getComponentsForPlatform("angular");
-      for (const name of angularComponents) {
-        expect(COMPONENT_METADATA[name].selectors!.angular).not.toBeNull();
-      }
-    });
-
-    it("should not include childOf entries", () => {
-      const angularComponents = getComponentsForPlatform("angular");
-      expect(angularComponents).not.toContain("list-item");
-      expect(angularComponents).not.toContain("card-header");
-    });
-  });
-
-  describe("getComponentPlatformAvailability()", () => {
-    it("should return availability object for known components", () => {
-      const firstComponent = Object.keys(COMPONENT_METADATA)[0];
-      const result = getComponentPlatformAvailability(firstComponent);
-      expect(result).toBeDefined();
-      expect(result).toHaveProperty("angular");
-      expect(result).toHaveProperty("webcomponents");
-    });
-
-    it("should return undefined for unknown components", () => {
-      expect(
-        getComponentPlatformAvailability("__nonexistent__"),
-      ).toBeUndefined();
-    });
-  });
 
   describe("hasVariants()", () => {
     it("should return true for components with variants", () => {
@@ -691,15 +466,6 @@ describe("Component Metadata Knowledge Base", () => {
       expect(CHILD_ENTRIES.length).toBeGreaterThan(0);
     });
 
-    it("childOf entries should not have theme (resolved via parent)", () => {
-      for (const [name, metadata] of CHILD_ENTRIES) {
-        expect(
-          metadata.theme,
-          `${name} has childOf and should not have theme (theme is resolved via childOf)`,
-        ).toBeUndefined();
-      }
-    });
-
     it("childOf should reference an existing component in COMPONENT_METADATA", () => {
       for (const [name, metadata] of CHILD_ENTRIES) {
         expect(
@@ -711,10 +477,9 @@ describe("Component Metadata Knowledge Base", () => {
 
     it("childOf parent should have at least one non-null selector", () => {
       for (const [name, metadata] of CHILD_ENTRIES) {
-        const parent = COMPONENT_METADATA[metadata.childOf!];
-        const hasSelector =
-          parent.selectors?.angular !== null ||
-          parent.selectors?.webcomponents !== null;
+        const hasSelector = !!getComponentPlatformAvailability(
+          metadata.childOf!,
+        );
 
         expect(
           hasSelector,
@@ -769,8 +534,6 @@ describe("Component Metadata Knowledge Base", () => {
 
       expect(entry).toBeDefined();
       expect(entry.childOf).toBe("list");
-      expect(entry.selectors).toBeUndefined();
-      expect(entry.theme).toBeUndefined();
     });
 
     it("list-header should be a child of list", () => {
@@ -841,40 +604,6 @@ describe("Component Metadata Knowledge Base", () => {
 
       expect(entry).toBeDefined();
       expect(entry.childOf).toBe("expansion-panel");
-    });
-  });
-
-  // ===== getThemingSelector Tests =====
-
-  describe("getThemingSelector()", () => {
-    it("should return parent selector for child component", () => {
-      const result = getThemingSelector("list-item", "angular");
-
-      expect(result).toEqual(["igx-list"]);
-    });
-
-    it("should return parent WC selector for child component", () => {
-      const result = getThemingSelector("nav-drawer-item", "webcomponents");
-
-      expect(result).toEqual(["igc-nav-drawer"]);
-    });
-
-    it("should return own selector for non-child component", () => {
-      const result = getThemingSelector("avatar", "angular");
-
-      expect(result).toEqual(["igx-avatar"]);
-    });
-
-    it("should return own selector for same-element alias (textarea)", () => {
-      const result = getThemingSelector("textarea", "angular");
-
-      expect(result).toEqual([".igx-input-group--textarea-group"]);
-    });
-
-    it("should return empty array for unknown component", () => {
-      const result = getThemingSelector("nonexistent", "angular");
-
-      expect(result).toEqual([]);
     });
   });
 });

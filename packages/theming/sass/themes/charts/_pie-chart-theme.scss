@@ -7,6 +7,7 @@
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
+@use '../elements';
 
 ////
 /// @package theming
@@ -48,7 +49,7 @@
     $radius-factor: null
 ) {
     $name: 'pie-chart';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
     $theme: digest-schema(component-schema($schema, $name));
 
     @return extend(
@@ -79,7 +80,7 @@
 /// @requires {mixin} type-style
 @mixin pie-chart-typography($type-scale, $categories: (text: 'body-2'), $target: 'angular') {
     $name: 'pie-chart';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
     $text: map.get($categories, 'text');
     $text-styles: type-scale-category($type-scale, $text);
 

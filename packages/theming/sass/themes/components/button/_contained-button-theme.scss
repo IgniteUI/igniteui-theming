@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -105,11 +105,7 @@
     $disabled-border-color: null,
     $size: null
 ) {
-    $selector: (
-        #{'[' + config.element-prefix() + 'Button="contained"]'},
-        #{config.element-prefix() + '-' + 'button[variant="contained"]'},
-        #{'.' + config.element-prefix() + '-' + 'button--contained'}
-    );
+    $selector: elements.selector('contained-button');
     $button-schema: component-schema($schema, 'button', 'contained');
     $theme: digest-schema($button-schema);
     $variant: map.get($theme, '_meta', 'theme');
