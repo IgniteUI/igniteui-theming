@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -106,11 +106,7 @@
     $disabled-border-color: null,
     $size: null
 ) {
-    $selector: (
-        #{'[' + config.element-prefix() + 'Button="fab"]'},
-        #{config.element-prefix() + '-' + 'button[variant="fab"]'},
-        #{'.' + config.element-prefix() + '-' + 'button--fab'}
-    );
+    $selector: elements.selector('fab-button');
     $button-schema: component-schema($schema, 'button', 'fab');
     $theme: digest-schema($button-schema);
     $variant: map.get($theme, '_meta', 'theme');

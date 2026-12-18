@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/button-group' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -127,7 +127,7 @@
     $disabled-selected-background: null,
     $disabled-selected-border-color: null
 ) {
-    $selector: (#{config.element-prefix() + '-' + 'buttongroup'}, #{config.element-prefix() + '-' + 'button-group'});
+    $selector: elements.selector('button-group');
     $button-group-schema: component-schema($schema, 'button-group');
     $theme: digest-schema($button-group-schema);
     $border: rem(1px, 16px) solid map.get($theme, 'item-selected-border-color');

@@ -10,47 +10,51 @@ import type { ComponentMetadata } from "../../knowledge/component-metadata.js";
 import { createComponentSearcher } from "../../knowledge/component-search.js";
 
 function buildSearcher(
-  metadata: Record<string, ComponentMetadata>,
+  components: Record<string, MiniComponent>,
   extraThemeNames: string[] = [],
 ) {
+  const metadata: Record<string, ComponentMetadata> = Object.fromEntries(
+    Object.entries(components).map(([name, { aliases }]) => [
+      name,
+      aliases ? { aliases } : {},
+    ]),
+  );
   const componentNames = [
     ...new Set([...Object.keys(metadata), ...extraThemeNames]),
   ];
-  return createComponentSearcher({ componentNames, metadata });
+
+  return createComponentSearcher({
+    componentNames,
+    metadata,
+    elements: (name) => components[name]?.elements ?? [],
+  });
 }
 
-const MINI_METADATA: Record<string, ComponentMetadata> = {
+interface MiniComponent {
+  elements: string[];
+  aliases?: string[];
+}
+
+const MINI_METADATA: Record<string, MiniComponent> = {
   avatar: {
-    selectors: { angular: "igx-avatar", webcomponents: "igc-avatar" },
+    elements: ["igx-avatar", "igc-avatar"],
   },
   switch: {
-    selectors: { angular: "igx-switch", webcomponents: "igc-switch" },
+    elements: ["igx-switch", "igc-switch"],
     aliases: ["toggle"],
   },
   "progress-linear": {
-    selectors: {
-      angular: "igx-linear-bar",
-      webcomponents: "igc-linear-progress",
-    },
+    elements: ["igx-linear-bar", "igc-linear-progress"],
   },
   "progress-circular": {
-    selectors: {
-      angular: "igx-circular-bar",
-      webcomponents: "igc-circular-progress",
-    },
+    elements: ["igx-circular-bar", "igc-circular-progress"],
     aliases: ["spinner"],
   },
   "flat-button": {
-    selectors: {
-      angular: ".igx-button--flat",
-      webcomponents: 'igc-button[variant="flat"]',
-    },
+    elements: [".igx-button--flat", 'igc-button[variant="flat"]'],
   },
   "date-picker": {
-    selectors: {
-      angular: "igx-date-picker",
-      webcomponents: "igc-date-picker",
-    },
+    elements: ["igx-date-picker", "igc-date-picker"],
   },
 };
 

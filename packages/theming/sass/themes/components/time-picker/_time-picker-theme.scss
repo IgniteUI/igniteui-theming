@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/time-picker' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -69,10 +69,7 @@
     $divider-color: null,
     $time-item-size: null
 ) {
-    $selector: (
-        #{config.element-prefix() + '-' + 'time-picker'},
-        #{'.' + config.element-prefix() + '-' + 'time-picker'}
-    );
+    $selector: elements.selector('time-picker');
     $time-picker-schema: component-schema($schema, 'time-picker');
     $theme: digest-schema($time-picker-schema);
 

@@ -1,20 +1,3 @@
-import type { Platform } from "./platforms/index.js";
-
-/**
- * Platform-specific selectors for a component.
- * Use `null` to indicate a component is not available on a platform.
- */
-export interface ComponentSelectors {
-  /** Angular selector(s) - can be single string, array, or null if not available on Angular */
-  angular: string | string[] | null;
-  /** Web Components selector(s) - can be single string, array, or null if not available on Web Components */
-  webcomponents: string | string[] | null;
-  /** React component name (e.g. `IgrNavDrawer`). Used only to resolve component names; React CSS uses `webcomponents`. */
-  react?: string;
-  /** Blazor component name (e.g. `IgbNavDrawer`). Used only to resolve component names; Blazor CSS uses `webcomponents`. */
-  blazor?: string;
-}
-
 /**
  * Describes how a child component's token value is derived from a source token.
  */
@@ -69,10 +52,8 @@ const GRID_COMPOUND_INFO: CompoundInfo = {
 };
 
 export interface ComponentMetadata {
-  /** Platform-specific CSS selectors. Optional for `childOf` entries (theming scope comes from the parent). */
-  selectors?: ComponentSelectors;
-  /** Optional theme alias for components that reuse another component theme */
-  theme?: string;
+  /** The React and Blazor component names, such as `IgrNavDrawer` and `IgbNavDrawer`. */
+  names?: { react?: string; blazor?: string };
   /** Optional synonym aliases for search (synonyms only, not word-order permutations). */
   aliases?: string[];
   /** Parent component name for child sub-components. When set, theming scope uses the parent's selector instead of the child's own. Mutually exclusive with `compound`. */
@@ -85,14 +66,13 @@ export interface ComponentMetadata {
   compound?: CompoundInfo;
 }
 
+/**
+ * The MCP's data about each component. The elements and themes of the components come from
+ * igniteui-theming; see `component-elements.ts`.
+ */
 export const COMPONENT_METADATA: Record<string, ComponentMetadata> = {
   accordion: {
-    selectors: {
-      angular: "igx-accordion",
-      webcomponents: "igc-accordion",
-      react: "IgrAccordion",
-      blazor: "IgbAccordion",
-    },
+    names: { react: "IgrAccordion", blazor: "IgbAccordion" },
   },
   "accordion-body": {
     childOf: "accordion",
@@ -100,33 +80,16 @@ export const COMPONENT_METADATA: Record<string, ComponentMetadata> = {
   "accordion-header": {
     childOf: "accordion",
   },
-  "action-strip": {
-    selectors: { angular: "igx-action-strip", webcomponents: null },
-  },
+  "action-strip": {},
   avatar: {
-    selectors: {
-      angular: "igx-avatar",
-      webcomponents: "igc-avatar",
-      react: "IgrAvatar",
-      blazor: "IgbAvatar",
-    },
+    names: { react: "IgrAvatar", blazor: "IgbAvatar" },
   },
   badge: {
-    selectors: {
-      angular: "igx-badge",
-      webcomponents: "igc-badge",
-      react: "IgrBadge",
-      blazor: "IgbBadge",
-    },
+    names: { react: "IgrBadge", blazor: "IgbBadge" },
     tokenAliases: { shadow: "elevation" },
   },
   banner: {
-    selectors: {
-      angular: "igx-banner",
-      webcomponents: "igc-banner",
-      react: "IgrBanner",
-      blazor: "IgbBanner",
-    },
+    names: { react: "IgrBanner", blazor: "IgbBanner" },
     compound: {
       description: "The banner component uses flat-buttons for the actions",
       relatedThemes: ["flat-button"],
@@ -135,28 +98,16 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
     },
   },
   "bottom-nav": {
-    selectors: { angular: "igx-bottom-nav", webcomponents: null },
     tokenAliases: { shadow: "elevation" },
   },
   breadcrumbs: {
-    selectors: {
-      angular: "igc-breadcrumbs",
-      webcomponents: "igc-breadcrumbs",
-      react: "IgrBreadcrumbs",
-      blazor: "IgbBreadcrumbs",
-    },
-    theme: "breadcrumb",
+    names: { react: "IgrBreadcrumbs", blazor: "IgbBreadcrumbs" },
   },
   breadcrumb: {
     childOf: "breadcrumbs",
   },
   button: {
-    selectors: {
-      angular: ".igx-button",
-      webcomponents: "igc-button",
-      react: "IgrButton",
-      blazor: "IgbButton",
-    },
+    names: { react: "IgrButton", blazor: "IgbButton" },
     variants: [
       "flat-button",
       "contained-button",
@@ -164,17 +115,8 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
       "fab-button",
     ],
   },
-  "flat-button": {
-    selectors: {
-      angular: ".igx-button--flat",
-      webcomponents: 'igc-button[variant="flat"]',
-    },
-  },
+  "flat-button": {},
   "contained-button": {
-    selectors: {
-      angular: [".igx-button--contained"],
-      webcomponents: 'igc-button[variant="contained"]',
-    },
     tokenAliases: {
       "resting-shadow": "resting-elevation",
       "hover-shadow": "hover-elevation",
@@ -182,17 +124,8 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
       "active-shadow": "active-elevation",
     },
   },
-  "outlined-button": {
-    selectors: {
-      angular: [".igx-button--outlined"],
-      webcomponents: 'igc-button[variant="outlined"]',
-    },
-  },
+  "outlined-button": {},
   "fab-button": {
-    selectors: {
-      angular: [".igx-button--fab"],
-      webcomponents: 'igc-button[variant="fab"]',
-    },
     tokenAliases: {
       "resting-shadow": "resting-elevation",
       "hover-shadow": "hover-elevation",
@@ -201,60 +134,25 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
     },
   },
   "icon-button": {
-    selectors: {
-      angular: [".igx-icon-button"],
-      webcomponents: "igc-icon-button",
-      react: "IgrIconButton",
-      blazor: "IgbIconButton",
-    },
+    names: { react: "IgrIconButton", blazor: "IgbIconButton" },
     variants: [
       "flat-icon-button",
       "contained-icon-button",
       "outlined-icon-button",
     ],
   },
-  "flat-icon-button": {
-    selectors: {
-      angular: [".igx-icon-button--flat"],
-      webcomponents: 'igc-icon-button[variant="flat"]',
-    },
-  },
-  "contained-icon-button": {
-    selectors: {
-      angular: [".igx-icon-button--contained"],
-      webcomponents: 'igc-icon-button[variant="contained"]',
-    },
-  },
-  "outlined-icon-button": {
-    selectors: {
-      angular: [".igx-icon-button--outlined"],
-      webcomponents: 'igc-icon-button[variant="outlined"]',
-    },
-  },
+  "flat-icon-button": {},
+  "contained-icon-button": {},
+  "outlined-icon-button": {},
   "button-group": {
-    selectors: {
-      angular: "igx-buttongroup",
-      webcomponents: "igc-button-group",
-      react: "IgrButtonGroup",
-      blazor: "IgbButtonGroup",
-    },
+    names: { react: "IgrButtonGroup", blazor: "IgbButtonGroup" },
     tokenAliases: { shadow: "elevation" },
   },
   calendar: {
-    selectors: {
-      angular: "igx-calendar",
-      webcomponents: "igc-calendar",
-      react: "IgrCalendar",
-      blazor: "IgbCalendar",
-    },
+    names: { react: "IgrCalendar", blazor: "IgbCalendar" },
   },
   card: {
-    selectors: {
-      angular: "igx-card",
-      webcomponents: "igc-card",
-      react: "IgrCard",
-      blazor: "IgbCard",
-    },
+    names: { react: "IgrCard", blazor: "IgbCard" },
     tokenAliases: {
       "resting-shadow": "resting-elevation",
       "hover-shadow": "hover-elevation",
@@ -278,21 +176,11 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
     childOf: "card",
   },
   carousel: {
-    selectors: {
-      angular: "igx-carousel",
-      webcomponents: "igc-carousel",
-      react: "IgrCarousel",
-      blazor: "IgbCarousel",
-    },
+    names: { react: "IgrCarousel", blazor: "IgbCarousel" },
     tokenAliases: { "button-shadow": "button-elevation" },
   },
   chat: {
-    selectors: {
-      angular: "igc-chat",
-      webcomponents: "igc-chat",
-      react: "IgrChat",
-      blazor: "IgbChat",
-    },
+    names: { react: "IgrChat", blazor: "IgbChat" },
     compound: {
       description:
         "The chat component uses a flat-icon-button, contained-icon-button, and a textarea internally.",
@@ -306,24 +194,13 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
     },
   },
   checkbox: {
-    selectors: {
-      angular: "igx-checkbox",
-      webcomponents: "igc-checkbox",
-      react: "IgrCheckbox",
-      blazor: "IgbCheckbox",
-    },
+    names: { react: "IgrCheckbox", blazor: "IgbCheckbox" },
   },
   chip: {
-    selectors: {
-      angular: "igx-chip",
-      webcomponents: "igc-chip",
-      react: "IgrChip",
-      blazor: "IgbChip",
-    },
+    names: { react: "IgrChip", blazor: "IgbChip" },
     tokenAliases: { "ghost-shadow": "ghost-elevation" },
   },
   "column-actions": {
-    selectors: { angular: "igx-column-actions", webcomponents: null },
     compound: {
       description:
         "The column actions component uses checkboxes for selection and flat-buttons for the action items.",
@@ -339,12 +216,7 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
     },
   },
   "color-picker": {
-    selectors: {
-      angular: "igc-color-picker",
-      webcomponents: "igc-color-picker",
-      react: "IgrColorPicker",
-      blazor: "IgbColorPicker",
-    },
+    names: { react: "IgrColorPicker", blazor: "IgbColorPicker" },
     tokenAliases: {
       "picker-shadow": "picker-elevation",
       "marker-shadow": "marker-elevation",
@@ -352,12 +224,7 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
     aliases: ["colour picker"],
   },
   combo: {
-    selectors: {
-      angular: "igx-combo",
-      webcomponents: "igc-combo",
-      react: "IgrCombo",
-      blazor: "IgbCombo",
-    },
+    names: { react: "IgrCombo", blazor: "IgbCombo" },
     aliases: ["combobox", "autocomplete"],
     compound: {
       description:
@@ -386,19 +253,10 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
     },
   },
   "copy-to-clipboard": {
-    selectors: {
-      angular: null,
-      webcomponents: "igc-copy-to-clipboard",
-      react: "IgrCopyToClipboard",
-      blazor: "IgbCopyToClipboard",
-    },
+    names: { react: "IgrCopyToClipboard", blazor: "IgbCopyToClipboard" },
     aliases: ["copy button", "clipboard"],
   },
   "simple-combo": {
-    selectors: {
-      angular: "igx-simple-combo",
-      webcomponents: "igc-combo[single-select]",
-    },
     compound: {
       description:
         "The simple combo component combines input and drop-down components.",
@@ -418,12 +276,7 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
     },
   },
   "date-picker": {
-    selectors: {
-      angular: "igx-date-picker",
-      webcomponents: "igc-date-picker",
-      react: "IgrDatePicker",
-      blazor: "IgbDatePicker",
-    },
+    names: { react: "IgrDatePicker", blazor: "IgbDatePicker" },
     compound: {
       description:
         "The date-picker combines input, calendar, and flat-button components.",
@@ -439,12 +292,7 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
     },
   },
   "date-range-picker": {
-    selectors: {
-      angular: "igx-date-range-picker",
-      webcomponents: "igc-date-range-picker",
-      react: "IgrDateRangePicker",
-      blazor: "IgbDateRangePicker",
-    },
+    names: { react: "IgrDateRangePicker", blazor: "IgbDateRangePicker" },
     compound: {
       description:
         "The date-range-picker combines input, calendar, and flat-button components.",
@@ -459,30 +307,14 @@ If customizing the banner background, ensure flat-button foreground contrasts ag
         "The flat-button foreground inside the calendar should contrast with the calendar content background.",
     },
   },
-  "date-range-start": {
-    selectors: { angular: "igx-date-range-start", webcomponents: null },
-    theme: "input-group",
-  },
-  "date-range-end": {
-    selectors: { angular: "igx-date-range-end", webcomponents: null },
-    theme: "input-group",
-  },
+  "date-range-start": {},
+  "date-range-end": {},
   "date-time-input": {
-    selectors: {
-      angular: null,
-      webcomponents: "igc-date-time-input",
-      react: "IgrDateTimeInput",
-      blazor: "IgbDateTimeInput",
-    },
+    names: { react: "IgrDateTimeInput", blazor: "IgbDateTimeInput" },
     aliases: ["datetime input", "date time input"],
   },
   dialog: {
-    selectors: {
-      angular: ".igx-dialog",
-      webcomponents: "igc-dialog",
-      react: "IgrDialog",
-      blazor: "IgbDialog",
-    },
+    names: { react: "IgrDialog", blazor: "IgbDialog" },
     tokenAliases: { shadow: "elevation" },
     aliases: ["modal", "popup"],
     compound: {
@@ -499,41 +331,25 @@ If customizing the dialog background, ensure flat-button foreground contrasts ag
     },
   },
   divider: {
-    selectors: {
-      angular: "igx-divider",
-      webcomponents: "igc-divider",
-      react: "IgrDivider",
-      blazor: "IgbDivider",
-    },
+    names: { react: "IgrDivider", blazor: "IgbDivider" },
   },
   "dock-manager": {
-    selectors: {
-      angular: "igc-dockmanager",
-      webcomponents: "igc-dockmanager",
-      react: "IgrDockManager",
-      blazor: "IgbDockManager",
-    },
+    names: { react: "IgrDockManager", blazor: "IgbDockManager" },
   },
   "drop-down": {
-    selectors: {
-      angular: ".igx-drop-down__list",
-      webcomponents: "igc-dropdown",
-      react: "IgrDropdown",
-      blazor: "IgbDropdown",
-    },
+    names: { react: "IgrDropdown", blazor: "IgbDropdown" },
     tokenAliases: { shadow: "elevation" },
     aliases: ["dropdown menu"],
   },
   "drop-down-item": {
     childOf: "drop-down",
   },
+  "excel-filtering": {
+    aliases: ["grid-excel-style-filtering", "excel style filtering"],
+    compound: GRID_COMPOUND_INFO,
+  },
   "expansion-panel": {
-    selectors: {
-      angular: "igx-expansion-panel",
-      webcomponents: "igc-expansion-panel",
-      react: "IgrExpansionPanel",
-      blazor: "IgbExpansionPanel",
-    },
+    names: { react: "IgrExpansionPanel", blazor: "IgbExpansionPanel" },
   },
   "expansion-panel-body": {
     childOf: "expansion-panel",
@@ -542,11 +358,7 @@ If customizing the dialog background, ensure flat-button foreground contrasts ag
     childOf: "expansion-panel",
   },
   "file-input": {
-    selectors: {
-      angular: 'igx-input-group[class~="igx-input-group--file"]',
-      webcomponents: "igc-file-input",
-      react: "IgrFileInput",
-    },
+    names: { react: "IgrFileInput" },
     compound: {
       description: "The file-input uses an input-group for the input field.",
       relatedThemes: ["input-group", "file-input"],
@@ -555,12 +367,7 @@ Both themes should share the same visual treatment as the file-input wrapper.`,
     },
   },
   grid: {
-    selectors: {
-      angular: "igx-grid",
-      webcomponents: "igc-grid",
-      react: "IgrGrid",
-      blazor: "IgbGrid",
-    },
+    names: { react: "IgrGrid", blazor: "IgbGrid" },
     tokenAliases: {
       "grid-shadow": "grid-elevation",
       "drag-shadow": "drag-elevation",
@@ -568,110 +375,46 @@ Both themes should share the same visual treatment as the file-input wrapper.`,
     compound: GRID_COMPOUND_INFO,
   },
   "tree-grid": {
-    selectors: {
-      angular: "igx-tree-grid",
-      webcomponents: "igc-tree-grid",
-      react: "IgrTreeGrid",
-      blazor: "IgbTreeGrid",
-    },
-    theme: "grid",
+    names: { react: "IgrTreeGrid", blazor: "IgbTreeGrid" },
     compound: GRID_COMPOUND_INFO,
   },
   "hierarchical-grid": {
-    selectors: {
-      angular: "igx-hierarchical-grid",
-      webcomponents: "igc-hierarchical-grid",
-      react: "IgrHierarchicalGrid",
-      blazor: "IgbHierarchicalGrid",
-    },
-    theme: "grid",
+    names: { react: "IgrHierarchicalGrid", blazor: "IgbHierarchicalGrid" },
     compound: GRID_COMPOUND_INFO,
   },
   "pivot-grid": {
-    selectors: {
-      angular: "igx-pivot-grid",
-      webcomponents: "igc-pivot-grid",
-      react: "IgrPivotGrid",
-      blazor: "IgbPivotGrid",
-    },
-    theme: "grid",
+    names: { react: "IgrPivotGrid", blazor: "IgbPivotGrid" },
     compound: GRID_COMPOUND_INFO,
   },
   "grid-lite": {
-    selectors: {
-      angular: "igx-grid-lite",
-      webcomponents: "igc-grid-lite",
-      react: "IgrGridLite",
-      blazor: "IgbGridLite",
-    },
-    theme: "grid",
+    names: { react: "IgrGridLite", blazor: "IgbGridLite" },
     compound: {
       description:
         "The grid lite component is a compound component some themeable parts including chips and checkboxes.",
       relatedThemes: ["checkbox", "chip"],
     },
   },
-  "grid-excel-style-filtering": {
-    selectors: {
-      angular: "igx-grid-excel-style-filtering",
-      webcomponents: "igc-grid-excel-style-filtering",
-    },
-    theme: "grid",
-    compound: GRID_COMPOUND_INFO,
-  },
-  "grid-summary": {
-    selectors: {
-      angular: ".igx-grid-summary",
-      webcomponents: "igc-grid-summary",
-    },
-  },
+  "grid-summary": {},
   "grid-toolbar": {
-    selectors: {
-      angular: "igx-grid-toolbar",
-      webcomponents: "igc-grid-toolbar",
-      react: "IgrGridToolbar",
-      blazor: "IgbGridToolbar",
-    },
+    names: { react: "IgrGridToolbar", blazor: "IgbGridToolbar" },
   },
   highlight: {
-    selectors: {
-      angular: "igx-highlight",
-      webcomponents: "igc-highlight",
-      react: "IgrHighlight",
-      blazor: "IgbHighlight",
-    },
+    names: { react: "IgrHighlight", blazor: "IgbHighlight" },
   },
   icon: {
-    selectors: {
-      angular: "igx-icon",
-      webcomponents: "igc-icon",
-      react: "IgrIcon",
-      blazor: "IgbIcon",
-    },
+    names: { react: "IgrIcon", blazor: "IgbIcon" },
   },
   "input-group": {
-    selectors: {
-      angular: "igx-input-group",
-      webcomponents: "igc-input",
-      react: "IgrInput",
-      blazor: "IgbInput",
-    },
+    names: { react: "IgrInput", blazor: "IgbInput" },
     tokenAliases: {
       "search-resting-shadow": "search-resting-elevation",
       "search-hover-shadow": "search-hover-elevation",
       "search-disabled-shadow": "search-disabled-elevation",
     },
   },
-  label: {
-    selectors: { angular: "[igxLabel]", webcomponents: "igc-label" },
-  },
+  label: {},
   list: {
-    selectors: {
-      angular: "igx-list",
-      webcomponents: "igc-list",
-      react: "IgrList",
-      blazor: "IgbList",
-    },
+    names: { react: "IgrList", blazor: "IgbList" },
   },
   "list-header": {
     childOf: "list",
@@ -680,12 +423,7 @@ Both themes should share the same visual treatment as the file-input wrapper.`,
     childOf: "list",
   },
   navbar: {
-    selectors: {
-      angular: "igx-navbar",
-      webcomponents: "igc-navbar",
-      react: "IgrNavbar",
-      blazor: "IgbNavbar",
-    },
+    names: { react: "IgrNavbar", blazor: "IgbNavbar" },
     tokenAliases: { shadow: "elevation" },
     compound: {
       description:
@@ -703,12 +441,7 @@ Both themes should share the same visual treatment as the file-input wrapper.`,
     },
   },
   navdrawer: {
-    selectors: {
-      angular: "igx-nav-drawer",
-      webcomponents: "igc-nav-drawer",
-      react: "IgrNavDrawer",
-      blazor: "IgbNavDrawer",
-    },
+    names: { react: "IgrNavDrawer", blazor: "IgbNavDrawer" },
     tokenAliases: { shadow: "elevation" },
     aliases: [
       "drawer",
@@ -724,16 +457,9 @@ Both themes should share the same visual treatment as the file-input wrapper.`,
   "nav-drawer-item": {
     childOf: "navdrawer",
   },
-  overlay: {
-    selectors: { angular: ".igx-overlay__content", webcomponents: null },
-  },
+  overlay: {},
   paginator: {
-    selectors: {
-      angular: "igx-paginator",
-      webcomponents: "igc-paginator",
-      react: "IgrPaginator",
-      blazor: "IgbPaginator",
-    },
+    names: { react: "IgrPaginator", blazor: "IgbPaginator" },
     aliases: ["pagination", "pager"],
     compound: {
       description:
@@ -744,12 +470,7 @@ Both themes should share the same visual treatment as the file-input wrapper.`,
     },
   },
   "pivot-data-selector": {
-    selectors: {
-      angular: "igx-pivot-data-selector",
-      webcomponents: "igc-pivot-data-selector",
-      react: "IgrPivotDataSelector",
-      blazor: "IgbPivotDataSelector",
-    },
+    names: { react: "IgrPivotDataSelector", blazor: "IgbPivotDataSelector" },
     compound: {
       description:
         "The pivot data selector uses checkboxes, expansion panels, lists, and chips.",
@@ -761,25 +482,14 @@ and descriptions from get_component_design_tokens for each child to guide value 
     },
   },
   "progress-circular": {
-    selectors: {
-      angular: "igx-circular-bar",
-      webcomponents: "igc-circular-progress",
-      react: "IgrCircularProgress",
-      blazor: "IgbCircularProgress",
-    },
+    names: { react: "IgrCircularProgress", blazor: "IgbCircularProgress" },
     aliases: ["spinner", "circular loader", "loading spinner"],
   },
   "progress-linear": {
-    selectors: {
-      angular: "igx-linear-bar",
-      webcomponents: "igc-linear-progress",
-      react: "IgrLinearProgress",
-      blazor: "IgbLinearProgress",
-    },
+    names: { react: "IgrLinearProgress", blazor: "IgbLinearProgress" },
     aliases: ["progress-bar", "loading bar", "linear loader"],
   },
   "query-builder": {
-    selectors: { angular: "igx-query-builder", webcomponents: null },
     aliases: ["filter builder"],
     compound: {
       description:
@@ -799,49 +509,22 @@ chips for displaying conditions, and buttons/button-groups for adding and groupi
     },
   },
   "qr-code": {
-    selectors: {
-      angular: "igc-qr-code",
-      webcomponents: "igc-qr-code",
-      react: "IgrQrCode",
-      blazor: "IgbQrCode",
-    },
+    names: { react: "IgrQrCode", blazor: "IgbQrCode" },
     aliases: ["qr", "qrcode"],
   },
   radio: {
-    selectors: {
-      angular: "igx-radio",
-      webcomponents: "igc-radio",
-      react: "IgrRadio",
-      blazor: "IgbRadio",
-    },
+    names: { react: "IgrRadio", blazor: "IgbRadio" },
   },
   rating: {
-    selectors: {
-      angular: "igc-rating",
-      webcomponents: "igc-rating",
-      react: "IgrRating",
-      blazor: "IgbRating",
-    },
+    names: { react: "IgrRating", blazor: "IgbRating" },
     aliases: ["star rating"],
   },
   ripple: {
-    selectors: {
-      angular: "igx-ripple",
-      webcomponents: "igc-ripple",
-      react: "IgrRipple",
-      blazor: "IgbRipple",
-    },
+    names: { react: "IgrRipple", blazor: "IgbRipple" },
   },
-  scrollbar: {
-    selectors: { angular: ".ig-scrollbar", webcomponents: ".ig-scrollbar" },
-  },
+  scrollbar: {},
   select: {
-    selectors: {
-      angular: "igx-select",
-      webcomponents: "igc-select",
-      react: "IgrSelect",
-      blazor: "IgbSelect",
-    },
+    names: { react: "IgrSelect", blazor: "IgbSelect" },
     aliases: ["select box"],
     compound: {
       description:
@@ -862,57 +545,27 @@ The drop-down background should match the select surface intent.`,
     },
   },
   skeleton: {
-    selectors: {
-      angular: null,
-      webcomponents: "igc-skeleton",
-      react: "IgrSkeleton",
-      blazor: "IgbSkeleton",
-    },
+    names: { react: "IgrSkeleton", blazor: "IgbSkeleton" },
     aliases: ["loading placeholder", "placeholder", "shimmer"],
   },
   slider: {
-    selectors: {
-      angular: "igx-slider",
-      webcomponents: "igc-slider",
-      react: "IgrSlider",
-      blazor: "IgbSlider",
-    },
+    names: { react: "IgrSlider", blazor: "IgbSlider" },
   },
   snackbar: {
-    selectors: {
-      angular: "igx-snackbar",
-      webcomponents: "igc-snackbar",
-      react: "IgrSnackbar",
-      blazor: "IgbSnackbar",
-    },
+    names: { react: "IgrSnackbar", blazor: "IgbSnackbar" },
     tokenAliases: { shadow: "elevation" },
   },
   splitter: {
-    selectors: {
-      angular: "igx-splitter",
-      webcomponents: "igc-splitter",
-      react: "IgrSplitter",
-      blazor: "IgbSplitter",
-    },
+    names: { react: "IgrSplitter", blazor: "IgbSplitter" },
   },
   step: {
     childOf: "stepper",
   },
   stepper: {
-    selectors: {
-      angular: "igx-stepper",
-      webcomponents: "igc-stepper",
-      react: "IgrStepper",
-      blazor: "IgbStepper",
-    },
+    names: { react: "IgrStepper", blazor: "IgbStepper" },
   },
   switch: {
-    selectors: {
-      angular: "igx-switch",
-      webcomponents: "igc-switch",
-      react: "IgrSwitch",
-      blazor: "IgbSwitch",
-    },
+    names: { react: "IgrSwitch", blazor: "IgbSwitch" },
     tokenAliases: {
       "resting-shadow": "resting-elevation",
       "hover-shadow": "hover-elevation",
@@ -921,23 +574,13 @@ The drop-down background should match the select surface intent.`,
     aliases: ["toggle"],
   },
   tabs: {
-    selectors: {
-      angular: "igx-tabs",
-      webcomponents: "igc-tabs",
-      react: "IgrTabs",
-      blazor: "IgbTabs",
-    },
+    names: { react: "IgrTabs", blazor: "IgbTabs" },
   },
   "tab-item": {
     childOf: "tabs",
   },
   "tile-manager": {
-    selectors: {
-      angular: "igc-tile-manager",
-      webcomponents: "igc-tile-manager",
-      react: "IgrTileManager",
-      blazor: "IgbTileManager",
-    },
+    names: { react: "IgrTileManager", blazor: "IgbTileManager" },
     tokenAliases: {
       "resting-shadow": "resting-elevation",
       "drag-shadow": "drag-elevation",
@@ -948,7 +591,6 @@ The drop-down background should match the select surface intent.`,
     childOf: "tile-manager",
   },
   "time-picker": {
-    selectors: { angular: "igx-time-picker", webcomponents: null },
     tokenAliases: {
       "modal-shadow": "modal-elevation",
       "dropdown-shadow": "dropdown-elevation",
@@ -961,46 +603,20 @@ The input-group text color should coordinate with the time-picker header.`,
     },
   },
   textarea: {
-    selectors: {
-      angular: ".igx-input-group--textarea-group",
-      webcomponents: "igc-textarea",
-      react: "IgrTextarea",
-      blazor: "IgbTextarea",
-    },
-    theme: "input-group",
+    names: { react: "IgrTextarea", blazor: "IgbTextarea" },
   },
   toast: {
-    selectors: {
-      angular: "igx-toast",
-      webcomponents: "igc-toast",
-      react: "IgrToast",
-      blazor: "IgbToast",
-    },
+    names: { react: "IgrToast", blazor: "IgbToast" },
     tokenAliases: { shadow: "elevation" },
   },
   tooltip: {
-    selectors: {
-      angular: ".igx-tooltip",
-      webcomponents: "igc-tooltip",
-      react: "IgrTooltip",
-      blazor: "IgbTooltip",
-    },
+    names: { react: "IgrTooltip", blazor: "IgbTooltip" },
     tokenAliases: { shadow: "elevation" },
   },
   tree: {
-    selectors: {
-      angular: "igx-tree-node",
-      webcomponents: "igc-tree",
-      react: "IgrTree",
-      blazor: "IgbTree",
-    },
+    names: { react: "IgrTree", blazor: "IgbTree" },
   },
-  watermark: {
-    selectors: {
-      angular: "igc-trial-watermark",
-      webcomponents: "igc-trial-watermark",
-    },
-  },
+  watermark: {},
 };
 
 /**
@@ -1013,122 +629,6 @@ export const VARIANT_THEME_NAMES = new Set(
 );
 
 // ===== Accessor Functions =====
-
-/**
- * Get the selector(s) for a component on a specific platform.
- * @param componentName - The component name
- * @param platform - The target platform
- * @returns Array of selectors (normalized to always return array), empty array if component not found or not available on platform
- */
-export function getComponentSelector(
-  componentName: string,
-  platform: Platform,
-): string[] {
-  const metadata = COMPONENT_METADATA[componentName];
-  if (!metadata) {
-    return [];
-  }
-
-  if (!metadata.selectors) {
-    return [];
-  }
-
-  const platformSelectors =
-    platform === "angular"
-      ? metadata.selectors.angular
-      : metadata.selectors.webcomponents;
-
-  if (platformSelectors === null) {
-    return [];
-  }
-
-  return Array.isArray(platformSelectors)
-    ? platformSelectors
-    : [platformSelectors];
-}
-
-/**
- * Get the selector(s) to use for theming scope.
- * For child components (with `childOf`), returns the parent's selectors.
- * For all other components, returns the component's own selectors.
- * @param componentName - The component name
- * @param platform - The target platform
- * @returns Array of selectors for theming scope, empty array if not found
- */
-export function getThemingSelector(
-  componentName: string,
-  platform: Platform,
-): string[] {
-  const metadata = COMPONENT_METADATA[componentName];
-  if (!metadata) {
-    return [];
-  }
-
-  if (metadata.childOf) {
-    return getComponentSelector(metadata.childOf, platform);
-  }
-
-  return getComponentSelector(componentName, platform);
-}
-
-/**
- * Check if a component is available on a specific platform.
- * @param componentName - The component name
- * @param platform - The target platform ('angular' or 'webcomponents')
- * @returns True if the component is available on the platform, false otherwise
- */
-export function isComponentAvailable(
-  componentName: string,
-  platform: Platform,
-): boolean {
-  const metadata = COMPONENT_METADATA[componentName];
-  if (!metadata?.selectors) {
-    return false;
-  }
-
-  const platformSelector =
-    platform === "angular"
-      ? metadata.selectors.angular
-      : metadata.selectors.webcomponents;
-  return platformSelector !== null;
-}
-
-/**
- * Get all component names available on a specific platform.
- * @param platform - The target platform ('angular' or 'webcomponents')
- * @returns Array of component names available on the platform
- */
-export function getComponentsForPlatform(platform: Platform): string[] {
-  return Object.entries(COMPONENT_METADATA)
-    .filter(([, metadata]) => {
-      if (!metadata.selectors) return false;
-      const platformSelector =
-        platform === "angular"
-          ? metadata.selectors.angular
-          : metadata.selectors.webcomponents;
-      return platformSelector !== null;
-    })
-    .map(([name]) => name);
-}
-
-/**
- * Get platform availability for a component.
- * @param componentName - The component name
- * @returns Object indicating availability on each platform, or undefined if component not found
- */
-export function getComponentPlatformAvailability(
-  componentName: string,
-): { angular: boolean; webcomponents: boolean } | undefined {
-  const metadata = COMPONENT_METADATA[componentName];
-  if (!metadata?.selectors) {
-    return undefined;
-  }
-
-  return {
-    angular: metadata.selectors.angular !== null,
-    webcomponents: metadata.selectors.webcomponents !== null,
-  };
-}
 
 /**
  * Check if a component has variants.

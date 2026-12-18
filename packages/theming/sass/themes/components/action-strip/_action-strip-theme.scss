@@ -1,9 +1,9 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/action-strip' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
+@use '../../elements';
 
 ////
 /// @group themes
@@ -40,7 +40,7 @@
     $delete-action: null,
     $actions-border-radius: null
 ) {
-    $selector: 'igx-action-strip';
+    $selector: elements.selector('action-strip');
     $theme: digest-schema(component-schema($schema, 'action-strip'));
 
     @if not($icon-color) and $actions-background {

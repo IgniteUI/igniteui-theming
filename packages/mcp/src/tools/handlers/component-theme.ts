@@ -254,8 +254,7 @@ Use \`get_component_design_tokens\` to see all tokens with descriptions.`,
     const selectors = getThemingSelector(normalizedComponent, platform);
 
     if (selectors.length > 0) {
-      // Use the first selector as default
-      finalSelector = selectors[0];
+      finalSelector = selectors.join(", ");
     }
   }
 

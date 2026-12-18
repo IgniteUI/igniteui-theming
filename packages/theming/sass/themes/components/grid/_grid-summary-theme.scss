@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/grid-summary' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -50,7 +50,7 @@
     $pinned-border-color: null,
     $label-hover-color: null
 ) {
-    $selector: #{'.' + config.element-prefix() + '-' + 'grid-summary'};
+    $selector: elements.selector('grid-summary');
     $theme: digest-schema(component-schema($schema, 'grid-summary'));
 
     @if not($label-color) and $background-color {

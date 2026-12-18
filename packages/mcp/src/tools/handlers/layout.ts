@@ -39,10 +39,6 @@ function normalizeComponentName(component?: string): string | null {
   return component ? resolveComponentName(component) : null;
 }
 
-function buildSelectorList(value: string | string[]): string[] {
-  return Array.isArray(value) ? value : [value];
-}
-
 function resolveScope(
   component: string | undefined,
   scope: string | undefined,
@@ -73,10 +69,9 @@ ${list.map((name) => `- ${name}`).join("\n")}`,
       notes.push("Scope ignored because component was provided.");
     }
 
-    const selectorsEntry = COMPONENT_METADATA[normalized].selectors;
     let selectors: string[] = [];
 
-    if (!selectorsEntry) {
+    if (!getComponentPlatformAvailability(normalized)) {
       return {
         error: `**Error:** Component "${component}" does not have platform selectors. It may be a child sub-component — use its parent component for layout overrides.`,
       };
@@ -99,17 +94,12 @@ ${availablePlatforms.length > 0 ? `Available platforms: ${availablePlatforms.joi
         };
       }
     } else {
-      if (selectorsEntry.angular) {
-        selectors = selectors.concat(buildSelectorList(selectorsEntry.angular));
-      }
+      const angular = getComponentSelector(normalized, "angular");
+      const webcomponents = getComponentSelector(normalized, "webcomponents");
 
-      if (selectorsEntry.webcomponents) {
-        selectors = selectors.concat(
-          buildSelectorList(selectorsEntry.webcomponents),
-        );
-      }
+      selectors = [...angular, ...webcomponents];
 
-      if (selectorsEntry.angular && selectorsEntry.webcomponents) {
+      if (angular.length > 0 && webcomponents.length > 0) {
         notes.push(
           "Platform not specified; output includes Angular and Web Components selectors.",
         );

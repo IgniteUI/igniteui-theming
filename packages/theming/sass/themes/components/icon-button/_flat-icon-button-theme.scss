@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/icon-button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -72,11 +72,7 @@
 
     $size: null
 ) {
-    $selector: (
-        #{'[' + config.element-prefix() + 'IconButton="flat"]'},
-        #{config.element-prefix() + '-' + 'icon-button[variant="flat"]'},
-        '.' + #{config.element-prefix() + '-' + 'icon-button--flat'}
-    );
+    $selector: elements.selector('flat-icon-button');
     $theme: digest-schema(component-schema($schema, 'icon-button', 'flat'));
     $variant: map.get($theme, '_meta', 'theme');
 

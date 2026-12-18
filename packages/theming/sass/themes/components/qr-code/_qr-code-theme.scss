@@ -1,8 +1,8 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/qr-code' as *;
 @use '../../../utils/map' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -37,7 +37,7 @@
     $corner-square-color: null,
     $corner-dot-color: null
 ) {
-    $selector: #{config.element-prefix() + '-' + 'qr-code'};
+    $selector: elements.selector('qr-code');
     $theme: digest-schema(component-schema($schema, 'qr-code'));
 
     @return extend(

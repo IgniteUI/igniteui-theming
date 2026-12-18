@@ -7,6 +7,7 @@
 @use '../../utils' as *;
 @use '../../typography/mixins' as *;
 @use '../../typography/functions' as *;
+@use '../elements';
 
 ////
 /// @package theming
@@ -142,7 +143,7 @@
     $zoom-slider-x-axis-major-stroke-thickness: null
 ) {
     $name: 'financial-chart';
-    $selector: #{element-prefix()}-#{$name};
+    $selector: elements.selector($name);
     $theme: digest-schema(component-schema($schema, $name));
     $title-margin-default: map.get($theme, 'title-margin');
     $subtitle-margin-default: map.get($theme, 'subtitle-margin');

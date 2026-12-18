@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/switch' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -93,7 +93,7 @@
     $focus-fill-color: null,
     $focus-fill-hover-color: null
 ) {
-    $selector: #{config.element-prefix() + '-' + 'switch'};
+    $selector: elements.selector('switch');
     $switch-schema: component-schema($schema, 'switch');
     $theme: digest-schema($switch-schema);
     $variant: map.get($theme, '_meta', 'theme');

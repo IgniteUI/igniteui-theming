@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/button' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 @forward './flat-button-theme';
 @forward './contained-button-theme';
 @forward './outlined-button-theme';
@@ -117,7 +117,7 @@
 ) {
     @warn 'button-theme() is deprecated. Use the variant-specific theme functions instead: flat-button-theme(), contained-button-theme(), outlined-button-theme(), fab-button-theme().';
 
-    $selector: #{config.element-prefix() + '-' + 'button'};
+    $selector: elements.selector('button');
     $button-schema: component-schema($schema, 'button');
     $themes: ();
     $variant: null;

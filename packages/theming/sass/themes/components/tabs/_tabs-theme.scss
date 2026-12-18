@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/tabs' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -84,7 +84,7 @@
     $border-color: null,
     $border-color--hover: null
 ) {
-    $selector: #{config.element-prefix() + '-' + 'tabs'};
+    $selector: elements.selector('tabs');
     $theme: digest-schema(component-schema($schema, 'tabs'));
     $variant: map.get($theme, '_meta', 'theme');
 

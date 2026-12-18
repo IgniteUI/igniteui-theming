@@ -1,8 +1,8 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/date-range-picker' as *;
 @use '../../../utils/map' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -19,7 +19,7 @@
 /// @param {Map} $schema [$material-date-range-picker] - The schema used as basis for styling the component.
 /// @param {color} $label-color [null] - The color for date range separator label.
 @function date-range-picker-theme($schema: $material-date-range-picker, $label-color: null) {
-    $selector: #{config.element-prefix() + '-' + 'date-range-picker'};
+    $selector: elements.selector('date-range-picker');
     $theme: digest-schema(component-schema($schema, 'date-range'));
 
     @return extend(

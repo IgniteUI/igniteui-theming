@@ -6,10 +6,8 @@
  * fallback, and single-token typo recovery (Levenshtein distance ≤ 1).
  */
 
-import type {
-  ComponentMetadata,
-  ComponentSelectors,
-} from "./component-metadata.js";
+import { getComponentSelector } from "./component-elements.js";
+import type { ComponentMetadata } from "./component-metadata.js";
 
 interface NormalizedSearchTerm {
   /** Tokens concatenated without separators — used for substring matching (order-sensitive). */
@@ -30,6 +28,16 @@ interface ComponentSearchEntry {
 export interface CreateComponentSearcherOptions {
   componentNames: string[];
   metadata: Record<string, ComponentMetadata>;
+  /** The elements that identify a component on every platform. Defaults to the igniteui-theming component elements. */
+  elements?: (componentName: string) => string[];
+}
+
+/** The Angular and Web Components elements of a component, from igniteui-theming. */
+function defaultElements(componentName: string): string[] {
+  return [
+    ...getComponentSelector(componentName, "angular"),
+    ...getComponentSelector(componentName, "webcomponents"),
+  ];
 }
 
 /** Pre-built search index with `search` and `resolve` methods. */
@@ -99,38 +107,27 @@ function normalizeSearchTerm(term: string): NormalizedSearchTerm | undefined {
   };
 }
 
-function getSelectorSearchSignals(selectors?: ComponentSelectors): string[] {
-  if (!selectors) {
-    return [];
-  }
-
-  const values = [
-    selectors.angular,
-    selectors.webcomponents,
-    selectors.react,
-    selectors.blazor,
+/**
+ * The names that identify a component on each platform: its elements, and its React and
+ * Blazor component names.
+ */
+function getSelectorSearchSignals(
+  componentName: string,
+  metadata: ComponentMetadata | undefined,
+  elements: (componentName: string) => string[],
+): string[] {
+  return [
+    ...elements(componentName),
+    ...[metadata?.names?.react, metadata?.names?.blazor].filter(
+      (name): name is string => !!name,
+    ),
   ];
-  const signals: string[] = [];
-
-  for (const value of values) {
-    if (!value) {
-      continue;
-    }
-
-    if (Array.isArray(value)) {
-      signals.push(...value);
-      continue;
-    }
-
-    signals.push(value);
-  }
-
-  return signals;
 }
 
 function getComponentSearchSignals(
   componentName: string,
   metadataByName: Record<string, ComponentMetadata>,
+  elements: (componentName: string) => string[],
 ): string[] {
   const metadata = metadataByName[componentName];
   const signals = new Set<string>([componentName]);
@@ -143,9 +140,11 @@ function getComponentSearchSignals(
     signals.add(alias);
   });
 
-  getSelectorSearchSignals(metadata.selectors).forEach((selector) => {
-    signals.add(selector);
-  });
+  getSelectorSearchSignals(componentName, metadata, elements).forEach(
+    (selector) => {
+      signals.add(selector);
+    },
+  );
 
   return [...signals];
 }
@@ -153,13 +152,14 @@ function getComponentSearchSignals(
 function buildComponentSearchIndex(
   searchableNames: string[],
   metadataByName: Record<string, ComponentMetadata>,
+  elements: (componentName: string) => string[],
 ): ComponentSearchEntry[] {
   return searchableNames.map((name) => {
-    const signals = getComponentSearchSignals(name, metadataByName)
+    const signals = getComponentSearchSignals(name, metadataByName, elements)
       .map(normalizeSearchTerm)
       .filter((signal): signal is NormalizedSearchTerm => !!signal);
     const exactKeys = new Set(
-      [name, ...getSelectorSearchSignals(metadataByName[name]?.selectors)]
+      [name, ...getSelectorSearchSignals(name, metadataByName[name], elements)]
         .map((term) => normalizeSearchTerm(term)?.compact)
         .filter((key): key is string => !!key),
     );
@@ -348,6 +348,7 @@ export function createComponentSearcher(
   const componentSearchIndex = buildComponentSearchIndex(
     searchableNames,
     options.metadata,
+    options.elements ?? defaultElements,
   );
 
   return {

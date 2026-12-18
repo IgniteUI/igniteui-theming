@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/avatar' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -40,7 +40,7 @@
     $border-radius: null,
     $size: null
 ) {
-    $selector: #{config.element-prefix() + '-' + 'avatar'};
+    $selector: elements.selector('avatar');
     $theme: digest-schema(component-schema($schema, 'avatar'));
 
     @if not($color) and $background {

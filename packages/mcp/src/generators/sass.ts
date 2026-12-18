@@ -8,10 +8,8 @@
  *   igniteui-theming modules the theme uses
  */
 
-import {
-  COMPONENT_METADATA,
-  getThemingSelector,
-} from "../knowledge/component-metadata.js";
+import { getThemingSelector } from "../knowledge/component-elements.js";
+import { COMPONENT_METADATA } from "../knowledge/component-metadata.js";
 import { getComponentTheme } from "../knowledge/component-themes.js";
 import { generateAngularThemeSass } from "../knowledge/platforms/angular.js";
 import { SCHEMAS as SCHEMA_PRESETS } from "../knowledge/platforms/common.js";
@@ -344,7 +342,9 @@ export function generateComponentTheme(
   const defaultSelectors = getThemingSelector(input.component, input.platform);
   const selector =
     input.selector ||
-    (defaultSelectors.length > 0 ? defaultSelectors[0] : input.component);
+    (defaultSelectors.length > 0
+      ? defaultSelectors.join(", ")
+      : input.component);
 
   // igniteui-angular/theming forwards the theme functions and the full schemas
   const angular = input.platform === "angular";

@@ -1,11 +1,11 @@
 @use 'sass:map';
 @use 'sass:meta';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/dock-manager' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -61,7 +61,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-dock-manager-theme);
 @function dock-manager-theme($schema: $material-dock-manager, $rest...) {
-    $selector: 'igc-dockmanager';
+    $selector: elements.selector('dock-manager');
     $theme: digest-schema(component-schema($schema, 'dockmanager'));
 
     @return extend(

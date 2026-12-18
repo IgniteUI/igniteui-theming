@@ -267,7 +267,9 @@ export async function generateComponentThemeCss(
   );
   const selector =
     options.selector ||
-    (defaultSelectors.length > 0 ? defaultSelectors[0] : options.component);
+    (defaultSelectors.length > 0
+      ? defaultSelectors.join(", ")
+      : options.component);
 
   // The same statements the Sass output has, on igniteui-theming for every platform
   const sassCode = [

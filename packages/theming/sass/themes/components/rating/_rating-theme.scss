@@ -1,11 +1,11 @@
 @use 'sass:map';
 @use 'sass:meta';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/rating' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -37,7 +37,7 @@
 ///   // Pass the theme to the tokens() mixin
 ///   @include tokens($my-rating-theme);
 @function rating-theme($schema: $material-rating, $rest...) {
-    $selector: 'igc-rating';
+    $selector: elements.selector('rating');
     $theme: digest-schema(component-schema($schema, 'rating'));
 
     @return extend(

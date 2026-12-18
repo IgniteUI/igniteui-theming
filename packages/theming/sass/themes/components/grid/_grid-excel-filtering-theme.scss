@@ -1,9 +1,9 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/grid-excel-filtering' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -53,7 +53,7 @@
     $actions-disabled-foreground: null,
     $border-color: null
 ) {
-    $selector: (#{config.element-prefix() + '-' + 'grid-excel-style-filtering'}, '.igx-excel-filter__secondary');
+    $selector: elements.selector('excel-filtering');
     $theme: digest-schema(component-schema($schema, 'grid-excel-filtering'));
 
     @if not($foreground) and $background {

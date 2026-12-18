@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/tooltip' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -38,7 +38,7 @@
     $background: null,
     $text-color: null
 ) {
-    $selector: (#{config.element-prefix() + '-' + 'tooltip'}, #{'.' + config.element-prefix() + '-' + 'tooltip'});
+    $selector: elements.selector('tooltip');
     $tooltip-schema: component-schema($schema, 'tooltip');
     $theme: digest-schema($tooltip-schema);
 

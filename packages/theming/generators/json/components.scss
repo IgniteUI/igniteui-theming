@@ -4,6 +4,7 @@
 @use 'sass:meta';
 @use '../../sass/themes/schemas' as schemas;
 @use '../../sass/themes/functions' as *;
+@use '../../sass/themes/elements';
 
 $schemas: meta.module-variables(schemas);
 $compound: ('button', 'icon-button');
@@ -45,6 +46,33 @@ $compound: ('button', 'icon-button');
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/*
+* @outputDir - /components
+*/
+elements {
+    @each $component, $entry in elements.$elements {
+        > #{$component} {
+            @if map.get($entry, 'theme') {
+                --theme: #{map.get($entry, 'theme')};
+            }
+
+            @each $platform in (angular, webcomponents) {
+                @if map.get($entry, $platform) {
+                    --#{$platform}: '[#{map.get($entry, $platform)}]';
+                }
+            }
+        }
+
+        @each $platform in (angular, webcomponents) {
+            @if map.get($entry, 'parts', $platform) {
+                > #{$component} > parts {
+                    --#{$platform}: '[#{map.get($entry, 'parts', $platform)}]';
                 }
             }
         }

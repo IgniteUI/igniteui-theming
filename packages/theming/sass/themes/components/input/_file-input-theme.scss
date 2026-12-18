@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/file-input' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
 @use '../../../elevations/' as *;
+@use '../../elements';
 
 ////
 /// @group themes
@@ -61,7 +61,7 @@
     $file-selector-button-foreground--filled: null,
     $file-selector-button-foreground--disabled: null
 ) {
-    $selector: '.igx-file-input';
+    $selector: elements.selector('file-input');
     $theme: digest-schema(component-schema($schema, 'file-input'));
 
     @if $file-names-background != transparent {

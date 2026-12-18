@@ -1,9 +1,9 @@
 @use 'sass:map';
-@use '../../config';
 @use '../../functions' as *;
 @use '../../schemas/components/light/copy-to-clipboard' as *;
 @use '../../../utils/map' as *;
 @use '../../../color/functions' as *;
+@use '../../elements';
 
 ////
 /// @package theming
@@ -73,7 +73,7 @@
     $error-foreground: null,
     $error-border-color: null
 ) {
-    $selector: #{config.element-prefix() + '-' + 'copy-to-clipboard'};
+    $selector: elements.selector('copy-to-clipboard');
     $theme: digest-schema(component-schema($schema, 'copy-to-clipboard'));
     $variant: map.get($theme, '_meta', 'theme');
 
