@@ -14,6 +14,19 @@
 @use './shape-chart-theme' as *;
 @use './sparkline-theme' as *;
 
+////
+/// @package theming
+/// @group themes
+////
+
+/// Includes the global tokens of every chart theme.
+///
+/// The tokens take their values in the scope where this mixin is included, so include it in the
+/// same scope as the `theme()` whose palette and enhanced accessibility the charts should use.
+/// @access public
+/// @param {Map} $schema - The schema, such as `$light-material-schema`.
+/// @param {String} $target ['angular'] - Has no effect.
+/// @see {mixin} theme
 @mixin chart-themes($schema, $target: 'angular') {
     #{global-scope()} {
         --chart-brushes: var(--ig-chart-brushes, #{color.chart-brushes()});
