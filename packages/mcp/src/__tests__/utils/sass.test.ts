@@ -248,7 +248,7 @@ describe("generateThemeSass", () => {
       "@use 'igniteui-theming/sass/color/presets/dark' as *;",
     );
     expect(code).toContain(
-      "@include typography($font-family: $indigo-typeface, $type-scale: $indigo-type-scale, $allow-exclusion: true);",
+      "@include typography($font-family: $indigo-typeface, $type-scale: $indigo-type-scale);",
     );
     expect(code).toContain(
       "@include theme($palette: $dark-indigo-palette, $schema: $dark-indigo-schema);",
@@ -282,7 +282,7 @@ describe("generateThemeSass", () => {
     expect(variables[0]).toBe("$brand-palette");
   });
 
-  it("lets the products' elements opt out of the typography, but not standalone use", () => {
+  it("leaves $allow-exclusion to the typography() default on every platform", () => {
     const product = generateThemeSass({
       designSystem: "fluent",
       variant: "light",
@@ -298,7 +298,7 @@ describe("generateThemeSass", () => {
       variant: "light",
     });
 
-    expect(product.code).toContain("$allow-exclusion: true");
+    expect(product.code).not.toContain("$allow-exclusion");
     expect(generic.code).not.toContain("$allow-exclusion");
     expect(none.code).not.toContain("$allow-exclusion");
   });
